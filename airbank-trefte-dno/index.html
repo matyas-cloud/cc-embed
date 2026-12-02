@@ -30,11 +30,16 @@ function ccMeasure(id, root){
     interact: function(){ try{ if(sent.i) return; view(); sent.i = 1; t1 = now(); post({event: 'cc_embed_interact', seconds_to_interact: secs(t0)}); }catch(e){} },
     complete: function(){ try{ if(sent.c) return; view(); sent.c = 1; post({event: 'cc_embed_complete', seconds: secs(t1 || t0)}); }catch(e){} },
     /* akce na el: myš se nad ním opravdu pohne (ne jen stránka odroluje pod stojícím kurzorem), nebo ťuknutí či tah prstem
-       skončí na el (scroll prstem končí pointercancel, ne pointerup). ok() může akci podmínit stavem prvku. */
+       skončí na el (scroll prstem končí pointercancel, ne pointerup). ok(e) může akci podmínit stavem prvku nebo cílem události. */
     watch: function(el, ok){ try{ var sx = null, sy = null, h = function(e){ try{ if(sent.i) return;
         if(e.type === 'pointermove'){ if(e.pointerType !== 'mouse') return; if(sx === null || (e.screenX === sx && e.screenY === sy)){ if(sx === null){ sx = e.screenX; sy = e.screenY; } return; } }
-        if(!ok || ok()) m.interact(); }catch(x){} };
-      el.addEventListener('pointermove', h); el.addEventListener('pointerup', h); }catch(e){} }
+        if(!ok || ok(e)) m.interact(); }catch(x){} };
+      el.addEventListener('pointermove', h); el.addEventListener('pointerup', h); }catch(e){} },
+    /* akce na ovládacím prvku el (nebo jeho potomkovi podle selektoru sel): ťuk či klik dokončený na místě, Enter, mezerník.
+       Začátek scrollu prstem se nepočítá, ten končí pointercancel. Najetí myší se tu nepočítá. */
+    tap: function(el, sel){ try{ var h = function(e){ try{ if(sent.i) return; if(e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        if(sel && !(e.target && e.target.closest && e.target.closest(sel))) return; m.interact(); }catch(x){} };
+      el.addEventListener('pointerup', h); el.addEventListener('click', h); el.addEventListener('keydown', h); }catch(e){} }
   };
   try{ if(root && 'IntersectionObserver' in window){
     var io = new IntersectionObserver(function(es){ for(var i = 0; i < es.length; i++) if(es[i].isIntersecting && es[i].intersectionRatio >= .299){ view(); io.disconnect(); return; } }, {threshold: [0, .3]});
