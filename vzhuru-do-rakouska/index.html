@@ -7,13 +7,14 @@
 <title>Vzhůru do Rakouska – náhled ve stránce cc.cz</title>
 <!--
   Napodobenina stránky cc.cz pro lokální vývoj (zadání vývojáře CC › Lokální vývoj). Do dist/ nejde.
-  Hlavička webu s proměnnou --cc-header-h, kus článku, pak <div class="cc-special"> se speciálem a patička.
+  Hlavička webu s proměnnou --cc-header-h, pod ní <div class="cc-special"> se speciálem a patička (Matt 3. 12.: bez napodobeného článku).
   Načte dist/cc-special.json a podle něj vloží content.html, style.css a main.js, stejně jako to udělá web.
 
   Spuštění: z kořene repa `npm run serve` a otevřít http://127.0.0.1:8766/dev.html
     ?dev            načte vývojovou verzi z dist-dev/ (npm run build:dev)
     ?hlavicka=0     stránka bez hlavičky webu (--cc-header-h nenastavená)
     ?bezjs          vloží obsah a styl bez main.js (tak speciál vidí čtenář bez JavaScriptu)
+    #ccs-…          odkaz dovnitř speciálu: po vložení obsahu stránka skočí na cíl (web cc.cz má obsah v HTML, tam to udělá prohlížeč sám)
 -->
 <style>
   /* Písma načítá cc.cz sám (Google Fonts, ověřeno 3. 12.): Inter 400, 500, 700, 900 a Poppins 400–800.
@@ -42,12 +43,7 @@
     background: #000; color: #fff; font: 700 20px/1 Poppins, sans-serif;
   }
   .bez-hlavicky .web-hlavicka { display: none; }
-  .web-hlavicka small { font: 400 13px/1.3 system-ui, sans-serif; color: #9aa; }
 
-  .web-clanek { max-width: 680px; margin: 48px auto; padding: 0 20px; }
-  .web-clanek .radek { height: 14px; margin: 0 0 19px; border-radius: 7px; background: #e9eaec; }
-  .web-clanek .radek.kratky { width: 62%; }
-  .web-clanek .nadpis { height: 34px; width: 80%; margin-bottom: 28px; border-radius: 8px; background: #d5d7db; }
 
   .web-paticka { min-height: 260px; padding: 48px 24px; background: #111; color: #888; font: 14px/1.5 system-ui, sans-serif; }
 
@@ -57,12 +53,7 @@
 </style>
 </head>
 <body>
-<header class="web-hlavicka">CzechCrunch <small>napodobená hlavička webu, výška --cc-header-h</small></header>
-
-<article class="web-clanek" aria-label="Napodobený článek před speciálem">
-  <div class="nadpis"></div>
-  <div class="radek"></div><div class="radek"></div><div class="radek"></div><div class="radek kratky"></div>
-</article>
+<header class="web-hlavicka">CzechCrunch</header>
 
 <div class="cc-special"></div>
 
@@ -77,7 +68,9 @@
   const zaklad = new URL(slozka, location.href);
   const cerstve = (u) => { const x = new URL(u, zaklad); x.searchParams.set('t', Date.now()); return x; };   // bez staré kopie z mezipaměti
   const kontejner = document.querySelector('.cc-special');
-  document.getElementById('dev-pruh').textContent = 'náhled: ' + slozka + (q.has('bezjs') ? ', bez main.js' : '');
+  if (q.has('dev') || q.has('bezjs')) document.getElementById('dev-pruh').textContent = 'náhled: ' + slozka + (q.has('bezjs') ? ', bez main.js' : '');
+  else document.getElementById('dev-pruh').remove();
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // obsah přibude až skriptem, obnovení scrollu by skončilo nahoře
 
   try {
     const m = await (await fetch(cerstve('cc-special.json'))).json();
@@ -104,6 +97,10 @@
       }).join(', '));
     }
     kontejner.append(t.content);
+
+    // odkaz s kotvou (#ccs-gastein): obsah přibyl až teď, prohlížeč cíl při načtení nenašel; na webu je obsah v HTML a skočí tam sám
+    const kotva = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (kotva) kotva.scrollIntoView({ block: 'start', behavior: 'instant' });
 
     if (!q.has('bezjs')) await import(cerstve(m.js).href);
   } catch (e) {
