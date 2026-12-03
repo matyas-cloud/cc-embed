@@ -1,1 +1,106 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vzhůru do Rakouska – náhled ve stránce cc.cz</title>
+<!--
+  Napodobenina stránky cc.cz pro lokální vývoj (zadání vývojáře CC › Lokální vývoj). Do dist/ nejde.
+  Hlavička webu s proměnnou --cc-header-h, kus článku, pak <div class="cc-special"> se speciálem a patička.
+  Načte dist/cc-special.json a podle něj vloží content.html, style.css a main.js, stejně jako to udělá web.
 
+  Spuštění: z kořene repa `npm run serve` a otevřít http://127.0.0.1:8766/dev.html
+    ?dev            načte vývojovou verzi z dist-dev/ (npm run build:dev)
+    ?hlavicka=0     stránka bez hlavičky webu (--cc-header-h nenastavená)
+-->
+<style>
+  /* Poppins načítá cc.cz sám; tady ho napodobují soubory prototypu */
+  @font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(../fonts/poppins-latin-ext-600.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+  @font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(../fonts/poppins-latin-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+  @font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(../fonts/poppins-latin-ext-700.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+  @font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(../fonts/poppins-latin-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+  :root { --cc-header-h: 64px; }
+  :root.bez-hlavicky { --cc-header-h: initial; }
+  body { margin: 0; background: #fff; color: #111; font: 18px/33px Georgia, 'Times New Roman', serif; }
+
+  .web-hlavicka {
+    position: sticky; top: 0; z-index: 1000;
+    height: var(--cc-header-h); box-sizing: border-box;
+    display: flex; align-items: center; gap: 16px; padding: 0 24px;
+    background: #000; color: #fff; font: 700 20px/1 Poppins, sans-serif;
+  }
+  .bez-hlavicky .web-hlavicka { display: none; }
+  .web-hlavicka small { font: 400 13px/1.3 system-ui, sans-serif; color: #9aa; }
+
+  .web-clanek { max-width: 680px; margin: 48px auto; padding: 0 20px; }
+  .web-clanek .radek { height: 14px; margin: 0 0 19px; border-radius: 7px; background: #e9eaec; }
+  .web-clanek .radek.kratky { width: 62%; }
+  .web-clanek .nadpis { height: 34px; width: 80%; margin-bottom: 28px; border-radius: 8px; background: #d5d7db; }
+
+  .web-paticka { min-height: 260px; padding: 48px 24px; background: #111; color: #888; font: 14px/1.5 system-ui, sans-serif; }
+
+  .dev-pruh { position: fixed; right: 12px; bottom: 12px; z-index: 2000; padding: 6px 10px; border-radius: 8px;
+    background: rgba(0,0,0,.75); color: #fff; font: 12px/1.4 system-ui, sans-serif; pointer-events: none; }
+  .dev-chyba { margin: 24px; padding: 16px; border: 2px solid #c00; color: #c00; font: 15px/1.5 system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<header class="web-hlavicka">CzechCrunch <small>napodobená hlavička webu, výška --cc-header-h</small></header>
+
+<article class="web-clanek" aria-label="Napodobený článek před speciálem">
+  <div class="nadpis"></div>
+  <div class="radek"></div><div class="radek"></div><div class="radek"></div><div class="radek kratky"></div>
+</article>
+
+<div class="cc-special"></div>
+
+<footer class="web-paticka">Napodobená patička webu cc.cz</footer>
+
+<div class="dev-pruh" id="dev-pruh"></div>
+
+<script type="module">
+  const q = new URLSearchParams(location.search);
+  if (q.get('hlavicka') === '0') document.documentElement.classList.add('bez-hlavicky');
+  const slozka = q.has('dev') ? 'dist-dev/' : 'dist/';
+  const zaklad = new URL(slozka, location.href);
+  const cerstve = (u) => { const x = new URL(u, zaklad); x.searchParams.set('t', Date.now()); return x; };   // bez staré kopie z mezipaměti
+  const kontejner = document.querySelector('.cc-special');
+  document.getElementById('dev-pruh').textContent = 'náhled: ' + slozka;
+
+  try {
+    const m = await (await fetch(cerstve('cc-special.json'))).json();
+
+    // styl: počká se na načtení, ať obsah neprobliká bez stylu
+    await new Promise((ok, chyba) => {
+      const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: cerstve(m.css) });
+      l.onload = ok; l.onerror = () => chyba(new Error('style.css se nenačetl'));
+      document.head.append(l);
+    });
+
+    // obsah: relativní adresy (img/…) patří k dist/, ne ke stránce; web cc.cz to řeší stejně
+    const html = await (await fetch(cerstve(m.html))).text();
+    const t = document.createElement('template');
+    t.innerHTML = html;
+    const rel = (u) => u && !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(u.trim());
+    for (const el of t.content.querySelectorAll('[src], [href], [poster]')) {
+      for (const a of ['src', 'href', 'poster']) if (rel(el.getAttribute(a))) el.setAttribute(a, new URL(el.getAttribute(a), zaklad).href);
+    }
+    for (const el of t.content.querySelectorAll('[srcset]')) {
+      el.setAttribute('srcset', el.getAttribute('srcset').split(',').map((s) => {
+        const [u, ...w] = s.trim().split(/\s+/);
+        return [rel(u) ? new URL(u, zaklad).href : u, ...w].join(' ');
+      }).join(', '));
+    }
+    kontejner.append(t.content);
+
+    await import(cerstve(m.js).href);
+  } catch (e) {
+    kontejner.innerHTML = '<p class="dev-chyba"></p>';
+    kontejner.firstChild.textContent = `Speciál se nenačetl ze složky ${slozka}: ${e.message}. Spustili jste npm run build${q.has('dev') ? ':dev' : ''}?`;
+    console.error(e);
+  }
+</script>
+</body>
+</html>
