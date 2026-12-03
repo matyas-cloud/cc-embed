@@ -61,6 +61,12 @@
 
 <div class="dev-pruh" id="dev-pruh"></div>
 
+<script>
+  // napodobí dataLayer, který na cc.cz zakládá GTM: události měření (zadání, pravidlo 11) vypíše do konzole prohlížeče
+  window.dataLayer = window.dataLayer || [];
+  { const p = window.dataLayer.push.bind(window.dataLayer); window.dataLayer.push = (...a) => { for (const o of a) console.info('dataLayer', JSON.stringify(o)); return p(...a); }; }
+</script>
+
 <script type="module">
   const q = new URLSearchParams(location.search);
   if (q.get('hlavicka') === '0') document.documentElement.classList.add('bez-hlavicky');
