@@ -258,7 +258,8 @@ function ccMeasure(id, root){
   /* ===== klepnutí: pointerdown kvůli mobilu, click jen pro čtečky, klávesy zvlášť ===== */
   function bindTap(el, fn){
     var last = 0;
-    el.addEventListener('pointerdown', function(e){ if(e.button > 0) return; e.preventDefault(); last = Date.now(); fn(); });
+    /* myš vybírá hned při stisku; prst až ťuknutím (click), aby výběr nepřepnul scroll, který začne na dlaždici */
+    el.addEventListener('pointerdown', function(e){ if(e.button > 0 || e.pointerType !== 'mouse') return; e.preventDefault(); last = Date.now(); fn(); });
     el.addEventListener('click', function(e){ e.preventDefault(); if(Date.now() - last > 600) fn(); });
     el.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); last = Date.now(); fn(); } });
   }
