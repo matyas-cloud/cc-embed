@@ -408,7 +408,7 @@ var CFG = {
         s += '<rect x="'+dl+'" y="'+(dy-15)+'" width="'+(dr-dl)+'" height="30" rx="8" '+box+'/>';
         s += '<text class="drop" x="'+((dl+dr)/2)+'" y="'+(dy+4)+'" text-anchor="middle">'+CFG.dropHere+'</text>';
       } else {
-        var bx = xr(dy)+14, bw = Math.min(G.w - bx - 2, 150);
+        var bx = xr(dy)+14, bw = Math.max(0, Math.min(G.w - bx - 2, 150));   /* v úzkém rámu může pole vyjít mimo plochu: šířka nesmí být záporná */
         s += '<line x1="'+xl(dy)+'" y1="'+dy+'" x2="'+bx+'" y2="'+dy+'" stroke="#14181a" stroke-width="2" stroke-dasharray="5 4"/>';
         s += '<rect x="'+bx+'" y="'+(dy-15)+'" width="'+bw+'" height="30" rx="8" '+box+'/>';
         s += '<text class="drop" x="'+(bx+bw/2)+'" y="'+(dy+4)+'" text-anchor="middle">'+CFG.dropHere+'</text>';
