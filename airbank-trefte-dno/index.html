@@ -17,6 +17,38 @@
   html,body{margin:0;padding:0;background:#0b0f0e;height:100%;overflow:hidden;}
   .cc-embed{margin:0!important;}
 </style>
+<script>/* cc-measure v1 – měření pro GTM na cc.cz. Neupravovat v prvku, jen celé vyměnit za novější verzi.
+   cc_embed_view: prvek je vidět aspoň z 30 %. cc_embed_interact: první akce čtenáře. cc_embed_complete: poslední obrazovka.
+   Každá událost odejde nejvýš jednou za načtení. Mimo iframe (náhled na github.io) se nic neposílá. */
+function ccMeasure(id, root){
+  var sent = {}, t0 = 0, t1 = 0, m;
+  function now(){ return window.performance && performance.now ? performance.now() : Date.now(); }
+  function secs(t){ return Math.max(0, Math.round((now() - t) / 100) / 10); }
+  function post(o){ try{ if(window.parent === window) return; o.source = 'cc-embed'; o.embed_id = id; window.parent.postMessage(o, '*'); }catch(e){} }
+  function view(){ if(sent.v) return; sent.v = 1; t0 = now(); post({event: 'cc_embed_view'}); }
+  m = {
+    interact: function(){ try{ if(sent.i) return; view(); sent.i = 1; t1 = now(); post({event: 'cc_embed_interact', seconds_to_interact: secs(t0)}); }catch(e){} },
+    complete: function(){ try{ if(sent.c) return; view(); sent.c = 1; post({event: 'cc_embed_complete', seconds: secs(t1 || t0)}); }catch(e){} },
+    /* akce na el: myš se nad ním opravdu pohne (ne jen stránka odroluje pod stojícím kurzorem), nebo ťuknutí či tah prstem
+       skončí na el (scroll prstem končí pointercancel, ne pointerup). ok(e) může akci podmínit stavem prvku nebo cílem události. */
+    watch: function(el, ok){ try{ var sx = null, sy = null, h = function(e){ try{ if(sent.i) return;
+        if(e.type === 'pointermove'){ if(e.pointerType !== 'mouse') return; if(sx === null || (e.screenX === sx && e.screenY === sy)){ if(sx === null){ sx = e.screenX; sy = e.screenY; } return; } }
+        if(!ok || ok(e)) m.interact(); }catch(x){} };
+      el.addEventListener('pointermove', h); el.addEventListener('pointerup', h); }catch(e){} },
+    /* akce na ovládacím prvku el (nebo jeho potomkovi podle selektoru sel): stisk myší, ťuk či klik dokončený na místě, Enter, mezerník.
+       Začátek scrollu prstem se nepočítá, ten končí pointercancel. Najetí myší se tu nepočítá. */
+    tap: function(el, sel){ try{ var h = function(e){ try{ if(sent.i) return; if(e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        if(e.type === 'pointerdown' && (e.pointerType !== 'mouse' || e.button)) return;
+        if(sel && !(e.target && e.target.closest && e.target.closest(sel))) return; m.interact(); }catch(x){} };
+      el.addEventListener('pointerdown', h); el.addEventListener('pointerup', h); el.addEventListener('click', h); el.addEventListener('keydown', h); }catch(e){} }
+  };
+  try{ if(root && 'IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){ for(var i = 0; i < es.length; i++) if(es[i].isIntersecting && es[i].intersectionRatio >= .299){ view(); io.disconnect(); return; } }, {threshold: [0, .3]});
+    io.observe(root);
+  } }catch(e){}
+  return m;
+}
+</script>
 </head>
 <body>
 
@@ -262,7 +294,7 @@
   var t = 0, tT = 0, bought = null, phase = 'play', holding = false, touched = false, mix = 0, seq = 0;
   var cc = 0, cs = SPAN, W = 0, Hh = 0, dpr = 1, running = false, visible = true;
   var holdStart = 0, holdTap = false, dragging = false, lx = 0, ovH = 0, ttBox = null;
-  var tView = 0, tRound = 0, interacted = false, viewSent = false;
+  var M = ccMeasure(EMBED_ID, root);
   var padL = 14, padR = 14, zone = 14;
   /* mezera mezi poslední cenou a roletou, aby úchyt nezakrýval vývoj */
   function GAP(){ return W<420 ? 16 : 18; }
@@ -281,10 +313,6 @@
   function pick(exclude){ var ks = ['1','2','3'].filter(function(x){ return x!==exclude; }); return ks[Math.floor(Math.random()*ks.length)]; }
   function monthOf(i){ var k=0; while(k+1<MO.length && MO[k+1]<=i) k++; var m=S.start[1]+k; return {y:S.start[0]+Math.floor(m/12), m:m%12}; }
   function valAt(x){ var i=Math.floor(x), f=x-i; if(i>=N-1) return V[N-1]; return V[i]+(V[i+1]-V[i])*f; }
-
-  /* ===== měření ===== */
-  function send(o){ if(window.parent===window) return; try{ o.source='cc-embed'; o.embed_id=EMBED_ID; window.parent.postMessage(o,'*'); }catch(e){} }
-  function secs(from){ return Math.max(0, Math.round((performance.now()-from)/1000)); }
 
   /* ===== geometrie ===== */
   var tpc = 26, btc = 0;
@@ -433,7 +461,7 @@
 
   /* ===== průběh hry ===== */
   function reset(k){
-    seq++; load(k); t = tT = (root.classList.contains('is-pre') ? 0 : START); bought = null; phase = 'play'; mix = 0; touched = false; interacted = false;
+    seq++; load(k); t = tT = (root.classList.contains('is-pre') ? 0 : START); bought = null; phase = 'play'; mix = 0; touched = false;
     holding = false; holdBtn.setAttribute('aria-pressed','false'); buyBtn.disabled = false;
     var a=Infinity, b=-Infinity; for(var i=0;i<=START;i++){ var l=Math.log(V[i]); a=Math.min(a,l); b=Math.max(b,l); } cc=(a+b)/2; cs=SPAN;
     root.classList.remove('is-done'); sh.classList.remove('is-gone'); $('[data-sr]').textContent = '';
@@ -441,9 +469,8 @@
   }
   function nudge(){
     if(!touched){ touched = true; }
-    if(!interacted){ interacted = true; tRound = performance.now(); send({event:'cc_embed_interact', seconds_to_interact: secs(tView)}); }
   }
-  function buy(){ if(phase!=='play') return; nudge(); holding = false; holdBtn.setAttribute('aria-pressed','false'); var i = Math.max(0, Math.min(LAST, Math.round(t))); t = tT = i; finish(i); }
+  function buy(){ if(phase!=='play') return; M.interact(); nudge(); holding = false; holdBtn.setAttribute('aria-pressed','false'); var i = Math.max(0, Math.min(LAST, Math.round(t))); t = tT = i; finish(i); }
   function finish(i){ if(phase!=='play') return; bought = i; phase = 'reveal'; buyBtn.disabled = true; MV = []; for(var j=0;j<N;j++) MV.push(i===null || j<i ? 1e5 : 1e5*V[j]/V[i]); kick(); }
 
   function span(d){ var c = Math.max(1, Math.round(d*365/252));
@@ -479,7 +506,7 @@
     }
     $('[data-msg]').textContent = msg;
     $('[data-sr]').textContent = 'Trefíte dno? Výsledek. ' + S.dt.replace('–',' až ') + ', ' + S.tt + '. ' + sr + ' Pravidelný nákup 24 × 4 167 Kč má ' + kc(DCAV) + '. ' + msg;
-    send({event:'cc_embed_complete', seconds: secs(tRound || tView)});
+    M.complete();
     kick();
   }
 
@@ -491,7 +518,7 @@
   }
   /* „Posunout o měsíc“: ťuknutí = o měsíc, podržení (po čtvrt sekundě) = čas běží */
   function placeSh(){ var x = X(t) + GAP() + 9 + 12, y = Hh/2 - sh.offsetHeight/2; sh.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; }
-  function holdOn(e){ if(phase!=='play') return; if(e && e.cancelable) e.preventDefault(); nudge(); holding = true; holdStart = performance.now(); holdBtn.setAttribute('aria-pressed','true'); kick(); }
+  function holdOn(e){ if(phase!=='play') return; if(e && e.cancelable) e.preventDefault(); M.interact(); nudge(); holding = true; holdStart = performance.now(); holdBtn.setAttribute('aria-pressed','true'); kick(); }
   function holdOff(){ if(!holding) return; holding = false; holdBtn.setAttribute('aria-pressed','false'); if(phase==='play' && performance.now()-holdStart < 250) tT = Math.min(LAST, tT + MONTH); kick(); }
   holdBtn.addEventListener('pointerdown', function(e){ if(e.button>0) return; try{ holdBtn.setPointerCapture(e.pointerId); }catch(_){} holdOn(e); });
   ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){ holdBtn.addEventListener(ev, holdOff); });
@@ -500,19 +527,20 @@
   holdBtn.addEventListener('keyup', function(e){ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); holdOff(); } });
   holdBtn.addEventListener('blur', holdOff);
   bindTap(buyBtn, buy);
-  bindTap(againBtn, function(){ if(phase!=='done') return; reset(pick(key)); tView = performance.now(); holdBtn.focus({preventScroll:true}); });
+  bindTap(againBtn, function(){ if(phase!=='done') return; reset(pick(key)); holdBtn.focus({preventScroll:true}); });
 
   /* tah po grafu: hrana rolety jde za prstem 1 : 1, jen dopředu */
   cv.addEventListener('pointerdown', function(e){ if(phase!=='play') return; dragging = true; lx = e.clientX; try{ cv.setPointerCapture(e.pointerId); }catch(_){} nudge(); });
-  cv.addEventListener('pointermove', function(e){ if(!dragging) return; var dx = e.clientX - lx; lx = e.clientX; if(dx>0){ tT = Math.min(LAST, tT + dx*(N-1)/(W-padL-padR)); kick(); } });
+  cv.addEventListener('pointermove', function(e){ if(!dragging) return; var dx = e.clientX - lx; lx = e.clientX; if(dx>0){ M.interact(); tT = Math.min(LAST, tT + dx*(N-1)/(W-padL-padR)); kick(); } });
   ['pointerup','pointercancel'].forEach(function(ev){ cv.addEventListener(ev, function(){ dragging = false; kick(); }); });
-  stage.addEventListener('keydown', function(e){ if(e.key==='ArrowRight' && phase==='play'){ e.preventDefault(); nudge(); tT = Math.min(LAST, tT + (e.shiftKey ? MONTH : 5)); kick(); } });
+  stage.addEventListener('keydown', function(e){ if(e.key==='ArrowRight' && phase==='play'){ e.preventDefault(); M.interact(); nudge(); tT = Math.min(LAST, tT + (e.shiftKey ? MONTH : 5)); kick(); } });
 
   /* ===== (i) ===== */
   var overlay = $('[data-overlay]'), openBtn = $('[data-open]'), closeBtn = $('[data-close]');
   function openP(){ overlay.hidden = false; openBtn.setAttribute('aria-expanded','true'); closeBtn.focus({preventScroll:true}); }
   function closeP(){ if(overlay.hidden) return; overlay.hidden = true; openBtn.setAttribute('aria-expanded','false'); openBtn.focus({preventScroll:true}); }
   bindTap(openBtn, function(){ overlay.hidden ? openP() : closeP(); });
+  M.tap(openBtn);
   bindTap(closeBtn, closeP);
   overlay.addEventListener('pointerdown', function(e){ if(e.target===overlay) closeP(); });
   document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeP(); if(e.key==='Tab' && !overlay.hidden){ e.preventDefault(); closeBtn.focus(); } });
@@ -535,14 +563,13 @@
   var hasIO = 'IntersectionObserver' in window;
   if(hasIO && !reduce) root.classList.add('is-pre');
   reset(pick(null));
-  tView = performance.now();
   function enter(){ if(!root.classList.contains('is-pre')) return; root.classList.remove('is-pre'); root.classList.add('is-in'); tT = START; kick(); }
   if(hasIO){
     new IntersectionObserver(function(es){ var e = es[0]; visible = e.isIntersecting;
-      if(e.isIntersecting && e.intersectionRatio>=.25){ enter(); if(!viewSent){ viewSent = true; tView = performance.now(); send({event:'cc_embed_view'}); } }
+      if(e.isIntersecting && e.intersectionRatio>=.25) enter();
       if(visible) kick(); }, {threshold:[0,.25]}).observe(root);
     setTimeout(enter, 6000);
-  } else { send({event:'cc_embed_view'}); viewSent = true; }
+  }
 })();
 </script>
 </body>

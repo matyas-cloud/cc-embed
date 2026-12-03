@@ -86,6 +86,38 @@ html.is-own,html.is-own body{overflow:auto;height:auto}
 .cc-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
 <noscript><style>.sic__ov[data-ov=fin]{opacity:1;visibility:visible;left:22px;right:22px;max-width:440px;top:50%;transform:translateY(-50%)}</style></noscript>
+<script>/* cc-measure v1 – měření pro GTM na cc.cz. Neupravovat v prvku, jen celé vyměnit za novější verzi.
+   cc_embed_view: prvek je vidět aspoň z 30 %. cc_embed_interact: první akce čtenáře. cc_embed_complete: poslední obrazovka.
+   Každá událost odejde nejvýš jednou za načtení. Mimo iframe (náhled na github.io) se nic neposílá. */
+function ccMeasure(id, root){
+  var sent = {}, t0 = 0, t1 = 0, m;
+  function now(){ return window.performance && performance.now ? performance.now() : Date.now(); }
+  function secs(t){ return Math.max(0, Math.round((now() - t) / 100) / 10); }
+  function post(o){ try{ if(window.parent === window) return; o.source = 'cc-embed'; o.embed_id = id; window.parent.postMessage(o, '*'); }catch(e){} }
+  function view(){ if(sent.v) return; sent.v = 1; t0 = now(); post({event: 'cc_embed_view'}); }
+  m = {
+    interact: function(){ try{ if(sent.i) return; view(); sent.i = 1; t1 = now(); post({event: 'cc_embed_interact', seconds_to_interact: secs(t0)}); }catch(e){} },
+    complete: function(){ try{ if(sent.c) return; view(); sent.c = 1; post({event: 'cc_embed_complete', seconds: secs(t1 || t0)}); }catch(e){} },
+    /* akce na el: myš se nad ním opravdu pohne (ne jen stránka odroluje pod stojícím kurzorem), nebo ťuknutí či tah prstem
+       skončí na el (scroll prstem končí pointercancel, ne pointerup). ok(e) může akci podmínit stavem prvku nebo cílem události. */
+    watch: function(el, ok){ try{ var sx = null, sy = null, h = function(e){ try{ if(sent.i) return;
+        if(e.type === 'pointermove'){ if(e.pointerType !== 'mouse') return; if(sx === null || (e.screenX === sx && e.screenY === sy)){ if(sx === null){ sx = e.screenX; sy = e.screenY; } return; } }
+        if(!ok || ok(e)) m.interact(); }catch(x){} };
+      el.addEventListener('pointermove', h); el.addEventListener('pointerup', h); }catch(e){} },
+    /* akce na ovládacím prvku el (nebo jeho potomkovi podle selektoru sel): stisk myší, ťuk či klik dokončený na místě, Enter, mezerník.
+       Začátek scrollu prstem se nepočítá, ten končí pointercancel. Najetí myší se tu nepočítá. */
+    tap: function(el, sel){ try{ var h = function(e){ try{ if(sent.i) return; if(e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        if(e.type === 'pointerdown' && (e.pointerType !== 'mouse' || e.button)) return;
+        if(sel && !(e.target && e.target.closest && e.target.closest(sel))) return; m.interact(); }catch(x){} };
+      el.addEventListener('pointerdown', h); el.addEventListener('pointerup', h); el.addEventListener('click', h); el.addEventListener('keydown', h); }catch(e){} }
+  };
+  try{ if(root && 'IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){ for(var i = 0; i < es.length; i++) if(es[i].isIntersecting && es[i].intersectionRatio >= .299){ view(); io.disconnect(); return; } }, {threshold: [0, .3]});
+    io.observe(root);
+  } }catch(e){}
+  return m;
+}
+</script>
 </head>
 <body>
 <div class="sic" data-cc-sic>
@@ -155,6 +187,7 @@ var root=document.querySelector('[data-cc-sic]');
 if(!root||root.dataset.ccInit)return;root.dataset.ccInit='1';
 var pin=root.querySelector('.sic__pin'),cv=root.querySelector('.sic__cv'),ctx=cv.getContext('2d'),shade=root.querySelector('.sic__shade'),shx=shade.getContext('2d');
 var vg=root.querySelector('.sic__vg'),vgx=vg.getContext('2d');
+var ccM=ccMeasure('sic-podnikatelska-cesta',pin);ccM.tap(pin,'a');
 var OV={};root.querySelectorAll('[data-ov]').forEach(function(e){OV[e.dataset.ov]=e});
 var PLATES=[].slice.call(root.querySelectorAll('.sic__plate'));
 var Q=new URLSearchParams(location.search),DEBUG=Q.has('debug');
@@ -456,7 +489,11 @@ window.addEventListener('message',function(e){
   if(e.source!==window.parent)return;var d=e.data;if(!d||d.source!=='cc-scrolly'||d.type!=='progress')return;
   var first=!driven;driven=true;if(own)setOwn(false);
   raw=Math.min(1,Math.max(0,+d.value||0));if(first){cur=raw;vel=0}
+  ccScene(raw);
 },false);
+// měření: dokončení až na scéně fin a jen po průchodu aspoň 3 scénami v tomhle načtení (ne po fallback ani při načtení pod prvkem)
+var ccSeen={},ccSeenN=0;
+function ccScene(p){var k=0;while(k<STAY.length-1&&p>=STAY[k+1][0])k++;if(k<STAY.length-1){if(!ccSeen[k]){ccSeen[k]=1;ccSeenN++}}else if(ccSeenN>=3)ccM.complete()}
 // ready s původem rodiče (z referreru, kontrakt cc-scrolly), opakovaně ~12 s – šablona může mít skripty odložené (WP Rocket)
 var refOrigin='*';try{if(document.referrer)refOrigin=new URL(document.referrer).origin}catch(err){}
 var HELLO=[300,300,300,600,600,1200,1200,2400,2400,3000],hellos=0;
