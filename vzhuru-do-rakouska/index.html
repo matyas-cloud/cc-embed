@@ -14,6 +14,8 @@
     ?dev            načte vývojovou verzi z dist-dev/ (npm run build:dev)
     ?hlavicka=0     stránka bez hlavičky webu (--cc-header-h nenastavená)
     ?bezjs          vloží obsah a styl bez main.js (tak speciál vidí čtenář bez JavaScriptu)
+    ?web            přidá styly webu cc.cz ze složky web-cc/ (kopie ze stagingu, mimo git) ve stejném pořadí jako web: po stylu speciálu.
+                    Hlavička jako na webu: 160 px, odjíždí se stránkou, --cc-header-h je 0px. Tak se pozná, co do speciálu prosakuje z webu.
     #ccs-…          odkaz dovnitř speciálu: po vložení obsahu stránka skočí na cíl (web cc.cz má obsah v HTML, tam to udělá prohlížeč sám)
 -->
 <style>
@@ -43,6 +45,8 @@
     background: #000; color: #fff; font: 700 20px/1 Poppins, sans-serif;
   }
   .bez-hlavicky .web-hlavicka { display: none; }
+  :root.jako-web { --cc-header-h: 0px; }
+  .jako-web .web-hlavicka { position: relative; height: 160px; justify-content: center; background: #f1f1f1; color: #333; }
 
 
   .web-paticka { min-height: 260px; padding: 48px 24px; background: #111; color: #888; font: 14px/1.5 system-ui, sans-serif; }
@@ -55,7 +59,8 @@
 <body>
 <header class="web-hlavicka">CzechCrunch</header>
 
-<div class="cc-special"></div>
+<!-- obal jako na webu (staging 4. 12.): .root > main#main.main.main--cc-special > #cc-special.cc-special[data-embed-id] -->
+<div class="root"><main role="main" id="main" class="main main--cc-special"><div id="cc-special" class="cc-special" data-embed-id="rakousko-interaktivni-special"></div></main></div>
 
 <footer class="web-paticka">Napodobená patička webu cc.cz</footer>
 
@@ -70,6 +75,8 @@
 <script type="module">
   const q = new URLSearchParams(location.search);
   if (q.get('hlavicka') === '0') document.documentElement.classList.add('bez-hlavicky');
+  const WEB = q.has('web');
+  if (WEB) { document.documentElement.classList.add('jako-web', 'js', 'no-touchevents'); document.body.classList.add('cc-body', 'cc-special-page', 'single', 'wp-theme-czechcrunch2018'); }
   const slozka = q.has('dev') ? 'dist-dev/' : 'dist/';
   const zaklad = new URL(slozka, location.href);
   const cerstve = (u) => { const x = new URL(u, zaklad); x.searchParams.set('t', Date.now()); return x; };   // bez staré kopie z mezipaměti
@@ -85,6 +92,12 @@
     await new Promise((ok, chyba) => {
       const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: cerstve(m.css) });
       l.onload = ok; l.onerror = () => chyba(new Error('style.css se nenačetl'));
+      document.head.append(l);
+    });
+    // styly webu až po stylu speciálu, jako na webu (při stejné váze selektoru vyhraje web)
+    if (WEB) for (const f of ['style.css', 'custom-style.css']) await new Promise((ok) => {
+      const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'web-cc/' + f });
+      l.onload = ok; l.onerror = () => { console.error('web-cc/' + f + ' chybí: styly webu se nenačetly'); ok(); };
       document.head.append(l);
     });
 
