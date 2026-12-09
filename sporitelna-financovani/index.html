@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kolik potřebujete a co za to bude banka chtít?</title>
+<meta name="robots" content="noindex">
+<!-- ============================================================
+     KOLIK POTŘEBUJETE — speciál České spořitelny „5 rozhodnutí, během kterých se láme byznys“ (CzechCrunch)
+     ============================================================
+     Umístění v repu:  cc-embed/sporitelna-financovani/index.html + logo-cs-bila.svg vedle (písmo z ../fonts/)
+     Vložení:          komponenta Iframe ve speciálu, celý tag <iframe src="…" title="…">
+     Místo v textu:    kapitola 4 „Cizí peníze“, místo výčtu 500 000 / 5 000 000 / 50 000 000 Kč
+     Formát:           tři modelínové sloupce podle výše úvěru. Nad sloupcem částka, obecný název a logo
+                       Spořitelny s názvem produktu. Najetí myší (na dotyku ťuknutí, z klávesnice fokus)
+                       sloupec nadzvedne, zmodrá a ukáže v něm jednu větu, co banka chce.
+     Rám:              na šířku věta přímo ve sloupci; na výšku (a kdykoli se věta do nejmenšího sloupce
+                       nevejde) se věta ukáže v rezervovaném řádku pod grafem. Výšku sloupců počítá fit()
+                       z volného místa, písmo se zmenšuje smyčkou --sc do podlah čitelnosti.
+     Pohyb:            nadpis po slovech, sloupce vyrostou zleva s pružným přestřelem, popisky naskočí po nich
+                       (IntersectionObserver, pojistka 6 s). Najetí: nadzvednutí a modrá. Omezený pohyb bez animací.
+     Měření (cc-measure v2): cc_embed_view při 30 %, cc_embed_interact = první najetí myší na sloupec, ťuknutí
+                       na sloupec nebo „i“; cc_embed_complete žádné (přehled, ne kroky).
+     Texty:            objekt CFG ve skriptu.
+     Data:             modelové situace z textu speciálu (500 000 Kč „Automat“, 5 mil. Kč investiční úvěr,
+                       50 mil. Kč individuálně strukturovaný korporátní úvěr). Názvy produktů podle csas.cz;
+                       „Úvěr bez prokazování účelu“ = Automat z textu, potvrdit s klientem.
+     Historie:         2026-12-08  první ostrá verze podle mockupu v7 (Claude Design, stránka „Verze 7“)
+                       2026-12-09  texty podle Mattových úprav (doc „Spořitelna – texty prvků“): nadpis „…půjčit…“,
+                       tři hlášky, zdroj
+     ============================================================ -->
+<style>
+  @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/poppins-latin-ext-600.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/poppins-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/poppins-latin-ext-700.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/poppins-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  html,body{margin:0;padding:0;background:transparent;height:100%;overflow:hidden;}
+</style>
+<script>/* cc-measure v2 – měření pro GTM na cc.cz. Neupravovat v prvku, jen celé vyměnit za novější verzi.
+   cc_embed_view: prvek je vidět aspoň z 30 %. cc_embed_interact: první akce čtenáře. cc_embed_complete: poslední obrazovka.
+   Každá událost odejde nejvýš jednou za načtení a nezávisle na ostatních: akce ani dokončení zobrazení nevynutí,
+   zobrazení platí jen od 30 %. Mimo iframe (náhled na github.io) se nic neposílá. */
+function ccMeasure(id, root){
+  var sent = {}, t0 = 0, t1 = 0, m;
+  function now(){ return window.performance && performance.now ? performance.now() : Date.now(); }
+  function secs(t){ return Math.max(0, Math.round((now() - t) / 100) / 10); }
+  function post(o){ try{ if(window.parent === window) return; o.source = 'cc-embed'; o.embed_id = id; window.parent.postMessage(o, '*'); }catch(e){} }
+  function view(){ if(sent.v) return; sent.v = 1; t0 = now(); post({event: 'cc_embed_view'}); }
+  m = {
+    /* seconds_to_interact jen po zobrazení; seconds od první akce, bez akce od zobrazení, bez obojího se neposílá */
+    interact: function(){ try{ if(sent.i) return; sent.i = 1; t1 = now(); var o = {event: 'cc_embed_interact'}; if(sent.v) o.seconds_to_interact = secs(t0); post(o); }catch(e){} },
+    complete: function(){ try{ if(sent.c) return; sent.c = 1; var o = {event: 'cc_embed_complete'}; if(sent.i) o.seconds = secs(t1); else if(sent.v) o.seconds = secs(t0); post(o); }catch(e){} },
+    /* akce na el: první pohyb myši nad ním (pointermove chodí jen při skutečném pohybu; stránka odrolovaná pod stojícím
+       kurzorem posílá jen pointerover/pointerenter, ty se nepočítají), nebo ťuknutí či tah prstem dokončený na el
+       (scroll prstem končí pointercancel, ne pointerup). ok(e) může akci podmínit stavem prvku nebo cílem události. */
+    watch: function(el, ok){ try{ var h = function(e){ try{ if(sent.i) return;
+        if(e.type === 'pointermove' && e.pointerType !== 'mouse') return;
+        if(!ok || ok(e)) m.interact(); }catch(x){} };
+      el.addEventListener('pointermove', h); el.addEventListener('pointerup', h); }catch(e){} },
+    /* akce na ovládacím prvku el (nebo jeho potomkovi podle selektoru sel): stisk myší, ťuk či klik dokončený na místě, Enter, mezerník.
+       Začátek scrollu prstem se nepočítá, ten končí pointercancel. Najetí myší se tu nepočítá. */
+    tap: function(el, sel){ try{ var h = function(e){ try{ if(sent.i) return; if(e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        if(e.type === 'pointerdown' && (e.pointerType !== 'mouse' || e.button)) return;
+        if(sel && !(e.target && e.target.closest && e.target.closest(sel))) return; m.interact(); }catch(x){} };
+      el.addEventListener('pointerdown', h); el.addEventListener('pointerup', h); el.addEventListener('click', h); el.addEventListener('keydown', h); }catch(e){} }
+  };
+  try{ if(root && 'IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){ for(var i = 0; i < es.length; i++) if(es[i].isIntersecting && es[i].intersectionRatio >= .299){ view(); io.disconnect(); return; } }, {threshold: [0, .3]});
+    io.observe(root);
+  } }catch(e){}
+  return m;
+}
+</script>
+</head>
+<body>
+
+<style>
+.cc-embed{
+  /* --- barvy --- */
+  --cc-blue:#087eeb;      --cc-blue-dark:#0668c2;
+  --cc-red:#d40b3e;
+  --cc-ink:#222;          --cc-ink-soft:#3c3c3c;
+  --cc-muted:#84929b;
+  --cc-line:#ececec;
+  --cc-surface:#f8f9fa;   --cc-white:#fff;
+  --cc-ok:#29cc6a;        --cc-warn:#f58a18;
+  /* --- shape --- */
+  --cc-radius:15px;       --cc-radius-sm:10px;
+  --cc-pad:clamp(16px,3vw,26px);
+  --cc-gap:12px;
+  /* --- font --- */
+  --cc-serif:Georgia,Times,"Times New Roman",serif;
+  --cc-display:Poppins,-apple-system,"Segoe UI",sans-serif;
+  --cc-ui:Inter,-apple-system,"Segoe UI",sans-serif;
+  display:block;
+  margin:2.4rem 0;
+  padding:var(--cc-pad);
+  background:var(--cc-surface);
+  border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius);
+  color:var(--cc-ink);
+  font:18px/1.66667 var(--cc-serif);
+  -webkit-tap-highlight-color:transparent;
+}
+.cc-embed *{box-sizing:border-box;}
+.cc-embed--flush{padding:0;overflow:hidden;}      /* prvek do krajů (fotka, mapa) */
+.cc-embed--bare{background:none;border:0;padding:0;} /* bez rámečku */
+/* --- typo --- */
+.cc-embed .cc-kicker{margin:0 0 6px;font:700 12px/1.25 var(--cc-ui);
+  letter-spacing:.08em;text-transform:uppercase;color:var(--cc-red);}
+.cc-embed h2,.cc-embed h3,.cc-embed h4,.cc-embed .cc-title{
+  margin:0 0 8px;font-family:var(--cc-display);font-weight:700;line-height:1.25;color:#000;}
+.cc-embed h3,.cc-embed .cc-title{font-size:clamp(20px,3.4vw,26px);}
+.cc-embed h4{font-size:19px;}
+.cc-embed p{margin:0 0 10px;}
+.cc-embed .cc-lede{font-size:clamp(16px,2.2vw,18px);line-height:1.6;color:var(--cc-ink-soft);}
+.cc-embed .cc-note{margin:12px 0 0;font:400 13px/1.5 var(--cc-ui);color:var(--cc-muted);}
+.cc-embed .cc-label{font:500 12px/1.2 var(--cc-ui);color:var(--cc-muted);
+  letter-spacing:.02em;text-transform:uppercase;}
+.cc-embed .cc-num{font-family:var(--cc-display);font-weight:700;
+  font-size:clamp(22px,4vw,32px);color:var(--cc-blue);font-variant-numeric:tabular-nums;}
+.cc-embed a{color:var(--cc-blue);}
+/* --- UI --- */
+.cc-embed .cc-btn{
+  display:inline-block;padding:10px 20px;
+  border:1px solid var(--cc-blue);border-radius:var(--cc-radius);
+  background:var(--cc-blue);color:#fff;text-decoration:none;
+  font:700 18px/26px var(--cc-display);cursor:pointer;
+  transition:background .18s,color .18s;}
+.cc-embed .cc-btn:hover{background:var(--cc-blue-dark);border-color:var(--cc-blue-dark);}
+.cc-embed .cc-btn--ghost{background:#fff;color:var(--cc-blue);}
+.cc-embed .cc-btn--ghost:hover{background:var(--cc-blue);color:#fff;}
+.cc-embed .cc-btn--sm{padding:7px 14px;font-size:15px;line-height:22px;}
+.cc-embed .cc-btn[aria-pressed="true"]{background:#fff;color:var(--cc-blue);}
+.cc-embed .cc-card{background:var(--cc-white);border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius-sm);padding:14px 16px;}
+.cc-embed .cc-badge{display:inline-block;padding:3px 10px;border-radius:999px;
+  background:var(--cc-blue);color:#fff;font:700 12px/18px var(--cc-ui);}
+.cc-embed .cc-badge--red{background:var(--cc-red);}
+.cc-embed .cc-badge--soft{background:#eaf3fd;color:var(--cc-blue-dark);}
+.cc-embed input,.cc-embed select,.cc-embed textarea{
+  font:400 16px/24px var(--cc-ui);color:var(--cc-ink);
+  padding:9px 12px;background:#fff;border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius-sm);}
+.cc-embed input[type=range]{padding:0;border:0;background:none;accent-color:var(--cc-blue);width:100%;}
+.cc-embed :focus-visible{outline:3px solid var(--cc-blue);outline-offset:2px;}
+.cc-embed table{width:100%;border-collapse:collapse;font:400 15px/1.4 var(--cc-ui);}
+.cc-embed th{text-align:left;font-weight:700;color:var(--cc-muted);
+  text-transform:uppercase;font-size:12px;letter-spacing:.05em;padding:8px 10px;}
+.cc-embed td{padding:10px;border-top:1px solid var(--cc-line);}
+.cc-embed img,.cc-embed svg,.cc-embed canvas{max-width:100%;}
+.cc-embed .cc-grid{display:grid;gap:var(--cc-gap);
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));}
+.cc-embed .cc-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cc-gap);}
+.cc-embed .cc-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+@media (prefers-reduced-motion:reduce){.cc-embed *{transition:none!important;animation:none!important;}}
+</style>
+<div class="cc-embed cc-embed--bare cc-fi" data-cc-fi>
+<div class="cc-sr" data-sr></div>
+<button type="button" class="cc-fi__info" data-info aria-expanded="false" aria-controls="cc-fi-src" aria-label="Zdroje">i</button>
+<h2 class="cc-fi__title" data-title aria-hidden="true"></h2>
+<div class="cc-fi__chart" data-chart></div>
+<p class="cc-fi__slot" data-slot aria-hidden="true"></p>
+<div class="cc-fi__src" id="cc-fi-src" role="dialog" aria-modal="true" aria-labelledby="cc-fi-src-t" hidden>
+  <button type="button" class="cc-fi__close" data-close aria-label="Zavřít">×</button>
+  <p class="cc-fi__srct" id="cc-fi-src-t" data-srct></p>
+  <div class="cc-fi__srcb" data-srcbody></div>
+</div>
+</div>
+<style>
+.cc-embed.cc-fi{
+  --ink:#111111; --mut:#5A6170; --blue:#1F63D8; --bg:#F4F5F7; --line:#D5D9E0;
+  --title:32px; --amt:30px; --gen:15px; --prod:12px; --punch:15px; --hint:12px; --bh:200px; --gap:24px;
+  box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:var(--vgap,18px);
+  height:100vh;margin:0;overflow:hidden;padding:var(--pt,36px) var(--px,32px) var(--pb,22px);
+  background:var(--bg);border-radius:15px;color:var(--ink);font-family:var(--cc-display);
+}
+.cc-fi .cc-fi__info{position:absolute;right:20px;top:20px;width:28px;height:28px;padding:0;border:1.5px solid var(--mut);border-radius:50%;
+  background:transparent;color:var(--mut);font:700 13px/1 var(--cc-display);cursor:pointer;touch-action:manipulation;z-index:2;}
+.cc-fi .cc-fi__title{flex:0 0 auto;margin:0;padding-right:40px;text-wrap:balance;font:700 var(--title)/1.12 var(--cc-display);color:var(--ink);letter-spacing:-.01em;}
+.cc-fi .cc-fi__title .is-acc{color:var(--blue);}
+.cc-fi .cc-fi__w{display:inline-block;}
+
+.cc-fi .cc-fi__chart{position:relative;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:var(--gap);align-items:end;padding-top:12px;}
+.cc-fi .cc-fi__chart::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:1px;background:var(--line);}
+.cc-fi .cc-fi__col{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;height:100%;
+  padding:0;margin:0;border:0;background:transparent;font:inherit;color:var(--ink);cursor:pointer;text-align:center;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.cc-fi .cc-fi__col:focus-visible{outline:none;}
+.cc-fi .cc-fi__col:focus-visible .cc-fi__bar{outline:3px solid var(--blue);outline-offset:3px;}
+.cc-fi .cc-fi__labs{display:flex;flex-direction:column;align-items:center;max-width:100%;}
+.cc-fi .cc-fi__amt{font:700 var(--amt)/1 var(--cc-display);white-space:nowrap;letter-spacing:-.01em;}
+.cc-fi .cc-fi__gen{margin:5px 0 9px;font:600 var(--gen)/1.25 var(--cc-display);}
+.cc-fi .cc-fi__cs{display:inline-flex;align-items:center;gap:7px;max-width:100%;margin-bottom:14px;}
+.cc-fi .cc-fi__logo{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:32px;height:20px;border-radius:6px;background:var(--blue);}
+.cc-fi .cc-fi__logo img{display:block;width:25px;height:auto;}
+.cc-fi .cc-fi__prod{min-width:0;font:600 var(--prod)/1.2 var(--cc-display);color:var(--mut);text-align:left;}
+.cc-fi .cc-fi__grow{display:block;align-self:stretch;transform-origin:50% 100%;}
+.cc-fi .cc-fi__bar{display:flex;flex-direction:column;height:calc(var(--bh) * var(--r));box-sizing:border-box;overflow:hidden;
+  padding:16px 14px;border-radius:24px 24px 6px 6px;background:linear-gradient(90deg, #D9DEE6 0%, #FFFFFF 30%, #F2F4F8 64%, #CDD4DD 100%);
+  box-shadow:0 10px 20px rgba(27,42,74,.12), inset 0 2px 0 rgba(255,255,255,.9);
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1), box-shadow .4s cubic-bezier(.16,1,.3,1);}
+.cc-fi .cc-fi__col.is-open .cc-fi__bar{background:linear-gradient(90deg, #2A63CF 0%, #8FB4F5 28%, #3D78E0 62%, #1A50B6 100%);transform:translateY(-8px);
+  box-shadow:0 22px 30px rgba(27,42,74,.22), inset 0 2px 0 rgba(255,255,255,.35);}
+.cc-fi .cc-fi__punch{display:none;margin:0;font:600 var(--punch)/1.4 var(--cc-display);color:#fff;text-align:left;}
+.cc-fi .cc-fi__col.is-open .cc-fi__punch{display:block;animation:ccFiIn .45s cubic-bezier(.16,1,.3,1) both;}
+.cc-fi.is-slot .cc-fi__col.is-open .cc-fi__punch{display:none;}
+.cc-fi.is-measure .cc-fi__punch{display:block !important;visibility:hidden;animation:none !important;}
+.cc-fi .cc-fi__slot{flex:0 0 auto;margin:0;font:400 var(--hint)/1.4 var(--cc-display);color:var(--mut);}
+.cc-fi.is-slot .cc-fi__slot{min-height:calc(var(--punch) * 1.4 * var(--slotl,3));font-size:var(--punch);font-weight:600;color:var(--ink);}
+.cc-fi.is-slot .cc-fi__slot.is-hint{font-weight:400;color:var(--mut);font-size:var(--hint);}
+.cc-fi .cc-fi__slot.is-new{animation:ccFiIn .4s cubic-bezier(.16,1,.3,1) both;}
+
+.cc-fi.is-narrow .cc-fi__cs{flex-direction:column;gap:5px;margin-bottom:10px;}
+.cc-fi.is-narrow .cc-fi__prod{text-align:center;}
+.cc-fi.is-narrow .cc-fi__gen{margin:4px 0 7px;}
+.cc-fi.is-narrow .cc-fi__bar{border-radius:16px 16px 4px 4px;padding:10px;}
+.cc-fi.is-narrow .cc-fi__info{right:14px;top:14px;}
+
+@keyframes ccFiIn{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
+@keyframes ccFiGrow{0%{transform:scaleY(0)}60%{transform:scaleY(1.1)}80%{transform:scaleY(.97)}100%{transform:scaleY(1)}}
+.cc-fi.is-pre .cc-fi__grow{transform:scaleY(0);}
+.cc-fi.is-pre .cc-fi__labs,.cc-fi.is-pre .cc-fi__w{opacity:0;}
+.cc-fi.is-in .cc-fi__grow{animation:ccFiGrow .9s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d);}
+.cc-fi.is-in .cc-fi__labs{animation:ccFiIn .55s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d2);}
+.cc-fi.is-in .cc-fi__w{animation:ccFiIn .55s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d);}
+
+.cc-fi .cc-fi__src{position:absolute;right:12px;top:56px;left:12px;z-index:5;max-height:calc(100% - 68px);
+  display:flex;flex-direction:column;padding:18px 20px 16px;background:#fff;border-radius:12px;box-shadow:0 14px 36px rgba(20,30,50,.18);}
+.cc-fi:not(.is-narrow) .cc-fi__src{left:auto;width:min(420px, calc(100% - 24px));}
+.cc-fi .cc-fi__src[hidden]{display:none;}
+.cc-fi .cc-fi__close{position:absolute;top:8px;right:8px;width:32px;height:32px;padding:0;border:0;border-radius:50%;
+  background:var(--bg);color:var(--ink);font:400 22px/1 var(--cc-display);cursor:pointer;}
+.cc-fi .cc-fi__srct{margin:0 40px 8px 0;font:700 14px/1.3 var(--cc-display);}
+.cc-fi .cc-fi__srcb{flex:1 1 auto;min-height:0;overflow-y:auto;font:400 13px/1.5 var(--cc-display);}
+.cc-fi .cc-fi__srcb p{margin:0 0 8px;}
+.cc-fi .cc-fi__srcb p:last-child{margin:0;}
+</style>
+<script>
+var CFG = {
+  title: 'Kolik potřebujete půjčit a',
+  titleAccent: 'co za to bude banka chtít?',
+  cols: [
+    { amount: '500 tis. Kč', general: 'Malá půjčka', product: 'Úvěr bez prokazování účelu', r: .52,
+      punch: 'Peníze můžete mít do pár dnů. Banka se dívá hlavně na to, jaký máte na účtu obrat.' },
+    { amount: '5 mil. Kč', general: 'Půjčka na rozvoj', product: 'Investiční úvěr', r: .76,
+      punch: 'Zástavou bývá přímo stroj nebo nemovitost, které si za úvěr pořizujete. Část investice zaplatíte z vlastního.' },
+    { amount: '50 mil. Kč', general: 'Financování', product: 'Účelový investiční úvěr', r: 1,
+      punch: 'Banka vyžaduje podrobný byznys plán, aby si ověřila, že firma bude mít na splátky i za několik let.' }
+  ],
+  hintHover: 'Najeďte na sloupec.',
+  hintTouch: 'Ťukněte na sloupec.',
+  srcTitle: 'Zdroje',
+  src: [
+    'Modelové situace podle speciálu České spořitelny „5 rozhodnutí, během kterých se láme byznys“. Kolik peněz firma potřebuje, jaký úvěr se k tomu hodí a co banka u žádosti posuzuje.',
+    'Názvy produktů podle nabídky České spořitelny pro podnikatele (csas.cz).'
+  ]
+};
+</script>
+<script>
+(function(){
+  var root = document.querySelector('[data-cc-fi]');
+  if(!root || root.dataset.ccInit) return; root.dataset.ccInit = '1';
+  var ccM = ccMeasure('sporitelna-financovani', root);
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var canHover = window.matchMedia && matchMedia('(hover: hover)').matches;
+  var NB = ' ', C = CFG.cols, open = -1;
+  var chart = root.querySelector('[data-chart]'), slot = root.querySelector('[data-slot]');
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  function nb(s){ return String(s).replace(/ /g, NB); }
+  /* jednopísmenné předložky a spojky nezůstanou na konci řádku */
+  function ty(s){ return String(s).replace(/(^|[\s(])([kvszouaiKVSZOUAI])\s/g, '$1$2' + NB); }
+
+  /* nadpis po slovech */
+  var words = [], wi = 0;
+  CFG.title.split(' ').forEach(function(w){ words.push('<span class="cc-fi__w" style="--d:' + (.05 + wi++ * .05).toFixed(2) + 's">' + esc(w) + '</span>'); });
+  var acc = CFG.titleAccent.split(' ').map(function(w){ return '<span class="cc-fi__w" style="--d:' + (.05 + wi++ * .05).toFixed(2) + 's">' + esc(w) + '</span>'; });
+  root.querySelector('[data-title]').innerHTML = words.join(' ') + ' <span class="is-acc">' + acc.join(' ') + '</span>';
+
+  /* sloupce */
+  var cols = C.map(function(c, i){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'cc-fi__col'; b.dataset.col = i;
+    b.setAttribute('aria-label', nb(c.amount) + ', ' + c.general + ': co bude banka chtít');
+    b.setAttribute('aria-describedby', 'cc-fi-p' + i);
+    b.style.setProperty('--r', c.r);
+    b.style.setProperty('--d', (.45 + i * .15).toFixed(2) + 's');
+    b.style.setProperty('--d2', (.85 + i * .15).toFixed(2) + 's');
+    b.innerHTML = '<span class="cc-fi__labs" aria-hidden="true"><span class="cc-fi__amt">' + esc(nb(c.amount)) + '</span>' +
+      '<span class="cc-fi__gen">' + esc(c.general) + '</span>' +
+      '<span class="cc-fi__cs"><span class="cc-fi__logo"><img src="logo-cs-bila.svg" alt="Česká spořitelna"></span><span class="cc-fi__prod">' + esc(c.product) + '</span></span></span>' +
+      '<span class="cc-fi__grow"><span class="cc-fi__bar"><span class="cc-fi__punch" id="cc-fi-p' + i + '">' + esc(ty(c.punch)) + '</span></span></span>';
+    chart.appendChild(b);
+    return b;
+  });
+  root.querySelector('[data-srct]').textContent = CFG.srcTitle;
+  root.querySelector('[data-srcbody]').innerHTML = CFG.src.map(function(s){ return '<p>' + esc(s) + '</p>'; }).join('');
+  root.querySelector('[data-sr]').innerHTML = '<p>' + esc(CFG.title + ' ' + CFG.titleAccent) + '</p><ul>' + C.map(function(c){
+    return '<li>' + esc(c.amount + ': ' + c.general + ', u České spořitelny ' + c.product + '. ' + c.punch) + '</li>';
+  }).join('') + '</ul>';
+
+  function hint(){ return canHover ? CFG.hintHover : CFG.hintTouch; }
+  function paintSlot(){
+    var slotMode = root.classList.contains('is-slot');
+    if(slotMode && open >= 0){ slot.textContent = ty(C[open].punch); slot.classList.remove('is-hint'); }
+    else { slot.textContent = hint(); slot.classList.add('is-hint'); }
+    slot.classList.remove('is-new'); void slot.offsetWidth; slot.classList.add('is-new');
+  }
+  function setOpen(i){
+    if(i === open) return;
+    open = i;
+    cols.forEach(function(b, j){ b.classList.toggle('is-open', j === i); b.setAttribute('aria-expanded', j === i ? 'true' : 'false'); });
+    paintSlot();
+  }
+
+  /* ovládání: myš najetím, dotyk ťuknutím (posun stránky prstem nic nepřepne), klávesnice fokusem */
+  var ptype = 'mouse';
+  cols.forEach(function(b, i){
+    b.addEventListener('pointerdown', function(e){ ptype = e.pointerType; });
+    b.addEventListener('pointerenter', function(e){ if(e.pointerType === 'mouse') setOpen(i); });
+    b.addEventListener('pointerleave', function(e){ if(e.pointerType === 'mouse' && open === i) setOpen(-1); });
+    b.addEventListener('click', function(){ if(ptype === 'mouse') setOpen(i); else setOpen(open === i ? -1 : i); ptype = 'mouse'; });
+    b.addEventListener('focus', function(){ if(b.matches(':focus-visible')) setOpen(i); });
+    b.addEventListener('blur', function(){ if(open === i && !b.matches(':hover')) setOpen(-1); });
+  });
+  ccM.watch(chart, function(e){ return e.target.closest && e.target.closest('[data-col]'); });
+  ccM.tap(root, '[data-info]');
+
+  /* zdroje pod „i“ */
+  var info = root.querySelector('[data-info]'), src = root.querySelector('#cc-fi-src'), close = root.querySelector('[data-close]');
+  function openSrc(){ src.hidden = false; info.setAttribute('aria-expanded', 'true'); close.focus({preventScroll:true}); }
+  function closeSrc(back){ if(src.hidden) return; src.hidden = true; info.setAttribute('aria-expanded', 'false'); if(back) info.focus({preventScroll:true}); }
+  info.addEventListener('click', function(){ src.hidden ? openSrc() : closeSrc(true); });
+  close.addEventListener('click', function(){ closeSrc(true); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeSrc(true); });
+  document.addEventListener('pointerdown', function(e){ if(!src.hidden && !src.contains(e.target) && !info.contains(e.target)) closeSrc(false); }, true);
+
+  /* rám */
+  function px(n){ return n.toFixed(1) + 'px'; }
+  var narrow = false;
+  function apply(W, H, sc){
+    var r = root.style;
+    if(!narrow){
+      r.setProperty('--pt', px(Math.min(40, H * .064))); r.setProperty('--px', px(Math.min(36, W * .041))); r.setProperty('--pb', px(Math.min(24, H * .04)));
+      r.setProperty('--title', px(Math.max(19, Math.min(32, W * .041) * sc)));
+      r.setProperty('--amt', px(Math.max(16, Math.min(30, W * .038) * sc)));
+      r.setProperty('--gen', px(Math.max(13, Math.min(15, W * .019) * sc)));
+      r.setProperty('--punch', px(Math.max(13, Math.min(15, W * .019) * sc)));
+      r.setProperty('--gap', px(Math.min(28, W * .03)));
+      r.setProperty('--vgap', px(Math.min(20, H * .032)));
+    } else {
+      r.setProperty('--pt', '18px'); r.setProperty('--px', px(Math.min(20, W * .05))); r.setProperty('--pb', '14px');
+      r.setProperty('--title', px(Math.max(18, Math.min(26, W * .064) * sc)));
+      r.setProperty('--amt', px(Math.max(14, Math.min(20, W * .052) * sc)));
+      r.setProperty('--gen', px(Math.max(12, Math.min(14, W * .036) * sc)));
+      r.setProperty('--punch', px(Math.max(13, Math.min(16, W * .042) * sc)));
+      r.setProperty('--gap', px(Math.min(14, W * .03)));
+      r.setProperty('--vgap', '12px');
+    }
+    r.setProperty('--prod', '12px');
+    r.setProperty('--hint', '12px');
+  }
+  function maxLabs(){ var m = 0; cols.forEach(function(b){ m = Math.max(m, b.querySelector('.cc-fi__labs').offsetHeight); }); return m; }
+  function layout(){
+    var bh = chart.clientHeight - 12 - maxLabs() - 10;
+    root.style.setProperty('--bh', px(Math.max(0, bh)));
+    return bh;
+  }
+  function slotLines(){
+    /* řádek pod grafem: rezervuj tolik řádků, kolik potřebuje nejdelší věta */
+    var w = slot.clientWidth || root.clientWidth, cv = document.createElement('canvas').getContext('2d');
+    cv.font = '600 ' + getComputedStyle(root).getPropertyValue('--punch').trim() + ' Poppins';
+    var lines = 1;
+    C.forEach(function(c){ var words = c.punch.split(' '), l = 1, cur = 0, sp = cv.measureText(' ').width;
+      words.forEach(function(wd){ var ww = cv.measureText(wd).width; if(cur && cur + sp + ww > w - 2){ l++; cur = ww; } else cur += (cur ? sp : 0) + ww; });
+      lines = Math.max(lines, l); });
+    root.style.setProperty('--slotl', lines);
+  }
+  function punchFits(){
+    root.classList.add('is-measure');
+    var ok = cols.every(function(b){ var bar = b.querySelector('.cc-fi__bar'); return bar.scrollHeight <= bar.clientHeight + 1; });
+    root.classList.remove('is-measure');
+    return ok;
+  }
+  function overflow(){ return slot.offsetTop + slot.offsetHeight > root.clientHeight - parseFloat(getComputedStyle(root).paddingBottom) + 1; }
+  function fit(){
+    var W = root.clientWidth, H = root.clientHeight;
+    if(!W || !H) return;
+    narrow = W / H < 1 || W < 560;
+    root.classList.toggle('is-narrow', narrow);
+    root.classList.toggle('is-slot', narrow);
+    var sc = 1, k;
+    for(k = 0; k < 24; k++){
+      apply(W, H, sc);
+      if(root.classList.contains('is-slot')) slotLines();
+      var bh = layout();
+      var okH = bh >= (narrow ? 70 : 110) && !overflow();
+      var okP = root.classList.contains('is-slot') || punchFits();
+      if(okH && okP) break;
+      if(!okP && !narrow && sc < .8){ root.classList.add('is-slot'); continue; }
+      sc *= .94;
+    }
+    paintSlot();
+  }
+  var t;
+  window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(fit, 60); });
+  window.addEventListener('load', fit);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  if(window.ResizeObserver) new ResizeObserver(function(){ clearTimeout(t); t = setTimeout(fit, 90); }).observe(root);
+  fit();
+
+  /* vstup */
+  if(!reduce && 'IntersectionObserver' in window && !/[?&]static/.test(location.search)){
+    root.classList.add('is-pre');
+    var played = false, guard;
+    var io = new IntersectionObserver(function(es){ if(es.some(function(e){ return e.isIntersecting; })) play(); }, {threshold: .25});
+    function play(){ if(played) return; played = true; io.disconnect(); clearTimeout(guard); root.classList.remove('is-pre'); root.classList.add('is-in'); }
+    io.observe(root); guard = setTimeout(play, 6000);
+  }
+  var q = /[?&]open=(\d)/.exec(location.search); if(q) setOpen(+q[1]);
+})();
+</script>
+</body>
+</html>
