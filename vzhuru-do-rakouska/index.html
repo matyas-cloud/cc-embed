@@ -5,6 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vzhůru do Rakouska – náhled ve stránce cc.cz</title>
+<link rel="icon" href="data:,"><!-- bez favicon.ico: prohlížeč jinak hlásí 404 v konzoli -->
 <!--
   Napodobenina stránky cc.cz pro lokální vývoj (zadání vývojáře CC › Lokální vývoj). Do dist/ nejde.
   Hlavička webu s proměnnou --cc-header-h, pod ní <div class="cc-special"> se speciálem a patička (Matt 3. 12.: bez napodobeného článku).
@@ -16,6 +17,8 @@
     ?bezjs          vloží obsah a styl bez main.js (tak speciál vidí čtenář bez JavaScriptu)
     ?web            přidá styly webu cc.cz ze složky web-cc/ (kopie ze stagingu, mimo git) ve stejném pořadí jako web: po stylu speciálu.
                     Hlavička jako na webu: 160 px, odjíždí se stránkou, --cc-header-h je 0px. Tak se pozná, co do speciálu prosakuje z webu.
+                    Stránka má scroll-padding-top 75 px jako staging.
+    ?rychle         jen s ?dev: mapa v nízkém rozlišení pro headless testy (SwiftShader), scripts/patra-test.py
     #ccs-…          odkaz dovnitř speciálu: po vložení obsahu stránka skočí na cíl (web cc.cz má obsah v HTML, tam to udělá prohlížeč sám)
 -->
 <style>
@@ -45,7 +48,7 @@
     background: #000; color: #fff; font: 700 20px/1 Poppins, sans-serif;
   }
   .bez-hlavicky .web-hlavicka { display: none; }
-  :root.jako-web { --cc-header-h: 0px; }
+  :root.jako-web { --cc-header-h: 0px; scroll-padding-top: 75px; }   /* staging: html { scroll-padding-top: 75px } (4. 12.) */
   .jako-web .web-hlavicka { position: relative; height: 160px; justify-content: center; background: #f1f1f1; color: #333; }
 
 
