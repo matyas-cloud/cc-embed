@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pětatřicet let PPF</title>
+<meta name="robots" content="noindex">
+<!-- ============================================================
+     PĚTATŘICET LET PPF — nativní speciál CzechCrunch pro PPF „Kam v pětatřiceti kráčí PPF?“ (sdílený prvek, jen v 1. dílu)
+     ============================================================
+     Umístění v repu:  cc-embed/ppf-35-osa/index.html (písmo ze sdílené složky ../fonts/: Poppins, Bodoni Moda)
+     Vložení:          komponenta Iframe ve speciálu, celý tag <iframe src="…" title="…">
+     Formát:           časová osa podle Het Slotervaart. Velký rok (Bodoni Moda), nad ním obor jen slovem v barvě
+                       oboru, titulek milníku, krátký text, kaligrafické šipky. Vpravo kresba na průhledném pozadí
+                       se zlatým rámečkem s useknutými rohy. Dole 16 záložek (rok a linka), aktivní linka se plní
+                       zlatou, předchozí jsou světlejší; (i) se zdroji vpravo dole. První obrazovka je rok 1991.
+     Pohyb:            otevření milníku asi 0,8 s: linka záložky se naplní, měnící se číslice odrolují jako
+                       počítadlo se zpožděním, kresba se „vpíše“ maskou zleva, obor, titulek a text vyjedou.
+                       Úvod (1991) se spustí, až je prvek vidět (IntersectionObserver, pojistka 6 s).
+                       S omezeným pohybem bez animací.
+     Rám:              na šířku text vlevo, kresba vpravo; na výšku kresba nahoře, šipky vedle roku a pás záložek
+                       se posouvá a drží aktivní rok uprostřed. fit() zmenšuje kresbu, text, rok a titulek, dokud
+                       se vše nevejde.
+     Ovládání:         záložky, šipky, švih po scéně o jeden milník, šipky ← → na klávesnici, „i“ se zdroji.
+     Barvy:            podle hlavičky speciálu od grafika (modrý přechod a diagonální světla, zlatá z vlnek).
+                       Obory: finance #d9813f, telekomunikace #1fb0c8, média #e85d86, doprava a průmysl #62ad41,
+                       skupina #9b8cf5 (ověřené validátorem palet).
+     Ilustrace:        Artlist, Nano Banana Pro, kaligrafický tah + akcent v barvě oboru; podklad #002c5a
+                       odstraněný skriptem unbg.py (průhledné WebP). Bez log a reálných rozhraní.
+     Měření (cc-measure v2): cc_embed_view při 30 %, cc_embed_interact = první ťuk na záložku, šipku nebo „i“, švih,
+                       případně šipka na klávesnici; cc_embed_complete = čtenář sám došel na rok 2026 a cestou
+                       prošel aspoň tři milníky.
+     Data:             16 milníků podle zadání claude/ppf-special/zadani-casova-osa.md (PPF, Historie skupiny;
+                       tisková zpráva PPF ze 6. 10. 2026 k Arvum).
+     Historie:         2026-12-14  první ostrá verze podle finálního náhledu (Het Slotervaart × hlavička speciálu)
+     ============================================================ -->
+<style>
+  @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/poppins-latin-ext-600.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/poppins-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/poppins-latin-ext-700.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/poppins-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/poppins-latin-ext-500.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/poppins-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:400 900;font-display:swap;src:url(../fonts/bodonimoda.woff2) format("woff2");}
+  @font-face{font-family:'Bodoni Moda';font-style:italic;font-weight:400 900;font-display:swap;src:url(../fonts/bodonimoda-italic.woff2) format("woff2");}
+  html,body{margin:0;padding:0;background:transparent;height:100%;overflow:hidden;}
+</style>
+
+<script>/* cc-measure v2 – měření pro GTM na cc.cz. Neupravovat v prvku, jen celé vyměnit za novější verzi.
+   cc_embed_view: prvek je vidět aspoň z 30 %. cc_embed_interact: první akce čtenáře. cc_embed_complete: poslední obrazovka.
+   Každá událost odejde nejvýš jednou za načtení a nezávisle na ostatních: akce ani dokončení zobrazení nevynutí,
+   zobrazení platí jen od 30 %. Mimo iframe (náhled na github.io) se nic neposílá. */
+function ccMeasure(id, root){
+  var sent = {}, t0 = 0, t1 = 0, m;
+  function now(){ return window.performance && performance.now ? performance.now() : Date.now(); }
+  function secs(t){ return Math.max(0, Math.round((now() - t) / 100) / 10); }
+  function post(o){ try{ if(window.parent === window) return; o.source = 'cc-embed'; o.embed_id = id; window.parent.postMessage(o, '*'); }catch(e){} }
+  function view(){ if(sent.v) return; sent.v = 1; t0 = now(); post({event: 'cc_embed_view'}); }
+  m = {
+    /* seconds_to_interact jen po zobrazení; seconds od první akce, bez akce od zobrazení, bez obojího se neposílá */
+    interact: function(){ try{ if(sent.i) return; sent.i = 1; t1 = now(); var o = {event: 'cc_embed_interact'}; if(sent.v) o.seconds_to_interact = secs(t0); post(o); }catch(e){} },
+    complete: function(){ try{ if(sent.c) return; sent.c = 1; var o = {event: 'cc_embed_complete'}; if(sent.i) o.seconds = secs(t1); else if(sent.v) o.seconds = secs(t0); post(o); }catch(e){} },
+    /* akce na el: první pohyb myši nad ním (pointermove chodí jen při skutečném pohybu; stránka odrolovaná pod stojícím
+       kurzorem posílá jen pointerover/pointerenter, ty se nepočítají), nebo ťuknutí či tah prstem dokončený na el
+       (scroll prstem končí pointercancel, ne pointerup). ok(e) může akci podmínit stavem prvku nebo cílem události. */
+    watch: function(el, ok){ try{ var h = function(e){ try{ if(sent.i) return;
+        if(e.type === 'pointermove' && e.pointerType !== 'mouse') return;
+        if(!ok || ok(e)) m.interact(); }catch(x){} };
+      el.addEventListener('pointermove', h); el.addEventListener('pointerup', h); }catch(e){} },
+    /* akce na ovládacím prvku el (nebo jeho potomkovi podle selektoru sel): stisk myší, ťuk či klik dokončený na místě, Enter, mezerník.
+       Začátek scrollu prstem se nepočítá, ten končí pointercancel. Najetí myší se tu nepočítá. */
+    tap: function(el, sel){ try{ var h = function(e){ try{ if(sent.i) return; if(e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        if(e.type === 'pointerdown' && (e.pointerType !== 'mouse' || e.button)) return;
+        if(sel && !(e.target && e.target.closest && e.target.closest(sel))) return; m.interact(); }catch(x){} };
+      el.addEventListener('pointerdown', h); el.addEventListener('pointerup', h); el.addEventListener('click', h); el.addEventListener('keydown', h); }catch(e){} }
+  };
+  try{ if(root && 'IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){ for(var i = 0; i < es.length; i++) if(es[i].isIntersecting && es[i].intersectionRatio >= .299){ view(); io.disconnect(); return; } }, {threshold: [0, .3]});
+    io.observe(root);
+  } }catch(e){}
+  return m;
+}
+</script>
+<style>
+.cc-embed{
+  /* --- barvy --- */
+  --cc-blue:#087eeb;      --cc-blue-dark:#0668c2;
+  --cc-red:#d40b3e;
+  --cc-ink:#222;          --cc-ink-soft:#3c3c3c;
+  --cc-muted:#84929b;
+  --cc-line:#ececec;
+  --cc-surface:#f8f9fa;   --cc-white:#fff;
+  --cc-ok:#29cc6a;        --cc-warn:#f58a18;
+  /* --- shape --- */
+  --cc-radius:15px;       --cc-radius-sm:10px;
+  --cc-pad:clamp(16px,3vw,26px);
+  --cc-gap:12px;
+  /* --- font --- */
+  --cc-serif:Georgia,Times,"Times New Roman",serif;
+  --cc-display:Poppins,-apple-system,"Segoe UI",sans-serif;
+  --cc-ui:Inter,-apple-system,"Segoe UI",sans-serif;
+  display:block;
+  margin:2.4rem 0;
+  padding:var(--cc-pad);
+  background:var(--cc-surface);
+  border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius);
+  color:var(--cc-ink);
+  font:18px/1.66667 var(--cc-serif);
+  -webkit-tap-highlight-color:transparent;
+}
+.cc-embed *{box-sizing:border-box;}
+.cc-embed--flush{padding:0;overflow:hidden;}      /* prvek do krajů (fotka, mapa) */
+.cc-embed--bare{background:none;border:0;padding:0;} /* bez rámečku */
+/* --- typo --- */
+.cc-embed .cc-kicker{margin:0 0 6px;font:700 12px/1.25 var(--cc-ui);
+  letter-spacing:.08em;text-transform:uppercase;color:var(--cc-red);}
+.cc-embed h2,.cc-embed h3,.cc-embed h4,.cc-embed .cc-title{
+  margin:0 0 8px;font-family:var(--cc-display);font-weight:700;line-height:1.25;color:#000;}
+.cc-embed h3,.cc-embed .cc-title{font-size:clamp(20px,3.4vw,26px);}
+.cc-embed h4{font-size:19px;}
+.cc-embed p{margin:0 0 10px;}
+.cc-embed .cc-lede{font-size:clamp(16px,2.2vw,18px);line-height:1.6;color:var(--cc-ink-soft);}
+.cc-embed .cc-note{margin:12px 0 0;font:400 13px/1.5 var(--cc-ui);color:var(--cc-muted);}
+.cc-embed .cc-label{font:500 12px/1.2 var(--cc-ui);color:var(--cc-muted);
+  letter-spacing:.02em;text-transform:uppercase;}
+.cc-embed .cc-num{font-family:var(--cc-display);font-weight:700;
+  font-size:clamp(22px,4vw,32px);color:var(--cc-blue);font-variant-numeric:tabular-nums;}
+.cc-embed a{color:var(--cc-blue);}
+/* --- UI --- */
+.cc-embed .cc-btn{
+  display:inline-block;padding:10px 20px;
+  border:1px solid var(--cc-blue);border-radius:var(--cc-radius);
+  background:var(--cc-blue);color:#fff;text-decoration:none;
+  font:700 18px/26px var(--cc-display);cursor:pointer;
+  transition:background .18s,color .18s;}
+.cc-embed .cc-btn:hover{background:var(--cc-blue-dark);border-color:var(--cc-blue-dark);}
+.cc-embed .cc-btn--ghost{background:#fff;color:var(--cc-blue);}
+.cc-embed .cc-btn--ghost:hover{background:var(--cc-blue);color:#fff;}
+.cc-embed .cc-btn--sm{padding:7px 14px;font-size:15px;line-height:22px;}
+.cc-embed .cc-btn[aria-pressed="true"]{background:#fff;color:var(--cc-blue);}
+.cc-embed .cc-card{background:var(--cc-white);border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius-sm);padding:14px 16px;}
+.cc-embed .cc-badge{display:inline-block;padding:3px 10px;border-radius:999px;
+  background:var(--cc-blue);color:#fff;font:700 12px/18px var(--cc-ui);}
+.cc-embed .cc-badge--red{background:var(--cc-red);}
+.cc-embed .cc-badge--soft{background:#eaf3fd;color:var(--cc-blue-dark);}
+.cc-embed input,.cc-embed select,.cc-embed textarea{
+  font:400 16px/24px var(--cc-ui);color:var(--cc-ink);
+  padding:9px 12px;background:#fff;border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius-sm);}
+.cc-embed input[type=range]{padding:0;border:0;background:none;accent-color:var(--cc-blue);width:100%;}
+.cc-embed :focus-visible{outline:3px solid var(--cc-blue);outline-offset:2px;}
+.cc-embed table{width:100%;border-collapse:collapse;font:400 15px/1.4 var(--cc-ui);}
+.cc-embed th{text-align:left;font-weight:700;color:var(--cc-muted);
+  text-transform:uppercase;font-size:12px;letter-spacing:.05em;padding:8px 10px;}
+.cc-embed td{padding:10px;border-top:1px solid var(--cc-line);}
+.cc-embed img,.cc-embed svg,.cc-embed canvas{max-width:100%;}
+.cc-embed .cc-grid{display:grid;gap:var(--cc-gap);
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));}
+.cc-embed .cc-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cc-gap);}
+.cc-embed .cc-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+@media (prefers-reduced-motion:reduce){.cc-embed *{transition:none!important;animation:none!important;}}
+</style>
+<style>
+.cc-embed.cc-po{
+  --cream:#faf8f5; --gold:#e6c161; --g-line:linear-gradient(90deg,#ffd79c,#e6c161 35%,#b98a33 70%,#e6c161);
+  --c-finance:#d9813f; --c-telekomunikace:#1fb0c8; --c-media:#e85d86; --c-doprava:#62ad41; --c-skupina:#9b8cf5;
+  box-sizing:border-box; margin:0; border:0; border-radius:0; height:100vh; padding:22px 26px 12px; display:flex; flex-direction:column; gap:10px; overflow:hidden; position:relative;
+  color:var(--cream); font:400 14px/1.5 Poppins,system-ui,sans-serif;
+  background:linear-gradient(122deg,rgba(255,255,255,0) 58%,rgba(255,255,255,.035) 58%,rgba(255,255,255,.035) 71%,rgba(255,255,255,0) 71%),
+    linear-gradient(122deg,rgba(255,255,255,0) 78%,rgba(255,255,255,.03) 78%,rgba(255,255,255,.03) 86%,rgba(255,255,255,0) 86%),
+    linear-gradient(32deg,#022b5c 0%,#022a57 40%,#0c1f3c 78%,#0e1b33 100%);
+}
+.cc-po>*{position:relative}
+.cc-po .cc-po__h{margin:0;font:400 36px/1.05 'Bodoni Moda',Georgia,serif;letter-spacing:-.01em;color:var(--cream)}
+/* scéna */
+.cc-po__stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;gap:26px;touch-action:pan-y}
+.cc-po__txt{flex:0 0 46%;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.cc-po .cc-po__cat{margin:0;font:italic 400 18px/1.2 'Bodoni Moda',serif;color:var(--c)}
+.cc-po__yrow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.cc-po__year{position:relative;display:block;height:var(--yh,1em);overflow:hidden;white-space:nowrap;font:400 var(--ys,118px)/1 'Bodoni Moda',serif;letter-spacing:-.025em;margin:2px 0 6px;font-variant-numeric:lining-nums}
+.cc-po__year>span{display:inline-block;position:relative;overflow:hidden;height:var(--yh,1em);vertical-align:top}
+.cc-po__year>span>em{display:block;font-style:normal;will-change:transform}
+.cc-po__year>span>em.is-old{position:absolute;left:0;top:0}
+.cc-po .cc-po__t{margin:0;font:600 var(--ts,23px)/1.22 Poppins,sans-serif;letter-spacing:-.01em;color:var(--cream)}
+.cc-po .cc-po__p{margin:10px 0 0;font:400 var(--fs,15px)/1.55 Poppins,sans-serif;color:rgba(250,248,245,.82);max-width:36em}
+.cc-po__nav{display:flex;gap:18px;margin-top:22px}
+.cc-po__ar{all:unset;cursor:pointer;color:var(--cream);width:72px;height:32px;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color .2s,transform .2s,opacity .2s}
+.cc-po__ar svg{width:72px;height:32px;overflow:visible}
+.cc-po__ar:hover,.cc-po__ar:focus-visible{color:var(--gold);transform:translateX(3px);outline:none}
+.cc-po__ar--prev:hover,.cc-po__ar--prev:focus-visible{transform:translateX(-3px)}
+.cc-po__ar[disabled]{opacity:.25;cursor:default;color:var(--cream);transform:none}
+.cc-po__ar--prev svg{transform:scaleX(-1)}
+.cc-po__pic{position:relative;flex:1 1 auto;min-width:0;align-self:stretch;display:grid;place-items:center}
+.cc-po__frame{position:absolute;width:var(--fw,80%);aspect-ratio:4/3;max-height:84%;transform:translate(14px,12px)}
+.cc-po__frame svg{width:100%;height:100%;overflow:visible}
+.cc-po__pic img{position:relative;width:var(--fw,80%);max-width:none;max-height:84%;aspect-ratio:4/3;object-fit:contain;
+  -webkit-mask-image:linear-gradient(90deg,#000 var(--ink,100%),transparent calc(var(--ink,100%) + 12%));mask-image:linear-gradient(90deg,#000 var(--ink,100%),transparent calc(var(--ink,100%) + 12%))}
+/* záložky */
+.cc-po__bar{flex:0 0 auto;display:flex;align-items:flex-end;gap:14px}
+.cc-po__tabs{flex:1 1 auto;min-width:0;display:flex;gap:4px;position:relative}
+.cc-po__tab{all:unset;flex:1 1 0;min-width:0;cursor:pointer;padding:6px 0 8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-align:left}
+.cc-po__tab b{display:block;font:500 var(--tl,11.5px)/1 Poppins,sans-serif;color:rgba(250,248,245,.5);letter-spacing:.01em;margin-bottom:8px;transition:color .2s}
+.cc-po__tab i{display:block;position:relative;height:2px;background:rgba(250,248,245,.2);overflow:hidden}
+.cc-po__tab i::after{content:"";position:absolute;inset:0;width:var(--f,0%);background:var(--g-line)}
+.cc-po__tab.is-past i{background:rgba(250,248,245,.42)}
+.cc-po__tab.is-on b{color:var(--gold)}
+.cc-po__tab:hover b,.cc-po__tab:focus-visible b{color:var(--cream)}
+.cc-po__tab.is-on:hover b,.cc-po__tab.is-on:focus-visible b{color:var(--gold)}
+.cc-po__tab:focus-visible{outline:none}
+.cc-po__tab:focus-visible i{box-shadow:0 0 0 2px rgba(230,193,97,.5)}
+.cc-po__i{all:unset;flex:0 0 auto;box-sizing:border-box;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;cursor:pointer;margin-bottom:4px;touch-action:manipulation;
+  box-shadow:inset 0 0 0 1px rgba(230,193,97,.7);font:italic 500 16px/1 'Bodoni Moda',serif;color:var(--gold)}
+.cc-po__i:hover,.cc-po__i:focus-visible,.cc-po__i[aria-expanded="true"]{background:rgba(230,193,97,.16);outline:none}
+/* zdroje pod „i“ */
+.cc-po__src{position:absolute;left:12px;right:12px;bottom:52px;z-index:5;max-height:calc(100% - 64px);overflow:auto;padding:16px 44px 14px 18px;border-radius:14px;
+  background:rgba(2,6,12,.97);box-shadow:0 0 0 1px rgba(230,193,97,.35),0 16px 40px rgba(0,0,0,.45);font:400 13px/1.55 Poppins,sans-serif;color:rgba(250,248,245,.86)}
+.cc-po__src[hidden]{display:none}
+.cc-po .cc-po__src p{margin:0 0 6px}
+.cc-po .cc-po__srct{font:italic 400 18px/1.2 'Bodoni Moda',serif;color:var(--gold);margin:0 0 8px}
+.cc-po__x{all:unset;position:absolute;right:10px;top:8px;width:28px;height:28px;display:grid;place-items:center;cursor:pointer;font:400 22px/1 Poppins,sans-serif;color:var(--cream);border-radius:50%}
+.cc-po__x:hover,.cc-po__x:focus-visible{background:rgba(255,255,255,.1);outline:none}
+/* mobil */
+.cc-po.is-narrow{padding:16px 16px 10px;gap:8px}
+.cc-po.is-narrow .cc-po__h{font-size:28px}
+.cc-po.is-narrow .cc-po__stage{flex-direction:column;align-items:stretch;gap:6px}
+.cc-po.is-narrow .cc-po__pic{flex:0 0 var(--pich,34%);order:-1}
+.cc-po.is-narrow .cc-po__frame{transform:translate(9px,8px)}
+.cc-po.is-narrow .cc-po__txt{flex:1 1 auto;min-height:0;overflow:hidden;justify-content:flex-start}
+.cc-po.is-narrow .cc-po__year{margin:0 0 4px}
+.cc-po.is-narrow .cc-po__nav{margin:0 0 10px;gap:8px}
+.cc-po.is-narrow .cc-po__ar,.cc-po.is-narrow .cc-po__ar svg{width:48px;height:24px}
+.cc-po.is-narrow .cc-po__p{margin-top:6px}
+.cc-po.is-narrow .cc-po__tabs{overflow-x:auto;scrollbar-width:none;--ml:12%;--mr:88%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--ml),#000 var(--mr),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--ml),#000 var(--mr),transparent)}
+.cc-po.is-narrow .cc-po__tabs::-webkit-scrollbar{display:none}
+.cc-po.is-narrow .cc-po__tab{flex:0 0 54px}
+.cc-po.is-narrow .cc-po__src{bottom:48px}
+</style>
+</head>
+<body>
+<div class="cc-embed cc-po" data-cc-ppf-35-osa>
+  <div class="cc-sr" data-sr></div>
+  <h2 class="cc-po__h" aria-hidden="true">Pětatřicet let PPF</h2>
+  <div class="cc-po__stage" data-stage>
+    <div class="cc-po__txt" data-txt>
+      <p class="cc-po__cat" data-cat aria-hidden="true"></p>
+      <div class="cc-po__yrow"><span class="cc-po__year" data-year aria-hidden="true"></span><span class="cc-po__nav" data-navm></span></div>
+      <h3 class="cc-po__t" data-t aria-hidden="true"></h3>
+      <p class="cc-po__p" data-p aria-hidden="true"></p>
+      <div class="cc-po__nav" data-nav>
+        <button class="cc-po__ar cc-po__ar--prev" type="button" aria-label="Předchozí milník" data-prev><svg viewBox="0 0 62 28" aria-hidden="true"><path fill="currentColor" d="M2.04,17.12 L2.83,17.19 L3.61,17.18 L4.38,17.15 L5.16,17.10 L5.94,17.03 L6.73,16.95 L7.52,16.85 L8.31,16.73 L9.11,16.60 L9.92,16.44 L10.73,16.28 L11.55,16.11 L12.38,15.94 L13.23,15.78 L14.08,15.63 L14.94,15.48 L15.81,15.34 L16.69,15.20 L17.58,15.07 L18.47,14.94 L19.38,14.82 L20.29,14.71 L21.21,14.60 L22.14,14.49 L23.07,14.39 L24.01,14.30 L24.96,14.21 L25.91,14.13 L26.87,14.05 L27.84,13.97 L28.81,13.91 L29.78,13.85 L30.76,13.79 L31.74,13.74 L32.73,13.69 L33.72,13.65 L34.71,13.62 L35.71,13.59 L36.71,13.56 L37.72,13.55 L38.72,13.53 L39.73,13.53 L40.74,13.52 L41.75,13.53 L42.76,13.53 L43.77,13.55 L44.79,13.57 L45.80,13.58 L46.81,13.59 L47.83,13.60 L48.85,13.59 L49.86,13.59 L50.88,13.57 L51.89,13.56 L52.91,13.54 L53.92,13.51 L54.94,13.48 L55.95,13.45 L56.97,13.41 L57.99,13.32 L58.01,13.08 L57.03,12.80 L56.03,12.57 L55.03,12.37 L54.03,12.18 L53.02,12.00 L52.01,11.84 L50.99,11.69 L49.97,11.56 L48.95,11.45 L47.93,11.35 L46.91,11.27 L45.88,11.21 L44.85,11.16 L43.83,11.13 L42.80,11.10 L41.78,11.08 L40.75,11.06 L39.73,11.05 L38.71,11.05 L37.69,11.05 L36.68,11.05 L35.66,11.06 L34.65,11.08 L33.64,11.10 L32.63,11.13 L31.63,11.16 L30.63,11.20 L29.64,11.25 L28.65,11.30 L27.66,11.35 L26.68,11.41 L25.71,11.48 L24.74,11.55 L23.77,11.62 L22.81,11.71 L21.86,11.79 L20.92,11.89 L19.98,11.98 L19.04,12.09 L18.12,12.20 L17.20,12.31 L16.29,12.43 L15.39,12.56 L14.50,12.69 L13.61,12.82 L12.73,12.96 L11.87,13.11 L11.01,13.26 L10.16,13.42 L9.32,13.59 L8.50,13.79 L7.69,14.01 L6.90,14.27 L6.13,14.55 L5.38,14.85 L4.64,15.19 L3.93,15.55 L3.24,15.94 L2.58,16.37 L1.96,16.88Z M58.07,13.09 L57.70,12.68 L57.30,12.32 L56.88,11.99 L56.43,11.71 L55.98,11.43 L55.53,11.15 L55.08,10.86 L54.63,10.58 L54.18,10.29 L53.72,10.01 L53.27,9.72 L52.82,9.42 L52.37,9.13 L51.91,8.83 L51.46,8.52 L51.01,8.21 L50.55,7.90 L50.10,7.58 L49.65,7.26 L49.19,6.93 L48.73,6.60 L48.28,6.26 L47.84,5.90 L47.39,5.53 L46.93,5.17 L46.48,4.80 L46.02,4.43 L45.55,4.05 L45.07,3.68 L44.58,3.31 L44.42,3.49 L44.83,3.95 L45.25,4.39 L45.68,4.81 L46.12,5.22 L46.57,5.61 L47.01,5.99 L47.46,6.36 L47.92,6.72 L48.37,7.08 L48.81,7.44 L49.25,7.79 L49.70,8.13 L50.15,8.47 L50.59,8.80 L51.04,9.13 L51.49,9.45 L51.93,9.77 L52.38,10.08 L52.83,10.39 L53.28,10.69 L53.72,10.99 L54.17,11.29 L54.62,11.58 L55.07,11.87 L55.52,12.16 L55.97,12.45 L56.42,12.72 L56.90,12.96 L57.40,13.16 L57.93,13.31Z M58.13,13.30 L57.25,12.96 L56.54,12.88 L55.95,12.99 L55.49,13.26 L55.05,13.58 L54.62,13.90 L54.19,14.22 L53.76,14.55 L53.33,14.88 L52.91,15.22 L52.49,15.56 L52.07,15.91 L51.65,16.26 L51.24,16.62 L50.83,16.99 L50.42,17.37 L50.01,17.75 L49.60,18.14 L49.19,18.54 L48.79,18.95 L48.41,19.38 L48.05,19.85 L47.72,20.34 L47.41,20.85 L47.12,21.40 L46.85,21.96 L46.61,22.55 L46.39,23.17 L46.21,23.81 L46.10,24.52 L46.30,24.68 L46.95,24.40 L47.53,24.08 L48.07,23.75 L48.59,23.42 L49.09,23.09 L49.56,22.75 L50.02,22.41 L50.45,22.06 L50.86,21.70 L51.25,21.33 L51.62,20.96 L52.00,20.58 L52.37,20.22 L52.75,19.86 L53.12,19.51 L53.50,19.16 L53.88,18.82 L54.27,18.49 L54.66,18.16 L55.04,17.84 L55.44,17.52 L55.83,17.20 L56.23,16.89 L56.63,16.58 L57.04,16.27 L57.45,15.97 L57.84,15.63 L58.11,15.12 L58.27,14.44 L58.27,13.50Z"/></svg></button>
+        <button class="cc-po__ar" type="button" aria-label="Další milník" data-next><svg viewBox="0 0 62 28" aria-hidden="true"><path fill="currentColor" d="M2.04,17.12 L2.83,17.19 L3.61,17.18 L4.38,17.15 L5.16,17.10 L5.94,17.03 L6.73,16.95 L7.52,16.85 L8.31,16.73 L9.11,16.60 L9.92,16.44 L10.73,16.28 L11.55,16.11 L12.38,15.94 L13.23,15.78 L14.08,15.63 L14.94,15.48 L15.81,15.34 L16.69,15.20 L17.58,15.07 L18.47,14.94 L19.38,14.82 L20.29,14.71 L21.21,14.60 L22.14,14.49 L23.07,14.39 L24.01,14.30 L24.96,14.21 L25.91,14.13 L26.87,14.05 L27.84,13.97 L28.81,13.91 L29.78,13.85 L30.76,13.79 L31.74,13.74 L32.73,13.69 L33.72,13.65 L34.71,13.62 L35.71,13.59 L36.71,13.56 L37.72,13.55 L38.72,13.53 L39.73,13.53 L40.74,13.52 L41.75,13.53 L42.76,13.53 L43.77,13.55 L44.79,13.57 L45.80,13.58 L46.81,13.59 L47.83,13.60 L48.85,13.59 L49.86,13.59 L50.88,13.57 L51.89,13.56 L52.91,13.54 L53.92,13.51 L54.94,13.48 L55.95,13.45 L56.97,13.41 L57.99,13.32 L58.01,13.08 L57.03,12.80 L56.03,12.57 L55.03,12.37 L54.03,12.18 L53.02,12.00 L52.01,11.84 L50.99,11.69 L49.97,11.56 L48.95,11.45 L47.93,11.35 L46.91,11.27 L45.88,11.21 L44.85,11.16 L43.83,11.13 L42.80,11.10 L41.78,11.08 L40.75,11.06 L39.73,11.05 L38.71,11.05 L37.69,11.05 L36.68,11.05 L35.66,11.06 L34.65,11.08 L33.64,11.10 L32.63,11.13 L31.63,11.16 L30.63,11.20 L29.64,11.25 L28.65,11.30 L27.66,11.35 L26.68,11.41 L25.71,11.48 L24.74,11.55 L23.77,11.62 L22.81,11.71 L21.86,11.79 L20.92,11.89 L19.98,11.98 L19.04,12.09 L18.12,12.20 L17.20,12.31 L16.29,12.43 L15.39,12.56 L14.50,12.69 L13.61,12.82 L12.73,12.96 L11.87,13.11 L11.01,13.26 L10.16,13.42 L9.32,13.59 L8.50,13.79 L7.69,14.01 L6.90,14.27 L6.13,14.55 L5.38,14.85 L4.64,15.19 L3.93,15.55 L3.24,15.94 L2.58,16.37 L1.96,16.88Z M58.07,13.09 L57.70,12.68 L57.30,12.32 L56.88,11.99 L56.43,11.71 L55.98,11.43 L55.53,11.15 L55.08,10.86 L54.63,10.58 L54.18,10.29 L53.72,10.01 L53.27,9.72 L52.82,9.42 L52.37,9.13 L51.91,8.83 L51.46,8.52 L51.01,8.21 L50.55,7.90 L50.10,7.58 L49.65,7.26 L49.19,6.93 L48.73,6.60 L48.28,6.26 L47.84,5.90 L47.39,5.53 L46.93,5.17 L46.48,4.80 L46.02,4.43 L45.55,4.05 L45.07,3.68 L44.58,3.31 L44.42,3.49 L44.83,3.95 L45.25,4.39 L45.68,4.81 L46.12,5.22 L46.57,5.61 L47.01,5.99 L47.46,6.36 L47.92,6.72 L48.37,7.08 L48.81,7.44 L49.25,7.79 L49.70,8.13 L50.15,8.47 L50.59,8.80 L51.04,9.13 L51.49,9.45 L51.93,9.77 L52.38,10.08 L52.83,10.39 L53.28,10.69 L53.72,10.99 L54.17,11.29 L54.62,11.58 L55.07,11.87 L55.52,12.16 L55.97,12.45 L56.42,12.72 L56.90,12.96 L57.40,13.16 L57.93,13.31Z M58.13,13.30 L57.25,12.96 L56.54,12.88 L55.95,12.99 L55.49,13.26 L55.05,13.58 L54.62,13.90 L54.19,14.22 L53.76,14.55 L53.33,14.88 L52.91,15.22 L52.49,15.56 L52.07,15.91 L51.65,16.26 L51.24,16.62 L50.83,16.99 L50.42,17.37 L50.01,17.75 L49.60,18.14 L49.19,18.54 L48.79,18.95 L48.41,19.38 L48.05,19.85 L47.72,20.34 L47.41,20.85 L47.12,21.40 L46.85,21.96 L46.61,22.55 L46.39,23.17 L46.21,23.81 L46.10,24.52 L46.30,24.68 L46.95,24.40 L47.53,24.08 L48.07,23.75 L48.59,23.42 L49.09,23.09 L49.56,22.75 L50.02,22.41 L50.45,22.06 L50.86,21.70 L51.25,21.33 L51.62,20.96 L52.00,20.58 L52.37,20.22 L52.75,19.86 L53.12,19.51 L53.50,19.16 L53.88,18.82 L54.27,18.49 L54.66,18.16 L55.04,17.84 L55.44,17.52 L55.83,17.20 L56.23,16.89 L56.63,16.58 L57.04,16.27 L57.45,15.97 L57.84,15.63 L58.11,15.12 L58.27,14.44 L58.27,13.50Z"/></svg></button>
+      </div>
+    </div>
+    <div class="cc-po__pic" aria-hidden="true"><div class="cc-po__frame"><svg viewBox="0 0 400 300" preserveAspectRatio="none"><defs><linearGradient id="cc-po-gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd79c"/><stop offset=".5" stop-color="#b98a33"/><stop offset="1" stop-color="#e6c161"/></linearGradient></defs>
+      <polygon points="0,0 368,0 400,32 400,300 32,300 0,268" fill="none" stroke="url(#cc-po-gl)" stroke-width="1.2" vector-effect="non-scaling-stroke" opacity=".85"/></svg></div><img data-img alt=""></div>
+  </div>
+  <div class="cc-po__bar"><div class="cc-po__tabs" data-tabs role="group" aria-label="Roky"></div><button class="cc-po__i" type="button" data-info aria-expanded="false" aria-controls="cc-po-src" aria-label="Zdroje">i</button></div>
+  <div class="cc-po__src" id="cc-po-src" role="dialog" aria-modal="true" aria-labelledby="cc-po-src-t" hidden>
+    <button class="cc-po__x" type="button" data-close aria-label="Zavřít">×</button>
+    <p class="cc-po__srct" id="cc-po-src-t">Zdroje</p>
+    <div data-srcbody></div>
+  </div>
+</div>
+<script>
+var CFG = {
+  title: 'Pětatřicet let PPF',
+  cats: { finance: 'finance', telekomunikace: 'telekomunikace', media: 'média', doprava: 'doprava a průmysl', skupina: 'skupina' },
+  items: [
+    { y: '1991', c: 'finance', h: 'Začátek', t: 'Petr Kellner se společníky zakládá firmu, která se chystá na kupónovou privatizaci.' },
+    { y: '1992', c: 'finance', h: 'Kupónová privatizace', t: 'Fondům PPF svěřilo body přes 186 tisíc lidí. Fondy pak měly podíly ve 202 firmách.' },
+    { y: '1997', c: 'finance', h: 'Home Credit', t: 'Z malé leasingové firmy vzniká společnost pro spotřebitelské úvěry.' },
+    { y: '2000', c: 'finance', h: 'Česká pojišťovna', t: 'PPF získává v pojišťovně většinu a o rok později devadesát procent.' },
+    { y: '2001', c: 'finance', h: 'PPF banka', t: 'PPF kupuje většinu v bance, kterou do té doby ovládalo hlavní město Praha.' },
+    { y: '2002', c: 'media', h: 'TV Nova', t: 'PPF přebírá kontrolu nad TV Nova.' },
+    { y: '2007', c: 'finance', h: 'Home Credit v Číně', t: 'Home Credit začíná půjčovat v Číně.' },
+    { y: '2011', c: 'finance', h: 'Air Bank', t: 'Vzniká nová banka zaměřená na online bankovnictví.' },
+    { y: '2014', c: 'telekomunikace', h: 'O2', t: 'PPF kupuje operátory O2 Czech Republic a O2 Slovakia.' },
+    { y: '2015', c: 'telekomunikace', h: 'Cetin', t: 'Infrastruktura se odděluje od operátora, vzniká Cetin.' },
+    { y: '2018', c: 'doprava', h: 'Škoda Transportation', t: 'Návrat k průmyslu. PPF kupuje plzeňského výrobce tramvají a vlaků.' },
+    { y: '2019', c: 'doprava', h: 'Mýto', t: 'Konsorcium s CzechToll ze skupiny PPF vyhrává zakázku na nový mýtný systém v Česku.' },
+    { y: '2020', c: 'media', h: 'CME', t: 'PPF dokončuje převzetí mediální skupiny CME a TV Nova se do skupiny vrací.' },
+    { y: '2021', c: 'skupina', h: 'Odchod zakladatele', t: 'Petr Kellner umírá při nehodě vrtulníku. Vedení přebírá Ladislav Bartoníček.' },
+    { y: '2025', c: 'skupina', h: 'Nové vedení a Oneplay', t: 'Skupinu od července vedou dva co-CEO, Kateřina Jirásková a Didier Stoessel. O2 a TV Nova spouštějí Oneplay.' },
+    { y: '2026', c: 'skupina', h: 'Zpátky v Praze', t: 'Od 1. dubna sídlí PPF v Praze. V říjnu získala licenci ČNB vlastní investiční společnost Arvum.' }
+  ],
+  src: [
+    'Zdroj: PPF, Historie skupiny; tisková zpráva PPF ze 6. 10. 2026.',
+    'Ilustrace jsou ilustrační, vytvořené s pomocí AI.'
+  ]
+};
+</script>
+<script>
+(function(){
+  var root = document.querySelector('[data-cc-ppf-35-osa]');
+  if(!root || root.dataset.ccInit) return; root.dataset.ccInit = '1';
+  var ccM = ccMeasure('ppf-35-osa', root);
+  var I = CFG.items, N = I.length, NB = ' ', DUR = 820;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var Q = function(s){ return root.querySelector(s); };
+  var tabsBox = Q('[data-tabs]'), stage = Q('[data-stage]'), txt = Q('[data-txt]'), yEl = Q('[data-year]'), catEl = Q('[data-cat]');
+  var tEl = Q('[data-t]'), pEl = Q('[data-p]'), img = Q('[data-img]'), prev = Q('[data-prev]'), next = Q('[data-next]');
+  var cur = 0, from = -1, seq = 0, raf = 0, seen = {}, digits = [];
+  var mr = location.search.match(/[?&]rok=(\d{4})/);
+  if(mr){ for(var r0 = 0; r0 < N; r0++) if(I[r0].y === mr[1]) cur = r0; }
+  var isStatic = /[?&]static\b/.test(location.search);
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  function ty(s){ return String(s).replace(/(^|[\s(])([kvszouaiKVSZOUAI])\s/g, '$1$2' + NB).replace(/(\d)\s(?=\S)/g, '$1' + NB); }
+
+  /* ťuk bez tažení (myš i prst), klik jen z klávesnice a čteček */
+  function bindTap(el, fn){
+    var sx = 0, sy = 0, st = 0, armed = false, last = 0;
+    el.addEventListener('pointerdown', function(e){ if(e.button > 0) return; armed = true; sx = e.clientX; sy = e.clientY; st = Date.now(); });
+    el.addEventListener('pointercancel', function(){ armed = false; });
+    el.addEventListener('pointerup', function(e){
+      if(!armed) return; armed = false;
+      if(Math.abs(e.clientX - sx) < 10 && Math.abs(e.clientY - sy) < 10 && Date.now() - st < 700){ last = Date.now(); fn(e); }
+    });
+    el.addEventListener('click', function(e){ if(Date.now() - last < 600) return; fn(e); });
+  }
+
+  /* obrázky dopředu, ať se při přepnutí nečeká */
+  I.forEach(function(it){ var im = new Image(); im.src = 'img/' + it.y + '.webp'; });
+
+  /* záložky */
+  var tabs = I.map(function(it, i){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'cc-po__tab'; b.dataset.tab = i;
+    b.setAttribute('aria-label', it.y + ', ' + it.h);
+    b.innerHTML = '<b aria-hidden="true">' + it.y + '</b><i aria-hidden="true"></i>';
+    bindTap(b, function(){ go(i, true); });
+    tabsBox.appendChild(b); return b;
+  });
+  bindTap(prev, function(){ go(cur - 1, true); });
+  bindTap(next, function(){ go(cur + 1, true); });
+  Q('[data-srcbody]').innerHTML = CFG.src.map(function(s){ return '<p>' + esc(s) + '</p>'; }).join('');
+  Q('[data-sr]').innerHTML = '<p>' + esc(CFG.title) + ', šestnáct milníků skupiny.</p><ol>' + I.map(function(it){
+    return '<li>' + esc(it.y + ' (' + CFG.cats[it.c] + '), ' + it.h + ': ' + it.t) + '</li>'; }).join('') + '</ol>';
+
+  /* obsah milníku (bez animace) */
+  function setContent(){
+    var it = I[cur];
+    catEl.style.setProperty('--c', 'var(--c-' + it.c + ')'); catEl.textContent = CFG.cats[it.c];
+    tEl.textContent = ty(it.h); pEl.textContent = ty(it.t);
+    img.src = 'img/' + it.y + '.webp';
+    tabs.forEach(function(b, i){
+      b.classList.toggle('is-on', i === cur); b.classList.toggle('is-past', i < cur);
+      if(i === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      if(i !== cur) b.querySelector('i').style.setProperty('--f', '0%');
+    });
+    prev.disabled = cur === 0; next.disabled = cur === N - 1;
+    /* počítadlo: měnící se číslice mají starou a novou číslici nad sebou */
+    var oy = from >= 0 ? I[from].y : '';
+    yEl.innerHTML = it.y.split('').map(function(d, k){
+      var od = oy ? oy[k] : '';
+      return od === d ? '<span><em>' + d + '</em></span>' : '<span><em class="is-old">' + (od || '&nbsp;') + '</em><em>' + d + '</em></span>';
+    }).join('');
+    digits = [].slice.call(yEl.children).map(function(s){ var e = s.children; return e.length > 1 ? [e[0], e[1]] : null; });
+  }
+  /* fáze přechodu 0–1: linka záložky, číslice (se zpožděním), kresba zleva, text zespodu */
+  function paint(ph){
+    tabs[cur].querySelector('i').style.setProperty('--f', Math.round(Math.min(1, ph / .55) * 100) + '%');
+    digits.forEach(function(d, k){
+      if(!d) return;
+      var p = Math.max(0, Math.min(1, (ph - k * .09) / .73)); p = 1 - Math.pow(1 - p, 3);
+      d[0].style.transform = 'translateY(' + (-p * 100) + '%)'; d[0].style.opacity = from >= 0 ? 1 - p : 0;
+      d[1].style.transform = 'translateY(' + ((1 - p) * 100) + '%)';
+    });
+    var tf = Math.max(0, Math.min(1, (ph - .35) / .65)); tf = 1 - Math.pow(1 - tf, 2);
+    [catEl, tEl, pEl].forEach(function(e){ e.style.opacity = tf; e.style.transform = tf < 1 ? 'translateY(' + ((1 - tf) * 10).toFixed(1) + 'px)' : ''; });
+    root.style.setProperty('--ink', Math.round(Math.max(0, Math.min(1, (ph - .2) / .8)) * 100) + '%');
+  }
+  function run(){
+    var my = ++seq; cancelAnimationFrame(raf);
+    if(reduce){ paint(1); return; }
+    var t0 = 0;
+    paint(0);
+    raf = requestAnimationFrame(function step(now){
+      if(my !== seq) return;
+      if(!t0) t0 = now;
+      var ph = Math.min(1, (now - t0) / DUR); paint(ph);
+      if(ph < 1) raf = requestAnimationFrame(step);
+    });
+  }
+  function go(i, byReader){
+    i = Math.max(0, Math.min(N - 1, i));
+    if(i === cur) return;
+    from = cur; cur = i;
+    setContent(); paint(1); fit(); run(); center();
+    if(byReader){
+      seen[i] = 1;
+      if(i === N - 1 && Object.keys(seen).length >= 3) ccM.complete();
+    }
+  }
+
+  /* švih po scéně o jeden milník */
+  var wx = 0, wy = 0, wOn = false;
+  stage.addEventListener('pointerdown', function(e){ wx = e.clientX; wy = e.clientY; wOn = true; });
+  stage.addEventListener('pointercancel', function(){ wOn = false; });
+  stage.addEventListener('pointerup', function(e){
+    if(!wOn) return; wOn = false;
+    var dx = e.clientX - wx, dy = e.clientY - wy;
+    if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3){ ccM.interact(); go(cur + (dx < 0 ? 1 : -1), true); }
+  });
+  root.addEventListener('keydown', function(e){
+    if(!Q('#cc-po-src').hidden) return;
+    if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+      e.preventDefault(); ccM.interact(); go(cur + (e.key === 'ArrowRight' ? 1 : -1), true);
+      if(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.tab) tabs[cur].focus({preventScroll:true});
+    }
+  });
+  ccM.tap(root, '[data-tab],[data-prev],[data-next],[data-info]');
+
+  /* rám: šipky na mobilu vedle roku, velikost roku, titulku a textu podle výšky */
+  function place(){
+    var W = root.clientWidth, H = root.clientHeight, nar = W < 560 || W / H < 1.05;
+    root.classList.toggle('is-narrow', nar);
+    var nav = Q('[data-nav]'), navm = Q('[data-navm]');
+    if(nar){ while(nav.children.length) navm.appendChild(nav.children[0]); } else { while(navm.children.length) nav.appendChild(navm.children[0]); }
+    nav.style.display = nar ? 'none' : ''; navm.style.display = nar ? '' : 'none';
+    return nar;
+  }
+  function fit(){
+    var nar = place(), W = root.clientWidth, H = root.clientHeight, r = root.style;
+    var ys = nar ? Math.min(86, W * .22) : Math.min(146, W * .172, H * .25), ts = nar ? 20 : 24, fs = nar ? 14 : 15, pich = nar ? 54 : 0;
+    r.setProperty('--tl', (W < 700 && !nar ? 10.5 : 11.5) + 'px');
+    r.setProperty('--fw', nar ? '80%' : '94%');
+    function ap(){ r.setProperty('--ys', ys + 'px'); r.setProperty('--yh', (ys * 1.02).toFixed(1) + 'px'); r.setProperty('--ts', ts + 'px'); r.setProperty('--fs', fs + 'px'); r.setProperty('--pich', pich + '%'); }
+    function over(){ return txt.scrollHeight > txt.clientHeight + 1 || (!nar && yEl.scrollWidth > txt.clientWidth); }
+    ap(); var n = 0;
+    while(over() && n++ < 40){ if(nar && pich > 22) pich -= 2; else if(fs > 13) fs -= .5; else if(ys > (nar ? 56 : 84)) ys -= 6; else if(ts > 17) ts -= 1; else break; ap(); }
+  }
+  function edges(){ tabsBox.style.setProperty('--ml', tabsBox.scrollLeft < 4 ? '0%' : '12%'); tabsBox.style.setProperty('--mr', tabsBox.scrollLeft + tabsBox.clientWidth > tabsBox.scrollWidth - 4 ? '100%' : '88%'); }
+  function center(){
+    if(!root.classList.contains('is-narrow')) return;
+    var t = tabs[cur], target = t.offsetLeft - tabsBox.clientWidth / 2 + t.offsetWidth / 2;
+    if(tabsBox.scrollTo) tabsBox.scrollTo({left: target, behavior: reduce ? 'auto' : 'smooth'}); else tabsBox.scrollLeft = target;
+    setTimeout(edges, 400); edges();
+  }
+  tabsBox.addEventListener('scroll', edges, {passive: true});
+  function refit(){ fit(); center(); }
+
+  /* první zobrazení: milník se otevře, až je prvek vidět; bez IntersectionObserveru nebo s omezeným pohybem rovnou hotový */
+  setContent(); paint(1); fit(); center();
+  if(!reduce && !isStatic && 'IntersectionObserver' in window){
+    paint(0); var started = false;
+    var go0 = function(){ if(started) return; started = true; run(); };
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting && e.intersectionRatio >= .3){ go0(); io.disconnect(); } }); }, {threshold: [0, .3]});
+    io.observe(root); setTimeout(go0, 6000);
+  }
+  addEventListener('resize', refit); addEventListener('load', refit);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+  if(window.ResizeObserver) new ResizeObserver(refit).observe(root);
+
+  /* zdroje pod „i“ */
+  var info = Q('[data-info]'), src = Q('#cc-po-src'), close = Q('[data-close]');
+  function openSrc(){ src.hidden = false; info.setAttribute('aria-expanded', 'true'); close.focus({preventScroll:true}); }
+  function closeSrc(back){ if(src.hidden) return; src.hidden = true; info.setAttribute('aria-expanded', 'false'); if(back) info.focus({preventScroll:true}); }
+  bindTap(info, function(){ src.hidden ? openSrc() : closeSrc(true); });
+  bindTap(close, function(){ closeSrc(true); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeSrc(true); });
+  document.addEventListener('pointerdown', function(e){ if(!src.hidden && !src.contains(e.target) && !info.contains(e.target)) closeSrc(false); }, true);
+  if(/[?&]info\b/.test(location.search)) openSrc();
+})();
+</script>
+</body>
+</html>

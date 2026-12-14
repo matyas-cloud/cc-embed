@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kdo je kdo v PPF</title>
+<meta name="robots" content="noindex">
+<!-- ============================================================
+     KDO JE KDO V PPF — nativní speciál CzechCrunch pro PPF „Kam v pětatřiceti kráčí PPF?“, 1. díl (banky)
+     ============================================================
+     Umístění v repu:  cc-embed/ppf-kdo-je-kdo/index.html (písmo ze sdílené složky ../fonts/: Poppins, Bodoni Moda)
+     Vložení:          komponenta Iframe ve speciálu, celý tag <iframe src="…" title="…">
+     Formát:           vodorovný akordeon portrétů (podle OSAIC). Zavření lidé jsou zaoblené pruhy s výsekem
+                       obličeje, černobíle; vybraný člověk je širší barevný portrét se zlatým rámem a bílým štítkem
+                       s logem firmy. Pod pásem je černý box se jménem, funkcí a medailonem. Bez nápovědy:
+                       klikatelnost naznačí jednou zlatá vlna přes zavřené portréty, až je prvek vidět
+                       (na mobilu pás navíc krátce poodjede do strany). Bez hierarchie, pořadí Kellnerová → Semotan.
+     Rám:              desktop ukáže všech devět (šířka pruhů se dopočítá); v užším rámu a na mobilu pás jede
+                       do stran a drží vybraného uprostřed, krajní obličeje se prolnou do okraje. Na mobilu
+                       je medailon pod jménem a funkcí s linkou mezi nimi. fit() zmenší písmo medailonu,
+                       když by řádek s portréty byl moc nízký.
+     Ovládání:         ťuk/klik na portrét, švih do strany o jednoho člověka, šipky ← → na klávesnici, „i“ se zdroji.
+     Barvy:            podle hlavičky speciálu od grafika (modrý přechod a diagonální světla, zlatá z vlnek
+                       #ffd79c → #e6c161 → #b98a33). Jména písmem Bodoni Moda.
+     Měření (cc-measure v2): cc_embed_view při 30 %, cc_embed_interact = první ťuk na portrét nebo „i“, švih,
+                       případně šipka na klávesnici; cc_embed_complete není (prvek nemá závěrečnou obrazovku).
+     Data:             funkce a medailony podle zadání claude/ppf-special/zadani-kdo-je-kdo.md (zdroje PPF,
+                       Yettel Bank, ClearBank, CzechCrunch). Medailon Renáty Kellnerové z veřejných zdrojů
+                       (ČTK, CzechCrunch, E15, MZ ČR, web nadace), k ověření autorem speciálu.
+     Portréty:         soubory od Matta (PPF a banky), výřez a tónování skriptem pipeline.py, bez úprav obličeje.
+     Loga:             SVG z oficiálních webů firem (ppf.eu, airbank.cz, ppfbanka.cz, yettelbank.rs, clear.bank, arvum.cz).
+     Historie:         2026-12-14  první ostrá verze podle finálního náhledu (OSAIC × hlavička speciálu),
+                                   nevybrané portréty černobíle podle Matta
+     ============================================================ -->
+<style>
+  @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/poppins-latin-ext-600.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/poppins-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/poppins-latin-ext-700.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/poppins-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/poppins-latin-ext-500.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/poppins-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:400 900;font-display:swap;src:url(../fonts/bodonimoda.woff2) format("woff2");}
+  @font-face{font-family:'Bodoni Moda';font-style:italic;font-weight:400 900;font-display:swap;src:url(../fonts/bodonimoda-italic.woff2) format("woff2");}
+  html,body{margin:0;padding:0;background:transparent;height:100%;overflow:hidden;}
+</style>
+<script>/* cc-measure v2 – měření pro GTM na cc.cz. Neupravovat v prvku, jen celé vyměnit za novější verzi.
+   cc_embed_view: prvek je vidět aspoň z 30 %. cc_embed_interact: první akce čtenáře. cc_embed_complete: poslední obrazovka.
+   Každá událost odejde nejvýš jednou za načtení a nezávisle na ostatních: akce ani dokončení zobrazení nevynutí,
+   zobrazení platí jen od 30 %. Mimo iframe (náhled na github.io) se nic neposílá. */
+function ccMeasure(id, root){
+  var sent = {}, t0 = 0, t1 = 0, m;
+  function now(){ return window.performance && performance.now ? performance.now() : Date.now(); }
+  function secs(t){ return Math.max(0, Math.round((now() - t) / 100) / 10); }
+  function post(o){ try{ if(window.parent === window) return; o.source = 'cc-embed'; o.embed_id = id; window.parent.postMessage(o, '*'); }catch(e){} }
+  function view(){ if(sent.v) return; sent.v = 1; t0 = now(); post({event: 'cc_embed_view'}); }
+  m = {
+    /* seconds_to_interact jen po zobrazení; seconds od první akce, bez akce od zobrazení, bez obojího se neposílá */
+    interact: function(){ try{ if(sent.i) return; sent.i = 1; t1 = now(); var o = {event: 'cc_embed_interact'}; if(sent.v) o.seconds_to_interact = secs(t0); post(o); }catch(e){} },
+    complete: function(){ try{ if(sent.c) return; sent.c = 1; var o = {event: 'cc_embed_complete'}; if(sent.i) o.seconds = secs(t1); else if(sent.v) o.seconds = secs(t0); post(o); }catch(e){} },
+    /* akce na el: první pohyb myši nad ním (pointermove chodí jen při skutečném pohybu; stránka odrolovaná pod stojícím
+       kurzorem posílá jen pointerover/pointerenter, ty se nepočítají), nebo ťuknutí či tah prstem dokončený na el
+       (scroll prstem končí pointercancel, ne pointerup). ok(e) může akci podmínit stavem prvku nebo cílem události. */
+    watch: function(el, ok){ try{ var h = function(e){ try{ if(sent.i) return;
+        if(e.type === 'pointermove' && e.pointerType !== 'mouse') return;
+        if(!ok || ok(e)) m.interact(); }catch(x){} };
+      el.addEventListener('pointermove', h); el.addEventListener('pointerup', h); }catch(e){} },
+    /* akce na ovládacím prvku el (nebo jeho potomkovi podle selektoru sel): stisk myší, ťuk či klik dokončený na místě, Enter, mezerník.
+       Začátek scrollu prstem se nepočítá, ten končí pointercancel. Najetí myší se tu nepočítá. */
+    tap: function(el, sel){ try{ var h = function(e){ try{ if(sent.i) return; if(e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        if(e.type === 'pointerdown' && (e.pointerType !== 'mouse' || e.button)) return;
+        if(sel && !(e.target && e.target.closest && e.target.closest(sel))) return; m.interact(); }catch(x){} };
+      el.addEventListener('pointerdown', h); el.addEventListener('pointerup', h); el.addEventListener('click', h); el.addEventListener('keydown', h); }catch(e){} }
+  };
+  try{ if(root && 'IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){ for(var i = 0; i < es.length; i++) if(es[i].isIntersecting && es[i].intersectionRatio >= .299){ view(); io.disconnect(); return; } }, {threshold: [0, .3]});
+    io.observe(root);
+  } }catch(e){}
+  return m;
+}
+</script>
+<style>
+.cc-embed{
+  /* --- barvy --- */
+  --cc-blue:#087eeb;      --cc-blue-dark:#0668c2;
+  --cc-red:#d40b3e;
+  --cc-ink:#222;          --cc-ink-soft:#3c3c3c;
+  --cc-muted:#84929b;
+  --cc-line:#ececec;
+  --cc-surface:#f8f9fa;   --cc-white:#fff;
+  --cc-ok:#29cc6a;        --cc-warn:#f58a18;
+  /* --- shape --- */
+  --cc-radius:15px;       --cc-radius-sm:10px;
+  --cc-pad:clamp(16px,3vw,26px);
+  --cc-gap:12px;
+  /* --- font --- */
+  --cc-serif:Georgia,Times,"Times New Roman",serif;
+  --cc-display:Poppins,-apple-system,"Segoe UI",sans-serif;
+  --cc-ui:Inter,-apple-system,"Segoe UI",sans-serif;
+  display:block;
+  margin:2.4rem 0;
+  padding:var(--cc-pad);
+  background:var(--cc-surface);
+  border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius);
+  color:var(--cc-ink);
+  font:18px/1.66667 var(--cc-serif);
+  -webkit-tap-highlight-color:transparent;
+}
+.cc-embed *{box-sizing:border-box;}
+.cc-embed--flush{padding:0;overflow:hidden;}      /* prvek do krajů (fotka, mapa) */
+.cc-embed--bare{background:none;border:0;padding:0;} /* bez rámečku */
+/* --- typo --- */
+.cc-embed .cc-kicker{margin:0 0 6px;font:700 12px/1.25 var(--cc-ui);
+  letter-spacing:.08em;text-transform:uppercase;color:var(--cc-red);}
+.cc-embed h2,.cc-embed h3,.cc-embed h4,.cc-embed .cc-title{
+  margin:0 0 8px;font-family:var(--cc-display);font-weight:700;line-height:1.25;color:#000;}
+.cc-embed h3,.cc-embed .cc-title{font-size:clamp(20px,3.4vw,26px);}
+.cc-embed h4{font-size:19px;}
+.cc-embed p{margin:0 0 10px;}
+.cc-embed .cc-lede{font-size:clamp(16px,2.2vw,18px);line-height:1.6;color:var(--cc-ink-soft);}
+.cc-embed .cc-note{margin:12px 0 0;font:400 13px/1.5 var(--cc-ui);color:var(--cc-muted);}
+.cc-embed .cc-label{font:500 12px/1.2 var(--cc-ui);color:var(--cc-muted);
+  letter-spacing:.02em;text-transform:uppercase;}
+.cc-embed .cc-num{font-family:var(--cc-display);font-weight:700;
+  font-size:clamp(22px,4vw,32px);color:var(--cc-blue);font-variant-numeric:tabular-nums;}
+.cc-embed a{color:var(--cc-blue);}
+/* --- UI --- */
+.cc-embed .cc-btn{
+  display:inline-block;padding:10px 20px;
+  border:1px solid var(--cc-blue);border-radius:var(--cc-radius);
+  background:var(--cc-blue);color:#fff;text-decoration:none;
+  font:700 18px/26px var(--cc-display);cursor:pointer;
+  transition:background .18s,color .18s;}
+.cc-embed .cc-btn:hover{background:var(--cc-blue-dark);border-color:var(--cc-blue-dark);}
+.cc-embed .cc-btn--ghost{background:#fff;color:var(--cc-blue);}
+.cc-embed .cc-btn--ghost:hover{background:var(--cc-blue);color:#fff;}
+.cc-embed .cc-btn--sm{padding:7px 14px;font-size:15px;line-height:22px;}
+.cc-embed .cc-btn[aria-pressed="true"]{background:#fff;color:var(--cc-blue);}
+.cc-embed .cc-card{background:var(--cc-white);border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius-sm);padding:14px 16px;}
+.cc-embed .cc-badge{display:inline-block;padding:3px 10px;border-radius:999px;
+  background:var(--cc-blue);color:#fff;font:700 12px/18px var(--cc-ui);}
+.cc-embed .cc-badge--red{background:var(--cc-red);}
+.cc-embed .cc-badge--soft{background:#eaf3fd;color:var(--cc-blue-dark);}
+.cc-embed input,.cc-embed select,.cc-embed textarea{
+  font:400 16px/24px var(--cc-ui);color:var(--cc-ink);
+  padding:9px 12px;background:#fff;border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius-sm);}
+.cc-embed input[type=range]{padding:0;border:0;background:none;accent-color:var(--cc-blue);width:100%;}
+.cc-embed :focus-visible{outline:3px solid var(--cc-blue);outline-offset:2px;}
+.cc-embed table{width:100%;border-collapse:collapse;font:400 15px/1.4 var(--cc-ui);}
+.cc-embed th{text-align:left;font-weight:700;color:var(--cc-muted);
+  text-transform:uppercase;font-size:12px;letter-spacing:.05em;padding:8px 10px;}
+.cc-embed td{padding:10px;border-top:1px solid var(--cc-line);}
+.cc-embed img,.cc-embed svg,.cc-embed canvas{max-width:100%;}
+.cc-embed .cc-grid{display:grid;gap:var(--cc-gap);
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));}
+.cc-embed .cc-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cc-gap);}
+.cc-embed .cc-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+@media (prefers-reduced-motion:reduce){.cc-embed *{transition:none!important;animation:none!important;}}
+</style>
+<style>
+.cc-embed.cc-kk{
+  --gold:#e6c161; --g-line:linear-gradient(135deg,#ffd79c 0%,#e6c161 30%,#b98a33 62%,#e6c161 100%); --cream:#fbf9f5;
+  box-sizing:border-box; margin:0; border:0; border-radius:0; height:100vh; padding:20px 24px 12px; display:flex; flex-direction:column; gap:14px;
+  overflow:hidden; position:relative; color:var(--cream); font:400 14px/1.5 Poppins,system-ui,sans-serif;
+  background:linear-gradient(122deg,rgba(255,255,255,0) 58%,rgba(255,255,255,.035) 58%,rgba(255,255,255,.035) 71%,rgba(255,255,255,0) 71%),
+    linear-gradient(122deg,rgba(255,255,255,0) 78%,rgba(255,255,255,.03) 78%,rgba(255,255,255,.03) 86%,rgba(255,255,255,0) 86%),
+    linear-gradient(32deg,#022b5c 0%,#022a57 40%,#0c1f3c 78%,#0e1b33 100%);
+}
+.cc-kk>*{position:relative}
+.cc-kk .cc-kk__h{margin:0;font:400 34px/1.05 'Bodoni Moda',Georgia,serif;letter-spacing:-.01em;color:var(--cream)}
+/* pás portrétů */
+.cc-kk__row{flex:1 1 auto;min-height:0;overflow:hidden;touch-action:pan-y}
+.cc-kk__row.is-scroll{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--ml,0px),#000 calc(100% - var(--mr,0px)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--ml,0px),#000 calc(100% - var(--mr,0px)),transparent 100%)}
+.cc-kk__track{position:absolute;left:0;top:0;height:100%;display:flex;gap:var(--gap,12px);transform:translateX(var(--tx,0px));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.cc-kk__p{all:unset;box-sizing:border-box;position:relative;flex:0 0 var(--sw,48px);height:100%;border-radius:calc(var(--sw,48px) / 2);overflow:hidden;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(80% 45% at 50% 32%,rgba(230,193,97,.16),rgba(230,193,97,0) 70%),linear-gradient(180deg,#0d3e78 0%,#073063 55%,#04264f 100%);
+  transition:flex-basis .5s cubic-bezier(.2,.7,.2,1),border-radius .35s,box-shadow .25s}
+.cc-kk__p>img{position:absolute;left:50%;top:var(--it,4%);height:var(--ih,100%);width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;
+  filter:grayscale(1) contrast(1.04);transition:height .5s,top .5s,filter .45s}
+.cc-kk__p.is-on>img{filter:none}
+.cc-kk__p:hover,.cc-kk__p:focus-visible{box-shadow:inset 0 0 0 1px rgba(230,193,97,.6);outline:none}
+.cc-kk__p.is-on:focus-visible{box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.cc-kk__p.is-on{flex-basis:var(--aw,250px);border-radius:26px;cursor:default;box-shadow:none}
+.cc-kk__p.is-on::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--g-line);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+/* náznak klikatelnosti: zlatá vlna přes zavřené portréty, na mobilu pás krátce poodjede */
+@keyframes ccKkWave{0%,100%{box-shadow:inset 0 0 0 0 rgba(230,193,97,0);filter:brightness(1)}35%{box-shadow:inset 0 0 0 2px rgba(230,193,97,.95);filter:brightness(1.25)}}
+@keyframes ccKkNudge{0%,100%{translate:0 0}45%{translate:-46px 0}}
+.cc-kk.is-hint .cc-kk__p:not(.is-on){animation:ccKkWave .8s cubic-bezier(.3,.6,.3,1) both;animation-delay:calc(var(--i) * 95ms + 250ms)}
+.cc-kk.is-hint.is-narrow .cc-kk__track{animation:ccKkNudge 1s cubic-bezier(.4,0,.2,1) 1.15s both}
+/* štítek firmy */
+.cc-kk__logo{position:absolute;left:12px;bottom:12px;z-index:2;display:flex;align-items:center;height:34px;padding:0 12px;background:#fff;border-radius:3px;
+  box-shadow:0 8px 20px rgba(0,15,35,.45);opacity:0;transition:opacity .12s;pointer-events:none}
+.cc-kk__logo img{height:calc(var(--lh,1) * 16px);width:auto;max-width:none;display:block}
+.cc-kk__p.is-on .cc-kk__logo{opacity:1;transition-delay:.3s}
+/* černý box s medailonem */
+.cc-kk__box{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:6px 26px;align-items:start;
+  padding:18px 22px;border-radius:16px;background:rgba(2,6,12,.93);box-shadow:0 10px 30px rgba(0,8,20,.35)}
+.cc-kk__box::before{content:"";position:absolute;left:22px;top:0;width:56px;height:1.5px;background:var(--g-line)}
+.cc-kk .cc-kk__n{margin:0;font:400 27px/1.08 'Bodoni Moda',Georgia,serif;letter-spacing:-.01em;color:var(--cream)}
+.cc-kk .cc-kk__f{margin:7px 0 0;font:500 13px/1.4 Poppins,sans-serif;color:var(--gold)}
+.cc-kk .cc-kk__m{margin:2px 0 0;font:400 var(--fs,14px)/1.6 Poppins,sans-serif;color:rgba(251,249,245,.84)}
+.cc-kk__ft{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;min-height:28px;margin-top:-4px}
+.cc-kk__i{all:unset;box-sizing:border-box;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;
+  box-shadow:inset 0 0 0 1px rgba(230,193,97,.7);font:italic 500 16px/1 'Bodoni Moda',serif;color:var(--gold)}
+.cc-kk__i:hover,.cc-kk__i:focus-visible,.cc-kk__i[aria-expanded="true"]{background:rgba(230,193,97,.16);outline:none}
+/* zdroje pod „i“ */
+.cc-kk__src{position:absolute;left:12px;right:12px;bottom:48px;z-index:5;max-height:calc(100% - 60px);overflow:auto;padding:16px 44px 14px 18px;border-radius:14px;
+  background:rgba(2,6,12,.97);box-shadow:0 0 0 1px rgba(230,193,97,.35),0 16px 40px rgba(0,0,0,.45);font:400 13px/1.55 Poppins,sans-serif;color:rgba(251,249,245,.86)}
+.cc-kk__src[hidden]{display:none}
+.cc-kk .cc-kk__src p{margin:0 0 6px}
+.cc-kk .cc-kk__srct{font:italic 400 18px/1.2 'Bodoni Moda',serif;color:var(--gold);margin:0 0 8px}
+.cc-kk__x{all:unset;position:absolute;right:10px;top:8px;width:28px;height:28px;display:grid;place-items:center;cursor:pointer;font:400 22px/1 Poppins,sans-serif;color:var(--cream);border-radius:50%}
+.cc-kk__x:hover,.cc-kk__x:focus-visible{background:rgba(255,255,255,.1);outline:none}
+/* mobil a úzké rámy: medailon pod sebou */
+.cc-kk.is-narrow{padding:16px 16px 10px;gap:12px}
+.cc-kk.is-narrow .cc-kk__h{font-size:27px}
+.cc-kk.is-narrow .cc-kk__box{grid-template-columns:1fr;padding:16px 18px 15px;gap:0}
+.cc-kk.is-narrow .cc-kk__n{font-size:24px}
+.cc-kk.is-narrow .cc-kk__f{margin:5px 0 0}
+.cc-kk.is-narrow .cc-kk__m{margin-top:13px;padding-top:12px;border-top:1px solid rgba(251,249,245,.14)}
+.cc-kk.is-narrow .cc-kk__logo{height:30px;padding:0 10px;left:10px;bottom:10px}
+.cc-kk.is-narrow .cc-kk__logo img{height:calc(var(--lh,1) * 13px)}
+.cc-kk.is-tight .cc-kk__h{font-size:24px}
+.cc-kk.is-tight .cc-kk__box{padding:13px 15px 12px}
+.cc-kk.is-tight .cc-kk__n{font-size:21px}
+.cc-kk.is-tight .cc-kk__f{font-size:12px;margin:3px 0 0}
+.cc-kk.is-tight .cc-kk__m{margin-top:10px;padding-top:9px}
+@media (prefers-reduced-motion:reduce){.cc-kk.is-hint .cc-kk__p,.cc-kk.is-hint .cc-kk__track{animation:none}}
+</style>
+</head>
+<body>
+<div class="cc-embed cc-kk" data-cc-ppf-kdo-je-kdo>
+  <div class="cc-sr" data-sr></div>
+  <h2 class="cc-kk__h" aria-hidden="true">Kdo je kdo v&nbsp;PPF</h2>
+  <div class="cc-kk__row" data-row><div class="cc-kk__track" data-track role="group" aria-label="Portréty, vyberte osobu"></div></div>
+  <div class="cc-kk__box" aria-hidden="true"><div><h3 class="cc-kk__n" data-n></h3><p class="cc-kk__f" data-f></p></div><p class="cc-kk__m" data-m></p></div>
+  <div class="cc-kk__ft"><button class="cc-kk__i" type="button" data-info aria-expanded="false" aria-controls="cc-kk-src" aria-label="Zdroje">i</button></div>
+  <div class="cc-kk__src" id="cc-kk-src" role="dialog" aria-modal="true" aria-labelledby="cc-kk-src-t" hidden>
+    <button class="cc-kk__x" type="button" data-close aria-label="Zavřít">×</button>
+    <p class="cc-kk__srct" id="cc-kk-src-t">Zdroje</p>
+    <div data-srcbody></div>
+  </div>
+</div>
+<script>
+var CFG = {
+  title: 'Kdo je kdo v PPF',
+  /* výška loga v bílém štítku podle tvaru loga (násobek 16 px) */
+  logos: { 'ppf': .95, 'air-bank': 1.45, 'ppf-banka': 1.4, 'yettel-bank': .9, 'clearbank': .8, 'arvum': .9 },
+  people: [
+    { id: 'kellnerova', n: 'Renáta Kellnerová', f: 'většinová majitelka PPF', l: 'ppf',
+      t: 'Po smrti manžela Petra Kellnera v roce 2021 se stala většinovou akcionářkou PPF. Od roku 2025 skupinu vlastní jen ona a tři dcery, sama drží asi dvě třetiny. Předsedá správní radě nadace The Kellner Family Foundation.' },
+    { id: 'jiraskova', n: 'Kateřina Jirásková', f: 'co-CEO PPF', l: 'ppf',
+      t: 'Skupinu vede od července 2025 spolu s Didierem Stoesselem a dál je finanční ředitelkou. V PPF je od roku 2000, začínala jako portfolio manažerka. Předsedá představenstvu PPF Financial Holdings.' },
+    { id: 'stoessel', n: 'Didier Stoessel', f: 'co-CEO PPF', l: 'ppf',
+      t: 'Skupinu vede od července 2025 spolu s Kateřinou Jiráskovou a dál odpovídá za investice. V PPF je od roku 2020, investičním ředitelem je od května 2022. Předtím vedl mediální skupinu CME.' },
+    { id: 'fremuth', n: 'Jindřich Fremuth', f: 'člen představenstva PPF, šéf AI transformace', l: 'ppf',
+      t: 'Od září 2026 má na starosti umělou inteligenci v celé skupině a směřování programu Unity. Předtím byl generálním ředitelem O2 Czech Republic.' },
+    { id: 'strcula', n: 'Michal Strcula', f: 'generální ředitel Air Bank', l: 'air-bank',
+      t: 'Air Bank vede od roku 2014, kdy mu bylo 33 let. Na jejím konceptu pracoval od roku 2009.' },
+    { id: 'jirasko', n: 'Petr Jirásko', f: 'předseda představenstva a generální ředitel PPF banky', l: 'ppf-banka',
+      t: 'PPF banku vede od října 2013, předtím v ní řídil finanční trhy. Většinu kariéry strávil na kapitálových trzích.' },
+    { id: 'bogdanovic', n: 'Aleksandar Bogdanović', f: 'předseda výkonného výboru Yettel Bank', l: 'yettel-bank',
+      t: 'Banku vede od března 2023, v bance je od roku 2020. Vedl tým, který připravil její strategii do roku 2027. Je otcem pěti dětí a hraje šachy.' },
+    { id: 'fairless', n: 'Mark Fairless', f: 'generální ředitel ClearBank', l: 'clearbank',
+      t: 'ClearBank vede od března 2025, předtím byl od ledna 2023 jejím finančním ředitelem. Dřív pracoval v M&G, Santanderu a Barclays.' },
+    { id: 'semotan', n: 'Michal Semotan', f: 'předseda představenstva Arvum', l: 'arvum',
+      t: 'Investiční společnost PPF vede od října 2026. Předtím přes dvacet let spravoval fondy v J&T.' }
+  ],
+  src: [
+    'Zdroj: PPF, Yettel Bank, ClearBank, CzechCrunch. Medailon Renáty Kellnerové: ČTK, E15, CzechCrunch, The Kellner Family Foundation. Stav k prosinci 2026.',
+    'Foto: PPF a uvedené společnosti.',
+    'Loga: uvedené společnosti.'
+  ]
+};
+</script>
+<script>
+(function(){
+  var root = document.querySelector('[data-cc-ppf-kdo-je-kdo]');
+  if(!root || root.dataset.ccInit) return; root.dataset.ccInit = '1';
+  var ccM = ccMeasure('ppf-kdo-je-kdo', root);
+  var P = CFG.people, NB = ' ', cur = 0, lastSwipe = 0;
+  var mo = location.search.match(/[?&]open=([a-z]+)/);
+  if(mo){ for(var oi = 0; oi < P.length; oi++) if(P[oi].id === mo[1]) cur = oi; }
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var Q = function(s){ return root.querySelector(s); };
+  var row = Q('[data-row]'), track = Q('[data-track]');
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  /* jednopísmenné předložky a čísla nezůstanou na konci řádku */
+  function ty(s){ return String(s).replace(/(^|[\s(])([kvszouaiKVSZOUAI])\s/g, '$1$2' + NB).replace(/(\d)\s(?=\S)/g, '$1' + NB); }
+
+  /* ťuk bez tažení (myš i prst), klik jen z klávesnice a čteček */
+  function bindTap(el, fn){
+    var sx = 0, sy = 0, st = 0, armed = false, last = 0;
+    el.addEventListener('pointerdown', function(e){ if(e.button > 0) return; armed = true; sx = e.clientX; sy = e.clientY; st = Date.now(); });
+    el.addEventListener('pointercancel', function(){ armed = false; });
+    el.addEventListener('pointerup', function(e){
+      if(!armed) return; armed = false;
+      if(Math.abs(e.clientX - sx) < 10 && Math.abs(e.clientY - sy) < 10 && Date.now() - st < 700){ last = Date.now(); fn(e); }
+    });
+    el.addEventListener('click', function(e){ if(Date.now() - last < 600) return; fn(e); });
+  }
+
+  /* portréty */
+  var items = P.map(function(p, i){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'cc-kk__p';
+    b.setAttribute('aria-label', p.n + ', ' + p.f);
+    b.innerHTML = '<img src="img/' + p.id + '.webp" alt="" decoding="async">' +
+      '<span class="cc-kk__logo"><img src="img/loga/' + p.l + '.svg" alt="" style="--lh:' + CFG.logos[p.l] + '"></span>';
+    bindTap(b, function(){ if(Date.now() - lastSwipe < 450) return; go(i); });
+    track.appendChild(b); return b;
+  });
+  Q('[data-srcbody]').innerHTML = CFG.src.map(function(s){ return '<p>' + esc(s) + '</p>'; }).join('');
+  Q('[data-sr]').innerHTML = '<p>' + esc(CFG.title) + '. Devět lidí z vedení skupiny a jejích bank.</p><ul>' + P.map(function(p){
+    return '<li>' + esc(p.n + ', ' + p.f + '. ' + p.t) + '</li>'; }).join('') + '</ul>';
+
+  function go(i){ i = Math.max(0, Math.min(P.length - 1, i)); if(i === cur) return; cur = i; render(); }
+
+  /* švih do stran o jednoho člověka */
+  var wx = 0, wy = 0, wOn = false;
+  row.addEventListener('pointerdown', function(e){ wx = e.clientX; wy = e.clientY; wOn = true; });
+  row.addEventListener('pointercancel', function(){ wOn = false; });
+  row.addEventListener('pointerup', function(e){
+    if(!wOn) return; wOn = false;
+    var dx = e.clientX - wx, dy = e.clientY - wy;
+    if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3){ lastSwipe = Date.now(); ccM.interact(); go(cur + (dx < 0 ? 1 : -1)); }
+  });
+  root.addEventListener('keydown', function(e){
+    if(!Q('#cc-kk-src').hidden) return;
+    if(e.key === 'ArrowRight'){ e.preventDefault(); ccM.interact(); go(cur + 1); items[cur].focus({preventScroll:true}); }
+    if(e.key === 'ArrowLeft'){ e.preventDefault(); ccM.interact(); go(cur - 1); items[cur].focus({preventScroll:true}); }
+  });
+  ccM.tap(root, '.cc-kk__p,[data-info]');
+
+  function render(){
+    var p = P[cur], k = 0;
+    items.forEach(function(b, i){
+      b.classList.toggle('is-on', i === cur); b.setAttribute('aria-pressed', i === cur ? 'true' : 'false');
+      if(i !== cur) b.style.setProperty('--i', k++);
+    });
+    Q('[data-n]').textContent = ty(p.n); Q('[data-f]').textContent = ty(p.f); Q('[data-m]').textContent = ty(p.t);
+    fit();
+  }
+
+  /* rám: řádek s portréty dostane zbytek výšky; desktop ukáže všech devět, jinak pás jede do stran */
+  function fit(){
+    var W = root.clientWidth, H = root.clientHeight, nar = W < 560 || W / H < 1.05;
+    root.classList.toggle('is-narrow', nar); root.classList.toggle('is-tight', nar && H < 520);
+    var m = Q('[data-m]'), fs = 14; m.style.setProperty('--fs', fs + 'px');
+    while(row.clientHeight < (nar ? 150 : 230) && fs > 12.5){ fs -= .5; m.style.setProperty('--fs', fs + 'px'); }
+    var rh = row.clientHeight, rw = row.clientWidth, n = P.length - 1;
+    var sw = nar ? Math.round(Math.max(40, Math.min(50, rh * .2))) : Math.round(Math.max(42, Math.min(56, rh * .17))), gap = nar ? 9 : 12;
+    var aw = Math.round(Math.min(rh * .86, nar ? rw * .62 : rw * .42));
+    if(!nar){
+      var fitSw = Math.floor((rw - Math.round(rh * .86) - n * gap) / n);
+      if(fitSw >= 38){ sw = Math.min(56, fitSw); aw = Math.min(rw - n * (sw + gap), Math.round(rh * .9)); }
+      else { var aw2 = rw - n * (38 + gap); if(aw2 >= rh * .7){ sw = 38; aw = aw2; } else sw = 44; }
+    }
+    var r = root.style;
+    r.setProperty('--sw', sw + 'px'); r.setProperty('--gap', gap + 'px'); r.setProperty('--aw', aw + 'px');
+    /* portrét: výška čtverce = výška dlaždice, hlava kousek pod horní hranou */
+    r.setProperty('--ih', Math.round(rh * 1.02) + 'px'); r.setProperty('--it', Math.round(-rh * .02) + 'px');
+    var total = aw + n * (sw + gap), tx, fade = 0;
+    if(total > rw){ tx = Math.round(rw / 2 - (cur * (sw + gap) + aw / 2)); tx = Math.max(rw - total, Math.min(0, tx)); fade = Math.min(36, sw); }
+    else tx = Math.round((rw - total) / 2);
+    track.style.setProperty('--tx', tx + 'px'); row.classList.toggle('is-scroll', total > rw);
+    row.style.setProperty('--ml', (tx < 0 ? fade : 0) + 'px'); row.style.setProperty('--mr', (tx > rw - total ? fade : 0) + 'px');
+  }
+  render();
+  addEventListener('resize', fit); addEventListener('load', fit);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  if(window.ResizeObserver) new ResizeObserver(fit).observe(root);
+
+  /* náznak (zlatá vlna) jednou, až je prvek vidět; první akce čtenáře ho ukončí */
+  var hinted = false;
+  function stopHint(){ root.classList.remove('is-hint'); }
+  function hint(){ if(hinted || reduce || /[?&]static\b/.test(location.search)) return; hinted = true; root.classList.add('is-hint'); setTimeout(stopHint, 2600); }
+  ['pointerdown', 'keydown', 'wheel'].forEach(function(t){ root.addEventListener(t, function(){ hinted = true; stopHint(); }, {once: true, passive: true}); });
+  if(!reduce){
+    if('IntersectionObserver' in window){
+      var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting && e.intersectionRatio >= .3){ hint(); io.disconnect(); } }); }, {threshold: [0, .3]});
+      io.observe(root);
+    } else setTimeout(hint, 400);
+  }
+
+  /* zdroje pod „i“ */
+  var info = Q('[data-info]'), src = Q('#cc-kk-src'), close = Q('[data-close]');
+  function openSrc(){ src.hidden = false; info.setAttribute('aria-expanded', 'true'); close.focus({preventScroll:true}); }
+  function closeSrc(back){ if(src.hidden) return; src.hidden = true; info.setAttribute('aria-expanded', 'false'); if(back) info.focus({preventScroll:true}); }
+  bindTap(info, function(){ src.hidden ? openSrc() : closeSrc(true); });
+  bindTap(close, function(){ closeSrc(true); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeSrc(true); });
+  document.addEventListener('pointerdown', function(e){ if(!src.hidden && !src.contains(e.target) && !info.contains(e.target)) closeSrc(false); }, true);
+  if(/[?&]info\b/.test(location.search)) openSrc();
+})();
+</script>
+</body>
+</html>
