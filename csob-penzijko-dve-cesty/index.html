@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dvě cesty od 19 do 29 let</title>
+<meta name="robots" content="noindex">
+<!-- ============================================================
+     DVĚ CESTY OD 19 DO 29 LET — nativní speciál CzechCrunch pro ČSOB „Penzijko, které počítá s mladými“
+     Umístění v repu:  cc-embed/csob-penzijko-dve-cesty/index.html (písmo Poppins ze sdílené složky ../fonts/)
+     Vložení:          komponenta Iframe ve speciálu, celý tag <iframe src="…" title="…">
+     Formát:           dvě karty vedle sebe (500 Kč a 1 700 Kč měsíčně): tečky po 100 Kč měsíčně (modré od státu,
+                       částečná tečka první mezi modrými), částka po 10 letech, pruh vlastní vklady / stát / zhodnocení
+                       ve společném měřítku, box „Do 36 let má jít vybrat až“ otevírá modál s rozpadem třetiny
+                       (po najetí myší krátce, ťuk nebo Enter napevno). (i) vpravo dole se zdroji a poznámkou ČSOB.
+     Mobil:            karty pod sebou, bez pruhu; větší tečky po 12 v řadě a pod částkou řádek „z toho od státu“.
+                       Pod 360 px bez ikonky v boxu.
+     Pohyb:            tečky naskočí, pruh vyroste, box se objeví (IntersectionObserver, pojistka 6 s).
+                       S omezeným pohybem bez animací.
+     Měření (cc-measure v2): cc_embed_view při 30 %, cc_embed_interact = první pohyb myši nad boxem výběru,
+                       ťuk na box nebo na „i“; cc_embed_complete žádné (jedna obrazovka).
+     Data:             modelové příklady ČSOB (10 let, 8 % p. a.): 500 + 200 Kč měsíčně → 60 000 / 24 000 / 36 120 Kč,
+                       celkem 120 120 Kč, třetina 28 600 Kč; 1 700 + 680 Kč → 204 000 / 81 600 / 122 809 Kč,
+                       celkem 408 409 Kč, třetina 97 240 Kč. Pravidla podle novely (sněmovní tisk 285), TZ MF 9. 12. 2026.
+     Historie:         2026-12-14  první ostrá verze podle 5. kola náhledů; mobil pročištěný (bez pruhu, větší tečky)
+
+     ============================================================ -->
+<style>
+  @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/poppins-latin-ext-600.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/poppins-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/poppins-latin-ext-500.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/poppins-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  html,body{margin:0;padding:0;background:transparent;height:100%;overflow:hidden;}
+</style>
+
+<script>/* cc-measure v2 – měření pro GTM na cc.cz. Neupravovat v prvku, jen celé vyměnit za novější verzi.
+   cc_embed_view: prvek je vidět aspoň z 30 %. cc_embed_interact: první akce čtenáře. cc_embed_complete: poslední obrazovka.
+   Každá událost odejde nejvýš jednou za načtení a nezávisle na ostatních: akce ani dokončení zobrazení nevynutí,
+   zobrazení platí jen od 30 %. Mimo iframe (náhled na github.io) se nic neposílá. */
+function ccMeasure(id, root){
+  var sent = {}, t0 = 0, t1 = 0, m;
+  function now(){ return window.performance && performance.now ? performance.now() : Date.now(); }
+  function secs(t){ return Math.max(0, Math.round((now() - t) / 100) / 10); }
+  function post(o){ try{ if(window.parent === window) return; o.source = 'cc-embed'; o.embed_id = id; window.parent.postMessage(o, '*'); }catch(e){} }
+  function view(){ if(sent.v) return; sent.v = 1; t0 = now(); post({event: 'cc_embed_view'}); }
+  m = {
+    /* seconds_to_interact jen po zobrazení; seconds od první akce, bez akce od zobrazení, bez obojího se neposílá */
+    interact: function(){ try{ if(sent.i) return; sent.i = 1; t1 = now(); var o = {event: 'cc_embed_interact'}; if(sent.v) o.seconds_to_interact = secs(t0); post(o); }catch(e){} },
+    complete: function(){ try{ if(sent.c) return; sent.c = 1; var o = {event: 'cc_embed_complete'}; if(sent.i) o.seconds = secs(t1); else if(sent.v) o.seconds = secs(t0); post(o); }catch(e){} },
+    /* akce na el: první pohyb myši nad ním (pointermove chodí jen při skutečném pohybu; stránka odrolovaná pod stojícím
+       kurzorem posílá jen pointerover/pointerenter, ty se nepočítají), nebo ťuknutí či tah prstem dokončený na el
+       (scroll prstem končí pointercancel, ne pointerup). ok(e) může akci podmínit stavem prvku nebo cílem události. */
+    watch: function(el, ok){ try{ var h = function(e){ try{ if(sent.i) return;
+        if(e.type === 'pointermove' && e.pointerType !== 'mouse') return;
+        if(!ok || ok(e)) m.interact(); }catch(x){} };
+      el.addEventListener('pointermove', h); el.addEventListener('pointerup', h); }catch(e){} },
+    /* akce na ovládacím prvku el (nebo jeho potomkovi podle selektoru sel): stisk myší, ťuk či klik dokončený na místě, Enter, mezerník.
+       Začátek scrollu prstem se nepočítá, ten končí pointercancel. Najetí myší se tu nepočítá. */
+    tap: function(el, sel){ try{ var h = function(e){ try{ if(sent.i) return; if(e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        if(e.type === 'pointerdown' && (e.pointerType !== 'mouse' || e.button)) return;
+        if(sel && !(e.target && e.target.closest && e.target.closest(sel))) return; m.interact(); }catch(x){} };
+      el.addEventListener('pointerdown', h); el.addEventListener('pointerup', h); el.addEventListener('click', h); el.addEventListener('keydown', h); }catch(e){} }
+  };
+  try{ if(root && 'IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){ for(var i = 0; i < es.length; i++) if(es[i].isIntersecting && es[i].intersectionRatio >= .299){ view(); io.disconnect(); return; } }, {threshold: [0, .3]});
+    io.observe(root);
+  } }catch(e){}
+  return m;
+}
+</script>
+<style>
+.cc-embed{
+  /* --- barvy --- */
+  --cc-blue:#087eeb;      --cc-blue-dark:#0668c2;
+  --cc-red:#d40b3e;
+  --cc-ink:#222;          --cc-ink-soft:#3c3c3c;
+  --cc-muted:#84929b;
+  --cc-line:#ececec;
+  --cc-surface:#f8f9fa;   --cc-white:#fff;
+  --cc-ok:#29cc6a;        --cc-warn:#f58a18;
+  /* --- shape --- */
+  --cc-radius:15px;       --cc-radius-sm:10px;
+  --cc-pad:clamp(16px,3vw,26px);
+  --cc-gap:12px;
+  /* --- font --- */
+  --cc-serif:Georgia,Times,"Times New Roman",serif;
+  --cc-display:Poppins,-apple-system,"Segoe UI",sans-serif;
+  --cc-ui:Inter,-apple-system,"Segoe UI",sans-serif;
+  display:block;
+  margin:2.4rem 0;
+  padding:var(--cc-pad);
+  background:var(--cc-surface);
+  border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius);
+  color:var(--cc-ink);
+  font:18px/1.66667 var(--cc-serif);
+  -webkit-tap-highlight-color:transparent;
+}
+.cc-embed *{box-sizing:border-box;}
+.cc-embed--flush{padding:0;overflow:hidden;}      /* prvek do krajů (fotka, mapa) */
+.cc-embed--bare{background:none;border:0;padding:0;} /* bez rámečku */
+/* --- typo --- */
+.cc-embed .cc-kicker{margin:0 0 6px;font:700 12px/1.25 var(--cc-ui);
+  letter-spacing:.08em;text-transform:uppercase;color:var(--cc-red);}
+.cc-embed h2,.cc-embed h3,.cc-embed h4,.cc-embed .cc-title{
+  margin:0 0 8px;font-family:var(--cc-display);font-weight:700;line-height:1.25;color:#000;}
+.cc-embed h3,.cc-embed .cc-title{font-size:clamp(20px,3.4vw,26px);}
+.cc-embed h4{font-size:19px;}
+.cc-embed p{margin:0 0 10px;}
+.cc-embed .cc-lede{font-size:clamp(16px,2.2vw,18px);line-height:1.6;color:var(--cc-ink-soft);}
+.cc-embed .cc-note{margin:12px 0 0;font:400 13px/1.5 var(--cc-ui);color:var(--cc-muted);}
+.cc-embed .cc-label{font:500 12px/1.2 var(--cc-ui);color:var(--cc-muted);
+  letter-spacing:.02em;text-transform:uppercase;}
+.cc-embed .cc-num{font-family:var(--cc-display);font-weight:700;
+  font-size:clamp(22px,4vw,32px);color:var(--cc-blue);font-variant-numeric:tabular-nums;}
+.cc-embed a{color:var(--cc-blue);}
+/* --- UI --- */
+.cc-embed .cc-btn{
+  display:inline-block;padding:10px 20px;
+  border:1px solid var(--cc-blue);border-radius:var(--cc-radius);
+  background:var(--cc-blue);color:#fff;text-decoration:none;
+  font:700 18px/26px var(--cc-display);cursor:pointer;
+  transition:background .18s,color .18s;}
+.cc-embed .cc-btn:hover{background:var(--cc-blue-dark);border-color:var(--cc-blue-dark);}
+.cc-embed .cc-btn--ghost{background:#fff;color:var(--cc-blue);}
+.cc-embed .cc-btn--ghost:hover{background:var(--cc-blue);color:#fff;}
+.cc-embed .cc-btn--sm{padding:7px 14px;font-size:15px;line-height:22px;}
+.cc-embed .cc-btn[aria-pressed="true"]{background:#fff;color:var(--cc-blue);}
+.cc-embed .cc-card{background:var(--cc-white);border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius-sm);padding:14px 16px;}
+.cc-embed .cc-badge{display:inline-block;padding:3px 10px;border-radius:999px;
+  background:var(--cc-blue);color:#fff;font:700 12px/18px var(--cc-ui);}
+.cc-embed .cc-badge--red{background:var(--cc-red);}
+.cc-embed .cc-badge--soft{background:#eaf3fd;color:var(--cc-blue-dark);}
+.cc-embed input,.cc-embed select,.cc-embed textarea{
+  font:400 16px/24px var(--cc-ui);color:var(--cc-ink);
+  padding:9px 12px;background:#fff;border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius-sm);}
+.cc-embed input[type=range]{padding:0;border:0;background:none;accent-color:var(--cc-blue);width:100%;}
+.cc-embed :focus-visible{outline:3px solid var(--cc-blue);outline-offset:2px;}
+.cc-embed table{width:100%;border-collapse:collapse;font:400 15px/1.4 var(--cc-ui);}
+.cc-embed th{text-align:left;font-weight:700;color:var(--cc-muted);
+  text-transform:uppercase;font-size:12px;letter-spacing:.05em;padding:8px 10px;}
+.cc-embed td{padding:10px;border-top:1px solid var(--cc-line);}
+.cc-embed img,.cc-embed svg,.cc-embed canvas{max-width:100%;}
+.cc-embed .cc-grid{display:grid;gap:var(--cc-gap);
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));}
+.cc-embed .cc-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cc-gap);}
+.cc-embed .cc-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+@media (prefers-reduced-motion:reduce){.cc-embed *{transition:none!important;animation:none!important;}}
+</style>
+<style>
+.cc-embed.cc-cpd{
+  --navy:#003366; --blue:#0099CC; --light:#8CD1E8; --ice:#EAF4F9; --ice2:#DCEEF6; --ink:#14202e; --muted:#5d6b7a; --line:#e3e8ee;
+  box-sizing:border-box; margin:0; border:0; border-radius:0; height:100vh; padding:22px 24px 20px; display:flex; flex-direction:column; overflow:hidden; position:relative;
+  background:var(--ice); color:var(--ink); font:400 14px/1.5 Poppins,system-ui,sans-serif;
+}
+.cc-cpd__lava{position:absolute;top:-74px;right:-78px;width:290px;height:211px;pointer-events:none;z-index:0}
+.cc-embed.cc-cpd h2.cc-cpd__h{position:relative;z-index:1;margin:0 0 12px;font:600 23px/1.22 Poppins,sans-serif;letter-spacing:-.005em;color:var(--ink);max-width:62%}
+.cc-cpd__i{all:unset;box-sizing:border-box;position:absolute;z-index:3;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--navy);background:#fff;color:var(--navy);
+  font:600 14px/25px Poppins,sans-serif;text-align:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cc-cpd__i:hover,.cc-cpd__i:focus-visible,.cc-cpd__i[aria-expanded="true"]{background:var(--navy);color:#fff;outline:none}
+.cc-cpd__veil{position:absolute;inset:0;z-index:5;background:rgba(234,244,249,.72);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;transition:opacity .18s}
+.cc-cpd__dlg{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-47%);width:min(440px,calc(100% - 32px));max-height:calc(100% - 28px);overflow:auto;
+  background:#fff;color:var(--ink);border-radius:16px;padding:18px 20px 16px;box-shadow:0 18px 50px rgba(0,40,80,.22);opacity:0;transition:opacity .18s,transform .18s}
+.cc-cpd.is-dlg .cc-cpd__veil{opacity:1}
+.cc-cpd.is-dlg .cc-cpd__dlg{opacity:1;transform:translate(-50%,-50%)}
+.cc-cpd__veil[hidden],.cc-cpd__dlg[hidden]{display:none}
+.cc-cpd .cc-cpd__dt{display:block;margin:0 34px 4px 0;font:600 13px/1.3 Poppins,sans-serif;color:var(--blue)}
+.cc-cpd .cc-cpd__dlg p{margin:0;font:400 15px/1.5 Poppins,sans-serif}
+.cc-cpd .cc-cpd__dlg p+p{margin-top:8px}
+.cc-cpd .cc-cpd__dlg .cc-cpd__nt{margin-top:10px;font-size:13px;line-height:1.45;color:var(--muted)}
+.cc-cpd .cc-cpd__dlg .cc-cpd__sm{font-size:12.5px;line-height:1.5;color:var(--muted)}
+.cc-cpd__rw{display:grid;grid-template-columns:1fr auto;gap:12px;font:400 14px/1.35 Poppins,sans-serif;padding:7px 0;border-top:1px solid var(--line)}
+.cc-cpd__rw:first-of-type{margin-top:10px}
+.cc-cpd__rw.is-sum{font-weight:600;color:var(--navy)}
+.cc-cpd__x{all:unset;position:absolute;top:10px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--ice);color:var(--navy);font:600 16px/28px Poppins,sans-serif;text-align:center;cursor:pointer}
+.cc-cpd__x:hover,.cc-cpd__x:focus-visible{background:var(--navy);color:#fff;outline:none}
+@media (max-width:619px){
+  .cc-embed.cc-cpd{padding:20px 18px 16px}
+  .cc-embed.cc-cpd h2.cc-cpd__h{font-size:20px;max-width:70%;margin-bottom:10px}
+  .cc-cpd__lava{width:170px;height:124px;top:-40px;right:-56px}
+  .cc-cpd__lava path:last-child{display:none}
+  .cc-cpd__i{width:26px;height:26px;font-size:13px;line-height:23px}
+  .cc-cpd .cc-cpd__dlg p{font-size:14px}
+}
+
+.cc-embed.cc-cpd{padding-bottom:46px}
+.cc-cpd__two{position:relative;z-index:1;flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cc-cpd__cd{position:relative;border-radius:18px;padding:20px 22px 18px;background:#fff;display:flex;flex-direction:column;min-height:0}
+.cc-cpd__cd.is-dk{background:var(--navy);color:#fff}
+.cc-cpd__nm{flex:none;font:600 19px/1.25 Poppins,sans-serif;letter-spacing:-.005em;min-height:2.5em}
+.cc-cpd__kk{flex:none;display:flex;flex-wrap:wrap;margin-top:12px}
+.cc-cpd__k{flex:none;border-radius:50%;transition:transform .35s cubic-bezier(.3,1.4,.5,1);transition-delay:var(--d,0s)}
+.cc-cpd__mid{flex:none;margin:auto 0}
+.cc-cpd__lbl{font-size:12.5px;color:var(--muted)}
+.is-dk .cc-cpd__lbl{color:#b9cde0}
+.cc-cpd__tot{font:600 52px/1.05 Poppins,sans-serif;letter-spacing:-.02em;margin:2px 0 14px;white-space:nowrap}
+.cc-cpd__st{display:none}
+.cc-cpd__bar{display:flex;height:34px}
+.cc-cpd__bar span{flex:none;height:34px;margin-right:2px;border-radius:5px;font:500 11px/34px Poppins,sans-serif;color:#fff;padding-left:8px;white-space:nowrap;overflow:hidden;box-sizing:border-box;
+  transform-origin:0 50%;transition:transform .55s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.cc-cpd__bar span.is-l{color:var(--navy)}
+.cc-cpd__bl{height:18px;margin-top:4px;white-space:nowrap}
+.cc-cpd__bl .cc-cpd__lbl{display:inline-block}
+.cc-cpd__wd{all:unset;box-sizing:border-box;flex:none;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:var(--ice);cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s,box-shadow .15s}
+.cc-cpd__wd:hover,.cc-cpd__wd:focus-visible,.cc-cpd__wd[aria-expanded="true"]{background:var(--ice2);outline:none}
+.cc-cpd__wd:focus-visible{box-shadow:0 0 0 2px var(--blue)}
+.is-dk .cc-cpd__wd{background:rgba(255,255,255,.1)}
+.is-dk .cc-cpd__wd:hover,.is-dk .cc-cpd__wd:focus-visible,.is-dk .cc-cpd__wd[aria-expanded="true"]{background:rgba(255,255,255,.18)}
+.cc-cpd__ic{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.is-dk .cc-cpd__ic{background:var(--light)}
+.cc-cpd__ic svg{width:24px;height:24px}
+.cc-cpd__am{font:600 19px/1.25 Poppins,sans-serif;letter-spacing:-.005em;color:var(--navy)}
+.is-dk .cc-cpd__am{color:#fff}
+.cc-cpd__pz{white-space:nowrap}
+.cc-cpd__fn{position:absolute;left:24px;right:64px;bottom:14px;font-size:10.5px;line-height:1.3;color:var(--muted);z-index:1}
+.cc-cpd__i{right:20px;bottom:10px}
+/* vstup: tečky naskočí, pruh vyroste, box se objeví */
+.cc-cpd__tot,.cc-cpd__wd,.cc-cpd__bl,.cc-cpd__st{transition:opacity .4s;transition-delay:var(--d,0s)}
+.cc-cpd.is-pre .cc-cpd__k{transform:scale(0)}
+.cc-cpd.is-pre .cc-cpd__bar span{transform:scaleX(0)}
+.cc-cpd.is-pre .cc-cpd__tot,.cc-cpd.is-pre .cc-cpd__wd,.cc-cpd.is-pre .cc-cpd__bl,.cc-cpd.is-pre .cc-cpd__st{opacity:0}
+@media (min-width:620px) and (max-width:759px){
+  .cc-cpd__bar span{font-size:10px;padding-left:6px} .cc-cpd__nm{font-size:17px} .cc-cpd__tot{font-size:40px} .cc-cpd__am{font-size:17px}
+  .cc-cpd__cd{padding:18px 18px 16px} .cc-cpd__wd{padding:12px;gap:10px} .cc-cpd__ic{width:38px;height:38px}
+}
+/* mobil: bez pruhu, větší tečky, pod částkou jen podíl státu */
+@media (max-width:619px){
+  .cc-embed.cc-cpd{padding-bottom:38px}
+  .cc-cpd__i{right:16px;bottom:8px}
+  .cc-cpd__two{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:10px}
+  .cc-cpd__cd{padding:14px 16px 12px;min-height:auto}
+  .cc-cpd__nm{font-size:15.5px;min-height:0}
+  .cc-cpd__kk{margin-top:8px}
+  .cc-embed.cc-cpd h2.cc-cpd__h{font-size:18px;max-width:72%}
+  .cc-cpd__mid{margin:auto 0;padding:5px 0}
+  .cc-cpd__mid>.cc-cpd__lbl,.cc-cpd__bar,.cc-cpd__bl{display:none}
+  .cc-cpd__tot{font-size:32px;margin:0}
+  .cc-cpd__st{display:block;font:500 13px/1.3 Poppins,sans-serif;color:var(--blue);margin-top:2px}
+  .is-dk .cc-cpd__st{color:var(--light)}
+  .cc-cpd__wd{padding:7px 12px;gap:10px;border-radius:12px}
+  .cc-cpd__ic{width:32px;height:32px}
+  .cc-cpd__ic svg{width:18px;height:18px}
+  .cc-cpd__wd .cc-cpd__lbl{font-size:12px}
+  .cc-cpd__am{font-size:15.5px;line-height:1.2}
+  .cc-cpd__fn{left:18px;right:50px;bottom:7px;font-size:10px}
+  .cc-cpd.is-tight .cc-cpd__ic{display:none}
+  .cc-cpd.is-tight .cc-cpd__tot{font-size:28px}
+  .cc-cpd.is-tight .cc-cpd__wd{padding:6px 10px}
+}
+@media (max-width:359px){
+  .cc-embed.cc-cpd{padding-top:16px;padding-bottom:34px}
+  .cc-embed.cc-cpd h2.cc-cpd__h{font-size:16.5px;max-width:80%}
+  .cc-cpd__cd{padding:10px 14px 9px}
+  .cc-cpd__nm{font-size:14px}
+  .cc-cpd__kk{margin-top:6px}
+  .cc-cpd__tot,.cc-cpd.is-tight .cc-cpd__tot{font-size:25px}
+  .cc-cpd__st{font-size:12px}
+  .cc-cpd__wd{padding:6px 10px}
+  .cc-cpd__ic{display:none}
+  .cc-cpd__wd br{display:none}
+  .cc-cpd__am{font-size:13.5px}
+  .cc-cpd__wd .cc-cpd__lbl{color:inherit}
+}
+
+</style>
+</head>
+<body>
+<div class="cc-embed cc-cpd" data-cc-csob-penzijko-dve-cesty>
+  <svg class="cc-cpd__lava" viewBox="0 0 330 240" aria-hidden="true" focusable="false"><path fill="#8CD1E8" d="M250 118C292 98 342 140 322 192C304 238 248 232 234 204C222 180 230 162 214 150C200 140 218 128 250 118Z"/><path fill="#0099CC" d="M118 38C150 8 212 40 206 82C201 114 160 110 150 142C140 174 94 178 82 150C70 122 104 108 98 84C92 60 98 56 118 38Z"/><path fill="#003366" d="M212 18C262 -2 334 30 322 92C312 142 268 132 250 170C232 206 178 210 166 172C154 134 200 120 190 86C180 52 170 34 212 18Z"/><path fill="#8CD1E8" d="M78 190C96 176 122 190 118 210C114 228 86 230 76 216C70 206 70 196 78 190Z"/></svg>
+  <div class="cc-sr">Dvě cesty od 19 do 29 let, modelové příklady ČSOB se zhodnocením 8 % ročně. Kdo 10 let spoří 500 Kč měsíčně, k tomu má stát přidávat 200 Kč měsíčně. Po 10 letech je v penzijku 120 120 Kč, z toho 60 000 Kč vlastní vklady, 24 000 Kč od státu a 36 120 Kč zhodnocení. Do 36 let má jít jednou vybrat až 28 600 Kč před zdaněním výnosů, tedy třetinu vlastních vkladů 60 000 Kč a jejich zhodnocení 25 800 Kč. Kdo 10 let spoří 1 700 Kč měsíčně, k tomu má stát přidávat maximum, 680 Kč měsíčně. Po 10 letech je v penzijku 408 409 Kč, z toho 204 000 Kč vlastní vklady, 81 600 Kč od státu a 122 809 Kč zhodnocení. Do 36 let má jít jednou vybrat až 97 240 Kč před zdaněním výnosů, tedy třetinu vlastních vkladů 204 000 Kč a jejich zhodnocení 87 720 Kč. Z výnosů se má platit daň 15 %, příspěvky státu mají zůstat ve spoření. Výnos není zaručen.</div>
+  <h2 class="cc-cpd__h" aria-hidden="true">Dvě cesty od 19 do 29 let</h2>
+  <div class="cc-cpd__two" data-two>
+    <div class="cc-cpd__cd">
+      <div class="cc-cpd__nm" aria-hidden="true">10 let spořím 500 Kč měsíčně</div>
+      <div class="cc-cpd__kk" data-kk aria-hidden="true"></div>
+      <div class="cc-cpd__mid" aria-hidden="true">
+        <div class="cc-cpd__lbl">po 10 letech</div>
+        <div class="cc-cpd__tot" style="--d:.5s">120 120 Kč</div>
+        <div class="cc-cpd__st" style="--d:.6s">z toho od státu 24 000 Kč</div>
+        <div class="cc-cpd__bar" data-bar></div>
+        <div class="cc-cpd__bl" style="--d:1s"><span class="cc-cpd__lbl" data-bl>stát 24 000 Kč</span></div>
+      </div>
+      <button class="cc-cpd__wd" type="button" data-wd="0" style="--d:1.1s" aria-label="Výběr do 36 let, 10 let spořím 500 Kč měsíčně, až 28 600 Kč před zdaněním výnosů, podrobnosti">
+        <span class="cc-cpd__ic"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2"/><path d="M9 12h12"/><path d="M17.5 8.5 21 12l-3.5 3.5"/></svg></span>
+        <span aria-hidden="true"><span class="cc-cpd__lbl">Do 36 let má jít vybrat až</span> <br><b class="cc-cpd__am">28 600 Kč</b> <span class="cc-cpd__lbl cc-cpd__pz">před zdaněním výnosů</span></span>
+      </button>
+    </div>
+    <div class="cc-cpd__cd is-dk">
+      <div class="cc-cpd__nm" aria-hidden="true">10 let spořím 1 700 Kč měsíčně, stát má přidávat maximum</div>
+      <div class="cc-cpd__kk" data-kk aria-hidden="true"></div>
+      <div class="cc-cpd__mid" aria-hidden="true">
+        <div class="cc-cpd__lbl">po 10 letech</div>
+        <div class="cc-cpd__tot" style="--d:.5s">408 409 Kč</div>
+        <div class="cc-cpd__st" style="--d:.6s">z toho od státu 81 600 Kč</div>
+        <div class="cc-cpd__bar" data-bar></div>
+        <div class="cc-cpd__bl" style="--d:1s"><span class="cc-cpd__lbl" data-bl>stát 81 600 Kč</span></div>
+      </div>
+      <button class="cc-cpd__wd" type="button" data-wd="1" style="--d:1.1s" aria-label="Výběr do 36 let, 10 let spořím 1 700 Kč měsíčně, až 97 240 Kč před zdaněním výnosů, podrobnosti">
+        <span class="cc-cpd__ic"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2"/><path d="M9 12h12"/><path d="M17.5 8.5 21 12l-3.5 3.5"/></svg></span>
+        <span aria-hidden="true"><span class="cc-cpd__lbl">Do 36 let má jít vybrat až</span> <br><b class="cc-cpd__am">97 240 Kč</b> <span class="cc-cpd__lbl cc-cpd__pz">před zdaněním výnosů</span></span>
+      </button>
+    </div>
+  </div>
+  <div class="cc-cpd__fn" aria-hidden="true">Modelové příklady ČSOB, zhodnocení 8 % ročně. Podrobnosti v (i).</div>
+  <button class="cc-cpd__i" type="button" data-info aria-label="Zdroje a předpoklady">i</button>
+  <div class="cc-cpd__veil" data-veil hidden></div>
+  <div class="cc-cpd__dlg" data-dlg role="dialog" aria-modal="true" aria-labelledby="cc-cpd-dt" hidden>
+    <button class="cc-cpd__x" type="button" data-x aria-label="Zavřít">×</button>
+    <b class="cc-cpd__dt" id="cc-cpd-dt" data-dlg-t></b>
+    <div data-dlg-b></div>
+  </div>
+</div>
+<script>
+var CFG = {
+  karty: [
+    { vlastni: 5, stat: 2, seg: [60000, 24000, 36120], rows: [['Vlastní vklady', '60 000 Kč'], ['Jejich zhodnocení', '25 800 Kč'], ['Třetina k výběru', '28 600 Kč']] },
+    { vlastni: 17, stat: 6.8, seg: [204000, 81600, 122809], rows: [['Vlastní vklady', '204 000 Kč'], ['Jejich zhodnocení', '87 720 Kč'], ['Třetina k výběru', '97 240 Kč']] }
+  ],
+  pruh: ['vlastní vklady', 'stát', 'zhodnocení'],
+  okno: {
+    t: 'Výběr do 36 let',
+    p: 'Jednou má jít vybrat třetinu vlastních vkladů a jejich zhodnocení.',
+    nt: 'Částka je před zdaněním výnosů, z nich se má platit daň 15 %. Příspěvky státu mají zůstat ve spoření.'
+  },
+  info: {
+    t: 'Zdroje a předpoklady',
+    p: [
+      'Jedna tečka je 100 Kč měsíčně. Modré tečky jsou příspěvek státu, ostatní vlastní vklad.',
+      '<b>Poznámka ČSOB</b><br>Modelové příklady předpokládají spoření po dobu 10 let s měsíčním příspěvkem 500 Kč, respektive 1 700 Kč, státním příspěvkem 200 Kč, respektive 680 Kč měsíčně a zhodnocením 8 % p. a. při zachování nových podmínek státní podpory. Uvedený výnos je očekávaný a není zárukou skutečného budoucího výnosu. Hodnota penzijního spoření může kolísat. Návratnost investované částky není zaručena.',
+      'Pravidla podle novely zákona o doplňkovém penzijním spoření (sněmovní tisk 285), kterou Sněmovna schválila 9. 12. 2026. Ještě ji musí schválit Senát a podepsat prezident. Většina změn má podle ministerstva financí platit od 1. 4. 2027.'
+    ]
+  }
+};
+
+</script>
+<script>
+(function(){
+  var root = document.querySelector('[data-cc-csob-penzijko-dve-cesty]');
+  if(!root || root.dataset.ccInit) return; root.dataset.ccInit = '1';
+  var ccM = ccMeasure('csob-penzijko-dve-cesty', root);
+  var NB = ' ';
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var Q = function(s){ return root.querySelector(s); };
+  function typo(t){
+    return String(t).replace(/(\d) (?=\d{3}\b)/g, '$1' + NB).replace(/(\d) (Kč|%|let|lety|měsíců|p\.)/g, '$1' + NB + '$2').replace(/(\d\.) (?=\d)/g, '$1' + NB)
+      .replace(/(^|[\s(>])([vVkKsSzZoOuUiIaA]) /g, '$1$2' + NB);
+  }
+  /* ťuk bez tažení (myš i prst), klik jen z klávesnice a čteček */
+  function bindTap(el, fn){
+    var sx = 0, sy = 0, st = 0, armed = false, last = 0;
+    el.style.touchAction = 'manipulation';
+    el.addEventListener('pointerdown', function(e){ if(e.button > 0) return; armed = true; sx = e.clientX; sy = e.clientY; st = Date.now(); });
+    el.addEventListener('pointercancel', function(){ armed = false; });
+    el.addEventListener('pointerup', function(e){
+      if(!armed) return; armed = false;
+      if(Math.abs(e.clientX - sx) < 10 && Math.abs(e.clientY - sy) < 10 && Date.now() - st < 700){ last = Date.now(); e.preventDefault(); fn(e); }
+    });
+    el.addEventListener('click', function(e){ if(Date.now() - last < 600) return; fn(e); });
+  }
+  /* modál se zmléčněním: po najetí myší krátce, ťuknutím nebo Enterem napevno; Escape, křížek a klik mimo zavírají */
+  var veil = Q('[data-veil]'), dlg = Q('[data-dlg]'), dlgT = Q('[data-dlg-t]'), dlgB = Q('[data-dlg-b]'), xBtn = Q('[data-x]');
+  var openBy = null, hoverMode = false, hoverRect = null, tOpen = 0, tClose = 0, hideAt = 0, showAt = 0;
+  function inRect(r, e, pad){ return r && e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad; }
+  function show(key, trig, byHover){
+    clearTimeout(tClose); tClose = 0;
+    var c = DLG[key]; dlgT.textContent = c.t; dlgB.innerHTML = c.b;
+    if(openBy && openBy !== trig) openBy.setAttribute('aria-expanded', 'false');
+    openBy = trig || null; hoverMode = !!byHover; hoverRect = byHover && trig ? trig.getBoundingClientRect() : null;
+    veil.hidden = false; dlg.hidden = false; showAt = Date.now();
+    requestAnimationFrame(function(){ root.classList.add('is-dlg'); });
+    if(openBy) openBy.setAttribute('aria-expanded', 'true');
+    if(!byHover) xBtn.focus({preventScroll: true});
+  }
+  function hide(){
+    clearTimeout(tClose); tClose = 0; clearTimeout(tOpen);
+    if(dlg.hidden) return;
+    root.classList.remove('is-dlg'); veil.hidden = true; dlg.hidden = true; hideAt = Date.now();
+    if(openBy){ openBy.setAttribute('aria-expanded', 'false'); if(!hoverMode) openBy.focus({preventScroll: true}); }
+    openBy = null; hoverMode = false;
+  }
+  function pin(){ hoverMode = false; clearTimeout(tClose); tClose = 0; xBtn.focus({preventScroll: true}); }
+  function trigger(el, key){
+    el.setAttribute('aria-expanded', 'false');
+    el.addEventListener('pointerenter', function(e){ if(e.pointerType !== 'mouse' || !dlg.hidden || Date.now() - hideAt < 500) return; clearTimeout(tOpen); tOpen = setTimeout(function(){ show(key, el, true); }, 140); });
+    el.addEventListener('pointerleave', function(){ clearTimeout(tOpen); });
+    bindTap(el, function(){ clearTimeout(tOpen); if(!dlg.hidden && openBy === el){ if(hoverMode) pin(); return; } show(key, el, false); });
+  }
+  if(dlg){
+    root.addEventListener('pointermove', function(e){
+      if(dlg.hidden || !hoverMode || e.pointerType !== 'mouse') return;
+      if(inRect(hoverRect, e, 6) || inRect(dlg.getBoundingClientRect(), e, 4)){ clearTimeout(tClose); tClose = 0; }
+      else if(!tClose) tClose = setTimeout(hide, 220);
+    });
+    root.addEventListener('pointerleave', function(e){ if(hoverMode && e.pointerType === 'mouse') hide(); });
+    /* ťuk prstem pošle po otevření ještě click na zmléčnění pod prstem, ten se ignoruje */
+    bindTap(veil, function(e){ if(Date.now() - showAt < 450) return; if(hoverMode && inRect(hoverRect, e, 6)){ pin(); return; } hide(); });
+    bindTap(xBtn, hide);
+    root.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !dlg.hidden){ e.preventDefault(); hoverMode = false; hide(); } });
+  }
+  /* vstup bez probliknutí: hned skrytý stav, IntersectionObserver ho pustí, pojistka 6 s */
+  var played = false;
+  function playIn(){ if(played) return; played = true; root.classList.add('is-in'); root.classList.remove('is-pre'); }
+  if(!reduce && 'IntersectionObserver' in window && !/[?&]static\b/.test(location.search)){
+    root.classList.add('is-pre');
+    var io = new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting && en.intersectionRatio >= .3){ io.disconnect(); setTimeout(playIn, 60); } }); }, {threshold: [0, .3]});
+    io.observe(root); setTimeout(playIn, 6000);
+  } else playIn();
+
+  var COL = ['var(--navy)', 'var(--blue)', 'var(--light)'], MAX = 408409;
+  var DLG = { info: { t: CFG.info.t, b: CFG.info.p.map(function(p){ return '<p class="cc-cpd__sm">' + typo(p) + '</p>'; }).join('') } };
+  CFG.karty.forEach(function(c, j){
+    DLG['w' + j] = { t: CFG.okno.t, b: '<p>' + typo(CFG.okno.p) + '</p>' + c.rows.map(function(r, i){ return '<div class="cc-cpd__rw' + (i === 2 ? ' is-sum' : '') + '"><span>' + r[0] + '</span><span>' + typo(r[1]) + '</span></div>'; }).join('') + '<p class="cc-cpd__nt">' + typo(CFG.okno.nt) + '</p>' };
+  });
+  var info = Q('[data-info]'), cards = root.querySelectorAll('.cc-cpd__cd'), kks = root.querySelectorAll('[data-kk]'), bars = root.querySelectorAll('[data-bar]'), bls = root.querySelectorAll('[data-bl]');
+  trigger(info, 'info'); ccM.tap(info);
+  [].forEach.call(root.querySelectorAll('[data-wd]'), function(b){ trigger(b, 'w' + b.dataset.wd); ccM.watch(b); ccM.tap(b); });
+
+  function draw(){
+    var mob = root.clientWidth < 620, PR = 12, two = Q('[data-two]');
+    root.classList.remove('is-tight');
+    var cw = kks[0].getBoundingClientRect().width, pitch = cw / PR;
+    var d = mob ? Math.min(20, Math.floor(pitch * .74)) : Math.floor(pitch * .8), g = Math.floor(pitch - d), rowG = mob ? Math.max(4, g) : g;
+    [].forEach.call(kks, function(box, j){
+      var c = CFG.karty[j], own = j ? '#fff' : 'var(--navy)', o = '', n = 0;
+      function k(bg){ o += '<span class="cc-cpd__k" style="width:' + d + 'px;height:' + d + 'px;background:' + bg + ';margin:0 ' + (++n % PR ? g : 0) + 'px ' + rowG + 'px 0;--d:' + (.04 * n).toFixed(2) + 's"></span>' + (n === PR ? '<span style="flex-basis:100%;height:0"></span>' : ''); }
+      for(var i = 0; i < c.vlastni; i++) k(own);
+      var fr = c.stat % 1, full = Math.floor(c.stat), cut = ((1 - fr) * 100).toFixed(0);
+      if(fr) k('linear-gradient(90deg,' + (j ? 'rgba(255,255,255,.4)' : '#d9eef7') + ' ' + cut + '%,var(--blue) ' + cut + '%)');
+      for(i = 0; i < full; i++) k('var(--blue)');
+      box.innerHTML = o;
+      box.style.minHeight = mob ? '' : (2 * d + rowG) + 'px';
+    });
+    if(!mob){
+      var bw = bars[0].getBoundingClientRect().width;
+      [].forEach.call(bars, function(b, j){
+        var c = CFG.karty[j], big = c.seg[0] + c.seg[1] + c.seg[2] > 200000;
+        b.innerHTML = c.seg.map(function(s, i){
+          return '<span class="' + (i === 2 ? 'is-l' : '') + '" style="width:' + (s / MAX * bw).toFixed(1) + 'px;background:' + COL[i] + ';--d:' + (.7 + .15 * i).toFixed(2) + 's' +
+            (j === 1 && i === 0 ? ';box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)' : '') + '">' + (big && i !== 1 ? CFG.pruh[i] : '') + '</span>';
+        }).join('');
+        bls[j].style.marginLeft = (c.seg[0] / MAX * bw + 2).toFixed(1) + 'px';
+      });
+    }
+    /* mobil: když se karty nevejdou, ubere ikonku a zmenší částku */
+    if(mob && two.scrollHeight > two.clientHeight + 1) root.classList.add('is-tight');
+  }
+
+  /* překreslení: po načtení písem, při změně velikosti rámu */
+  var rq = 0, lastW = 0, lastH = 0;
+  function redraw(){ cancelAnimationFrame(rq); rq = requestAnimationFrame(function(){ if(root.clientWidth === lastW && root.clientHeight === lastH) return; lastW = root.clientWidth; lastH = root.clientHeight; hide(); draw(); }); }
+  function force(){ lastW = 0; redraw(); }
+  draw(); lastW = root.clientWidth; lastH = root.clientHeight;
+  if(document.fonts){
+    Promise.all(['400', '500', '600'].map(function(w){ return document.fonts.load(w + ' 14px Poppins', 'Příliš žluťoučký kůň 0123456789 Kč'); })).then(function(){ return document.fonts.ready; }).then(force, force);
+  }
+  window.addEventListener('resize', redraw);
+  if('ResizeObserver' in window) new ResizeObserver(redraw).observe(root);
+
+})();
+</script>
+</body>
+</html>
