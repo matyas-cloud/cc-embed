@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jak na dokonale šťavnatou štědrovečerní klobásu – recept krok za krokem</title>
+<meta name="robots" content="noindex">
+<!-- CzechCrunch × Kaufland – recept „Jak na dokonale šťavnatou štědrovečerní klobásu“ jako režim vaření do nativního článku.
+     Místo: místo dosavadního receptu (fotka a odrážky pod ní).
+     Vložení: kaufland-vinna-klobasa-vlozeni.html, obalový div (aspect-ratio 4/3 + min-height 560 px) s iframem.
+     Nasazení: matyas-cloud/cc-embed/kaufland-vinna-klobasa/ (index.html, foto-kaufland.webp, krok-1.webp, krok-2.webp, krok-3.webp),
+       Poppins ze sdílené ../fonts/, tip mistra Georgií.
+     Formát: bílá karta s linkou #e0e0e0. Pět obrazovek: úvod se surovinami k odškrtnutí, tři kroky, Hotovo.
+       Od 540 px šířky obrázek vlevo (42 %), pod 540 px pruh obrázku nahoře. Čáry postupu, tlačítka Zpět / Další,
+       šipky na klávesnici, švih prstem. Obrázek se mezi obrazovkami prolne a přejede na nové ohnisko (stejná kompozice stolu).
+     Obrázky: úvod a Hotovo fotka Kauflandu (900 × 600 px), kroky 1–3 vygenerované 14. 12. 2026 v Artlistu (Nano Banana 3)
+       úpravou fotky Kauflandu, každý krok z předchozího (1344 × 896 px). Kredit v (i): „Foto: Kaufland“ / „Ilustrace: CzechCrunch AI“.
+     Texty: recept a tip Vladimíra Jandy (vedoucí výroby masozávodu Kauflandu v Modleticích) od Kauflandu, úpravy Matta
+       v Claude Docu „Kaufland – vinná klobása: texty prvku Režim vaření“. „15 minut“ je údaj redakce (recept uvádí 10–12 minut smažení).
+     Zadání: claude/kaufland/zadani-vinna-klobasa-rezim-vareni.md (verze 6).
+     Měření (cc-measure v2): view při 30 %, akce = první tlačítko, odškrtnutí suroviny, (i), šipka na klávesnici nebo švih,
+       complete = čtenář sám došel na obrazovku Hotovo.
+     Jen pro náhledy: ?s=0–4 otevře obrazovku bez animace, ?info rozbalí kredit.
+     Změny obsahu:
+       2026-12-14  v1 podle mockupu v5 a textů z docu. -->
+<style>
+  @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-ext-400.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/poppins-latin-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/poppins-latin-ext-500.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/poppins-latin-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/poppins-latin-ext-600.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF;}
+  html,body{margin:0;padding:0;background:transparent;height:100%;overflow:hidden;}
+  .cc-embed{margin:0!important;}
+</style>
+<link rel="preload" as="image" href="foto-kaufland.webp">
+<script>/* cc-measure v2 – měření pro GTM na cc.cz. Neupravovat v prvku, jen celé vyměnit za novější verzi.
+   cc_embed_view: prvek je vidět aspoň z 30 %. cc_embed_interact: první akce čtenáře. cc_embed_complete: poslední obrazovka.
+   Každá událost odejde nejvýš jednou za načtení a nezávisle na ostatních: akce ani dokončení zobrazení nevynutí,
+   zobrazení platí jen od 30 %. Mimo iframe (náhled na github.io) se nic neposílá. */
+function ccMeasure(id, root){
+  var sent = {}, t0 = 0, t1 = 0, m;
+  function now(){ return window.performance && performance.now ? performance.now() : Date.now(); }
+  function secs(t){ return Math.max(0, Math.round((now() - t) / 100) / 10); }
+  function post(o){ try{ if(window.parent === window) return; o.source = 'cc-embed'; o.embed_id = id; window.parent.postMessage(o, '*'); }catch(e){} }
+  function view(){ if(sent.v) return; sent.v = 1; t0 = now(); post({event: 'cc_embed_view'}); }
+  m = {
+    /* seconds_to_interact jen po zobrazení; seconds od první akce, bez akce od zobrazení, bez obojího se neposílá */
+    interact: function(){ try{ if(sent.i) return; sent.i = 1; t1 = now(); var o = {event: 'cc_embed_interact'}; if(sent.v) o.seconds_to_interact = secs(t0); post(o); }catch(e){} },
+    complete: function(){ try{ if(sent.c) return; sent.c = 1; var o = {event: 'cc_embed_complete'}; if(sent.i) o.seconds = secs(t1); else if(sent.v) o.seconds = secs(t0); post(o); }catch(e){} },
+    /* akce na el: první pohyb myši nad ním (pointermove chodí jen při skutečném pohybu; stránka odrolovaná pod stojícím
+       kurzorem posílá jen pointerover/pointerenter, ty se nepočítají), nebo ťuknutí či tah prstem dokončený na el
+       (scroll prstem končí pointercancel, ne pointerup). ok(e) může akci podmínit stavem prvku nebo cílem události. */
+    watch: function(el, ok){ try{ var h = function(e){ try{ if(sent.i) return;
+        if(e.type === 'pointermove' && e.pointerType !== 'mouse') return;
+        if(!ok || ok(e)) m.interact(); }catch(x){} };
+      el.addEventListener('pointermove', h); el.addEventListener('pointerup', h); }catch(e){} },
+    /* akce na ovládacím prvku el (nebo jeho potomkovi podle selektoru sel): stisk myší, ťuk či klik dokončený na místě, Enter, mezerník.
+       Začátek scrollu prstem se nepočítá, ten končí pointercancel. Najetí myší se tu nepočítá. */
+    tap: function(el, sel){ try{ var h = function(e){ try{ if(sent.i) return; if(e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        if(e.type === 'pointerdown' && (e.pointerType !== 'mouse' || e.button)) return;
+        if(sel && !(e.target && e.target.closest && e.target.closest(sel))) return; m.interact(); }catch(x){} };
+      el.addEventListener('pointerdown', h); el.addEventListener('pointerup', h); el.addEventListener('click', h); el.addEventListener('keydown', h); }catch(e){} }
+  };
+  try{ if(root && 'IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){ for(var i = 0; i < es.length; i++) if(es[i].isIntersecting && es[i].intersectionRatio >= .299){ view(); io.disconnect(); return; } }, {threshold: [0, .3]});
+    io.observe(root);
+  } }catch(e){}
+  return m;
+}
+</script>
+</head>
+<body>
+<!-- .cc-embed základ (verbatim ze skillu) -->
+<!-- CC sdílený designový základ pro embedy. Vlož jako PRVNI style blok prvku.
+     Pokud web .cc-embed nacita globalne ze sablony, tenhle blok se da vypustit.
+     Nesahej do nej - vlastni styly patri do druheho style bloku, scopovane
+     pod tridu konkretniho prvku (.cc-uv, .cc-calc, ...). -->
+<style>
+.cc-embed{
+  /* --- barvy --- */
+  --cc-blue:#087eeb;      --cc-blue-dark:#0668c2;
+  --cc-red:#d40b3e;
+  --cc-ink:#222;          --cc-ink-soft:#3c3c3c;
+  --cc-muted:#84929b;
+  --cc-line:#ececec;
+  --cc-surface:#f8f9fa;   --cc-white:#fff;
+  --cc-ok:#29cc6a;        --cc-warn:#f58a18;
+  /* --- shape --- */
+  --cc-radius:15px;       --cc-radius-sm:10px;
+  --cc-pad:clamp(16px,3vw,26px);
+  --cc-gap:12px;
+  /* --- font --- */
+  --cc-serif:Georgia,Times,"Times New Roman",serif;
+  --cc-display:Poppins,-apple-system,"Segoe UI",sans-serif;
+  --cc-ui:Inter,-apple-system,"Segoe UI",sans-serif;
+  display:block;
+  margin:2.4rem 0;
+  padding:var(--cc-pad);
+  background:var(--cc-surface);
+  border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius);
+  color:var(--cc-ink);
+  font:18px/1.66667 var(--cc-serif);
+  -webkit-tap-highlight-color:transparent;
+}
+.cc-embed *{box-sizing:border-box;}
+.cc-embed--flush{padding:0;overflow:hidden;}      /* prvek do krajů (fotka, mapa) */
+.cc-embed--bare{background:none;border:0;padding:0;} /* bez rámečku */
+/* --- typo --- */
+.cc-embed .cc-kicker{margin:0 0 6px;font:700 12px/1.25 var(--cc-ui);
+  letter-spacing:.08em;text-transform:uppercase;color:var(--cc-red);}
+.cc-embed h2,.cc-embed h3,.cc-embed h4,.cc-embed .cc-title{
+  margin:0 0 8px;font-family:var(--cc-display);font-weight:700;line-height:1.25;color:#000;}
+.cc-embed h3,.cc-embed .cc-title{font-size:clamp(20px,3.4vw,26px);}
+.cc-embed h4{font-size:19px;}
+.cc-embed p{margin:0 0 10px;}
+.cc-embed .cc-lede{font-size:clamp(16px,2.2vw,18px);line-height:1.6;color:var(--cc-ink-soft);}
+.cc-embed .cc-note{margin:12px 0 0;font:400 13px/1.5 var(--cc-ui);color:var(--cc-muted);}
+.cc-embed .cc-label{font:500 12px/1.2 var(--cc-ui);color:var(--cc-muted);
+  letter-spacing:.02em;text-transform:uppercase;}
+.cc-embed .cc-num{font-family:var(--cc-display);font-weight:700;
+  font-size:clamp(22px,4vw,32px);color:var(--cc-blue);font-variant-numeric:tabular-nums;}
+.cc-embed a{color:var(--cc-blue);}
+/* --- UI --- */
+.cc-embed .cc-btn{
+  display:inline-block;padding:10px 20px;
+  border:1px solid var(--cc-blue);border-radius:var(--cc-radius);
+  background:var(--cc-blue);color:#fff;text-decoration:none;
+  font:700 18px/26px var(--cc-display);cursor:pointer;
+  transition:background .18s,color .18s;}
+.cc-embed .cc-btn:hover{background:var(--cc-blue-dark);border-color:var(--cc-blue-dark);}
+.cc-embed .cc-btn--ghost{background:#fff;color:var(--cc-blue);}
+.cc-embed .cc-btn--ghost:hover{background:var(--cc-blue);color:#fff;}
+.cc-embed .cc-btn--sm{padding:7px 14px;font-size:15px;line-height:22px;}
+.cc-embed .cc-btn[aria-pressed="true"]{background:#fff;color:var(--cc-blue);}
+.cc-embed .cc-card{background:var(--cc-white);border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius-sm);padding:14px 16px;}
+.cc-embed .cc-badge{display:inline-block;padding:3px 10px;border-radius:999px;
+  background:var(--cc-blue);color:#fff;font:700 12px/18px var(--cc-ui);}
+.cc-embed .cc-badge--red{background:var(--cc-red);}
+.cc-embed .cc-badge--soft{background:#eaf3fd;color:var(--cc-blue-dark);}
+.cc-embed input,.cc-embed select,.cc-embed textarea{
+  font:400 16px/24px var(--cc-ui);color:var(--cc-ink);
+  padding:9px 12px;background:#fff;border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius-sm);}
+.cc-embed input[type=range]{padding:0;border:0;background:none;accent-color:var(--cc-blue);width:100%;}
+.cc-embed :focus-visible{outline:3px solid var(--cc-blue);outline-offset:2px;}
+.cc-embed table{width:100%;border-collapse:collapse;font:400 15px/1.4 var(--cc-ui);}
+.cc-embed th{text-align:left;font-weight:700;color:var(--cc-muted);
+  text-transform:uppercase;font-size:12px;letter-spacing:.05em;padding:8px 10px;}
+.cc-embed td{padding:10px;border-top:1px solid var(--cc-line);}
+.cc-embed img,.cc-embed svg,.cc-embed canvas{max-width:100%;}
+.cc-embed .cc-grid{display:grid;gap:var(--cc-gap);
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));}
+.cc-embed .cc-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cc-gap);}
+.cc-embed .cc-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+@media (prefers-reduced-motion:reduce){.cc-embed *{transition:none!important;animation:none!important;}}
+</style>
+<style>
+.cc-klobasa{
+  --ink:#161616; --ink2:#3c3c3c; --mute:#6b6b6b; --line:#e0e0e0; --bar:#e6e6e6; --tip:#f6f4f0;
+  --sc:1;
+  --f-meta:max(12px, calc(13px*var(--sc)));
+  --f-h:max(17px, calc(clamp(19px,4.6vw,26px)*var(--sc)));
+  --f-done:max(18px, calc(clamp(20px,4.8vw,28px)*var(--sc)));
+  --f-step:max(15px, calc(clamp(17px,4.2vw,25px)*var(--sc)));
+  --f-ing:max(13px, calc(clamp(13px,2.6vw,15px)*var(--sc)));
+  --f-q:max(13px, calc(clamp(14px,2.8vw,17px)*var(--sc)));
+  --f-lab:max(12px, calc(12px*var(--sc)));
+  --gap:calc(clamp(14px,3vw,24px)*var(--sc));
+  box-sizing:border-box;height:100vh;display:flex;position:relative;overflow:hidden;padding:0;
+  background:#fff;border:1px solid var(--line);border-radius:var(--cc-radius);color:var(--ink);font-family:var(--cc-display);
+}
+.cc-klobasa *{box-sizing:border-box;}
+.cc-klobasa button{font:inherit;color:inherit;margin:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer;}
+
+/* obrázek */
+.cc-klobasa .ph{position:relative;flex:0 0 42%;overflow:hidden;background:#2b2521;}
+.cc-klobasa .ly{position:absolute;inset:0;background-repeat:no-repeat;opacity:0;
+  transition:opacity .55s ease,background-size .75s cubic-bezier(.4,0,.2,1),background-position .75s cubic-bezier(.4,0,.2,1);}
+.cc-klobasa .ly.is-on{opacity:1;}
+.cc-klobasa.no-anim .ly{transition:none;}
+.cc-klobasa .ly.no-t{transition:opacity .55s ease;}
+.cc-klobasa .info{position:absolute;left:12px;bottom:12px;z-index:3;display:flex;align-items:center;height:28px;min-width:28px;padding:0;border:0;border-radius:14px;
+  background:rgba(255,255,255,.9);color:var(--ink);font:500 12px/1 var(--cc-display);}
+.cc-klobasa .info b{width:28px;height:28px;flex:none;display:grid;place-items:center;font-weight:600;font-size:13px;}
+.cc-klobasa .info .cr{display:none;padding-right:11px;white-space:nowrap;}
+.cc-klobasa .info[aria-expanded="true"] .cr{display:block;}
+
+/* obsah */
+.cc-klobasa .bd{position:relative;flex:1 1 auto;min-width:0;}
+.cc-klobasa .scr{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(clamp(18px,4vw,28px)*var(--sc)) clamp(18px,4.4vw,32px) clamp(16px,3.4vw,24px);
+  opacity:0;visibility:hidden;transform:translateX(8px);transition:opacity .35s ease,transform .35s ease,visibility 0s linear .35s;}
+.cc-klobasa .scr.is-back{transform:translateX(-8px);}
+.cc-klobasa .scr.is-on{opacity:1;visibility:visible;transform:none;transition:opacity .35s ease .12s,transform .35s ease .12s,visibility 0s;}
+.cc-klobasa.no-anim .scr{transition:none;}
+.cc-klobasa .top{flex:0 0 auto;display:flex;align-items:center;gap:14px;}
+.cc-klobasa .bars{display:flex;gap:6px;flex:1;}
+.cc-klobasa .bars i{display:block;flex:1;height:3px;border-radius:2px;background:var(--bar);transition:background .4s ease;}
+.cc-klobasa .bars i.on{background:var(--ink);}
+.cc-klobasa .cnt{font-size:var(--f-lab);font-weight:500;color:var(--mute);white-space:nowrap;}
+.cc-klobasa .mid{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:calc(10px*var(--sc)) 0;}
+.cc-klobasa .nav{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.cc-klobasa .nav.end{justify-content:flex-end;}
+.cc-klobasa .btn{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;border:0;border-radius:32px;padding:10px 22px;
+  background:var(--ink);color:#fff;font:500 13px/20px var(--cc-display);transition:background .18s;}
+.cc-klobasa .btn--g{background:#f0f0ef;color:var(--ink);}
+@media (hover:hover){.cc-klobasa .btn:hover{background:#333;} .cc-klobasa .btn--g:hover{background:#e5e5e3;}}
+
+/* úvod */
+.cc-klobasa .meta{display:flex;gap:20px;margin:0 0 calc(10px*var(--sc));}
+.cc-klobasa .meta span{display:flex;align-items:center;gap:7px;font-size:var(--f-meta);font-weight:500;color:var(--mute);}
+.cc-klobasa .meta svg{width:17px;height:17px;flex:none;}
+.cc-klobasa .ttl{margin:0 0 calc(18px*var(--sc));font:600 var(--f-h)/1.22 var(--cc-display);letter-spacing:-.01em;color:#000;text-wrap:balance;}
+.cc-klobasa .ing{list-style:none;margin:0;padding:0;border-top:1px solid var(--bar);}
+.cc-klobasa .ing li{border-bottom:1px solid var(--bar);}
+.cc-klobasa .ing button{display:flex;align-items:center;gap:12px;width:100%;padding:calc(10px*var(--sc)) 0;border:0;background:none;text-align:left;
+  font-size:var(--f-ing);line-height:1.3;transition:color .2s;}
+.cc-klobasa .ck{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid #c9c9c9;display:grid;place-items:center;transition:background .2s,border-color .2s;}
+.cc-klobasa .ck svg{width:11px;height:11px;opacity:0;transition:opacity .2s;}
+.cc-klobasa .ing [aria-pressed="true"]{color:#a3a3a3;text-decoration:line-through;}
+.cc-klobasa .ing [aria-pressed="true"] .ck{background:var(--ink);border-color:var(--ink);}
+.cc-klobasa .ing [aria-pressed="true"] .ck svg{opacity:1;}
+.cc-klobasa.is-pre .ing li{opacity:0;transform:translateY(6px);}
+.cc-klobasa .ing li{transition:opacity .4s ease,transform .4s ease;}
+
+/* kroky */
+.cc-klobasa .stp{margin:0;font:500 var(--f-step)/1.3 var(--cc-display);letter-spacing:-.01em;text-wrap:balance;}
+.cc-klobasa .tip{margin-top:calc(22px*var(--sc));padding-top:calc(14px*var(--sc));border-top:1px solid var(--bar);}
+.cc-klobasa .lab{margin:0 0 6px;font-size:var(--f-lab);font-weight:500;color:var(--mute);}
+.cc-klobasa .q{margin:0;font:italic 400 var(--f-q)/1.55 var(--cc-serif);color:var(--ink);}
+.cc-klobasa .done{margin:0 0 calc(20px*var(--sc));font:600 var(--f-done)/1.2 var(--cc-display);letter-spacing:-.01em;color:#000;text-wrap:balance;}
+.cc-klobasa .box{background:var(--tip);border-radius:12px;padding:calc(16px*var(--sc)) calc(18px*var(--sc));}
+
+/* úzký rám: obrázek nahoře */
+@media (max-width:539px){
+  .cc-klobasa{flex-direction:column;}
+  .cc-klobasa .ph{flex:0 0 auto;height:30vh;min-height:120px;max-height:190px;}
+  .cc-klobasa .ing{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;}
+  .cc-klobasa .ing button{align-items:flex-start;gap:9px;}
+  .cc-klobasa .ck{width:18px;height:18px;}
+  .cc-klobasa .nav.end .btn{flex:1;justify-content:center;}
+}
+</style>
+
+<div class="cc-embed cc-klobasa" data-cc-klobasa>
+  <p class="cc-sr">Recept Jak na dokonale šťavnatou štědrovečerní klobásu, krok za krokem. 4 suroviny, asi 15 minut. Suroviny: vinná klobása, hladká mouka na obalení, sádlo nebo olej na smažení, špejle. Krok 1: Stočenou klobásu zlehka obalte v hladké mouce. Tip mistra Vladimíra Jandy: Hladká mouka vytvoří jemnou křupavou kůrku, díky níž zůstane klobása uvnitř krásně šťavnatá. Krok 2: Spíchněte klobásu špejlí do tradiční spirály, aby držela tvar. Krok 3: Pozvolna ji smažte z obou stran na pánvi na rozpáleném sádle nebo oleji dozlatova. Tip mistra Vladimíra Jandy: Opékání zabere zhruba 10 až 12 minut. Tip na léto od mistra Vladimíra Jandy: Pokud si vinnou klobásu chcete dopřát i v létě na grilu, mouku vynechte, klobásu jen lehce potřete olejem a na mírném ohni ji opékejte zhruba 10 minut. Úvodní a závěrečná fotka Kaufland, obrázky kroků vytvořila redakce CzechCrunch pomocí AI.</p>
+
+  <div class="ph">
+    <div class="ly" data-ly aria-hidden="true"></div>
+    <div class="ly" data-ly aria-hidden="true"></div>
+    <button type="button" class="info" data-info aria-expanded="false" aria-label="Kdo je autorem obrázku"><b aria-hidden="true">i</b><span class="cr" data-cr></span></button>
+  </div>
+
+  <div class="bd" data-bd>
+    <section class="scr" data-scr aria-label="Úvod a suroviny">
+      <div class="mid">
+        <p class="meta" aria-hidden="true">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.6 9.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 9z"/><path d="M8.5 9l3.5-5 3.5 5"/></svg>4 suroviny</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>15 minut</span>
+        </p>
+        <h3 class="ttl" aria-hidden="true">Jak na dokonale šťavnatou štědrovečerní klobásu</h3>
+        <ul class="ing" aria-label="Suroviny, můžete si je odškrtat">
+          <li><button type="button" aria-pressed="false"><span class="ck" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-4.8"/></svg></span>vinná klobása</button></li>
+          <li><button type="button" aria-pressed="false"><span class="ck" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-4.8"/></svg></span>hladká mouka na obalení</button></li>
+          <li><button type="button" aria-pressed="false"><span class="ck" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-4.8"/></svg></span>sádlo nebo olej na smažení</button></li>
+          <li><button type="button" aria-pressed="false"><span class="ck" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-4.8"/></svg></span>špejle</button></li>
+        </ul>
+      </div>
+      <div class="nav end"><button type="button" class="btn" data-go="1">Pustit se do vaření <span aria-hidden="true">→</span></button></div>
+    </section>
+
+    <section class="scr" data-scr aria-label="Krok 1 ze 3">
+      <div class="top" aria-hidden="true"><div class="bars"><i class="on"></i><i></i><i></i></div><span class="cnt">Krok 1 ze 3</span></div>
+      <div class="mid" aria-hidden="true">
+        <p class="stp">Stočenou klobásu zlehka obalte v&nbsp;hladké mouce.</p>
+        <div class="tip"><p class="lab">Tip mistra Vladimíra Jandy</p><p class="q">„Hladká mouka vytvoří jemnou křupavou kůrku, díky níž zůstane klobása uvnitř krásně šťavnatá.“</p></div>
+      </div>
+      <div class="nav"><button type="button" class="btn btn--g" data-go="0"><span aria-hidden="true">←</span> Zpět</button><button type="button" class="btn" data-go="2">Další <span aria-hidden="true">→</span></button></div>
+    </section>
+
+    <section class="scr" data-scr aria-label="Krok 2 ze 3">
+      <div class="top" aria-hidden="true"><div class="bars"><i class="on"></i><i class="on"></i><i></i></div><span class="cnt">Krok 2 ze 3</span></div>
+      <div class="mid" aria-hidden="true">
+        <p class="stp">Spíchněte klobásu špejlí do tradiční spirály, aby držela tvar.</p>
+      </div>
+      <div class="nav"><button type="button" class="btn btn--g" data-go="1"><span aria-hidden="true">←</span> Zpět</button><button type="button" class="btn" data-go="3">Další <span aria-hidden="true">→</span></button></div>
+    </section>
+
+    <section class="scr" data-scr aria-label="Krok 3 ze 3">
+      <div class="top" aria-hidden="true"><div class="bars"><i class="on"></i><i class="on"></i><i class="on"></i></div><span class="cnt">Krok 3 ze 3</span></div>
+      <div class="mid" aria-hidden="true">
+        <p class="stp">Pozvolna ji smažte z&nbsp;obou stran na pánvi na rozpáleném sádle nebo oleji dozlatova.</p>
+        <div class="tip"><p class="lab">Tip mistra Vladimíra Jandy</p><p class="q">„Opékání zabere zhruba 10&nbsp;až 12&nbsp;minut.“</p></div>
+      </div>
+      <div class="nav"><button type="button" class="btn btn--g" data-go="2"><span aria-hidden="true">←</span> Zpět</button><button type="button" class="btn" data-go="4">Hotovo <span aria-hidden="true">→</span></button></div>
+    </section>
+
+    <section class="scr" data-scr aria-label="Hotovo">
+      <div class="top" aria-hidden="true"><div class="bars"><i class="on"></i><i class="on"></i><i class="on"></i></div><span class="cnt">Hotovo</span></div>
+      <div class="mid" aria-hidden="true">
+        <p class="done">Dobrou chuť a&nbsp;šťastné Vánoce</p>
+        <div class="box"><p class="lab">Tip na léto od mistra Vladimíra Jandy</p><p class="q">„Pokud si vinnou klobásu chcete dopřát i&nbsp;v&nbsp;létě na grilu, mouku vynechte, klobásu jen lehce potřete olejem a&nbsp;na mírném ohni ji opékejte zhruba 10&nbsp;minut.“</p></div>
+      </div>
+      <div class="nav"><button type="button" class="btn btn--g" data-go="3"><span aria-hidden="true">←</span> Zpět</button><button type="button" class="btn btn--g" data-go="0">Vařit znovu</button></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var root = document.querySelector('[data-cc-klobasa]');
+  if(!root || root.dataset.ccInit) return;
+  root.dataset.ccInit = '1';
+  var ccM = ccMeasure('kaufland-vinna-klobasa', root);
+  function $(s, el){ return (el || root).querySelector(s); }
+  function $$(s, el){ return [].slice.call((el || root).querySelectorAll(s)); }
+
+  /* obrazovky: obrázek, ohnisko (podíl šířky a výšky obrázku), přiblížení proti krytí panelu, kredit */
+  var FOTO = 'Foto: Kaufland', AI = 'Ilustrace: CzechCrunch AI';
+  var S = [
+    {img:'foto-kaufland.webp', fx:.494, fy:.533, z:1,   cr:FOTO},
+    {img:'krok-1.webp',        fx:.21,  fy:.29,  z:1.5, cr:AI},
+    {img:'krok-2.webp',        fx:.21,  fy:.29,  z:1.5, cr:AI},
+    {img:'krok-3.webp',        fx:.498, fy:.525, z:1.2, cr:AI},
+    {img:'foto-kaufland.webp', fx:.494, fy:.533, z:1,   cr:FOTO}
+  ];
+  S.forEach(function(s){ var im = new Image(); im.src = s.img; });
+
+  var Q = location.search;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var scr = $$('[data-scr]'), ly = $$('[data-ly]'), ph = $('.ph'), info = $('[data-info]'), cr = $('[data-cr]');
+  var cur = -1, top = 0, seq = 0;
+
+  function camera(i){
+    var s = S[i], W = ph.clientWidth, H = ph.clientHeight;
+    if(!W || !H) return null;
+    var h = Math.max(H, W / 1.5) * s.z, w = h * 1.5;
+    var x = Math.min(0, Math.max(W - w, W / 2 - s.fx * w));
+    var y = Math.min(0, Math.max(H - h, H / 2 - s.fy * h));
+    return {size: Math.round(w) + 'px ' + Math.round(h) + 'px', pos: Math.round(x) + 'px ' + Math.round(y) + 'px'};
+  }
+  function place(el, c){ if(!c) return; el.style.backgroundSize = c.size; el.style.backgroundPosition = c.pos; }
+
+  function show(i, back){
+    if(i === cur || i < 0 || i >= S.length) return;
+    var my = ++seq, prev = cur, c = camera(i);
+    cur = i;
+    scr.forEach(function(el, k){ el.classList.toggle('is-on', k === i); el.classList.toggle('is-back', !!back && k !== i); el.inert = k !== i; if(k !== i) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden'); });
+    var a = ly[top], b = ly[1 - top];
+    if(prev < 0 || S[prev].img !== S[i].img){
+      b.style.backgroundImage = 'url(' + S[i].img + ')';
+      b.classList.add('no-t'); place(b, prev >= 0 ? camera(prev) : c); void b.offsetWidth; b.classList.remove('no-t');
+      requestAnimationFrame(function(){ if(my !== seq) return; place(b, c); place(a, c); b.classList.add('is-on'); a.classList.remove('is-on'); });
+      top = 1 - top;
+    } else { place(a, c); }
+    cr.textContent = S[i].cr; info.setAttribute('aria-expanded', 'false');
+    info.setAttribute('aria-label', 'Kdo je autorem obrázku: ' + S[i].cr);
+    fit();
+  }
+
+  /* přizpůsobení rámu: zmenšuje písmo, dokud se aktivní obrazovka nevejde */
+  function over(){ var el = scr[cur]; if(!el) return false; return el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1; }
+  function fit(){
+    var sc = 1; root.style.setProperty('--sc', 1);
+    for(var k = 0; k < 14 && over() && sc > .62; k++){ sc *= .95; root.style.setProperty('--sc', sc.toFixed(3)); }
+    if(cur >= 0){ var c = camera(cur); ly.forEach(function(el){ el.classList.add('no-t'); place(el, c); }); void root.offsetWidth; ly.forEach(function(el){ el.classList.remove('no-t'); }); }
+  }
+  var rt;
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  if(window.ResizeObserver) new ResizeObserver(function(){ clearTimeout(rt); rt = setTimeout(fit, 90); }).observe(root);
+
+  /* ovládání */
+  var last = 0;   // společné pro všechna tlačítka: dotyk se po přepnutí obrazovky nepropíše do tlačítka, které se objeví na stejném místě
+  function bindTap(el, fn){   // myš na pointerdown, prst na pointerup bez posunu, click jen pro čtečky, klávesy zvlášť
+    el.addEventListener('pointerdown', function(e){ if(e.button > 0) return; if(e.pointerType !== 'mouse') return; e.preventDefault(); last = Date.now(); fn(e); });
+    el.addEventListener('pointerup', function(e){ if(e.pointerType === 'mouse') return; if(Math.abs(e.clientX - (el._x||e.clientX)) > 12 || Math.abs(e.clientY - (el._y||e.clientY)) > 12) return; last = Date.now(); fn(e); });
+    el.addEventListener('pointerdown', function(e){ el._x = e.clientX; el._y = e.clientY; }, true);
+    el.addEventListener('click', function(e){ e.preventDefault(); if(Date.now() - last > 600) fn(e); });
+    el.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); last = Date.now(); fn(e); } });
+  }
+  $$('[data-go]').forEach(function(b){
+    var to = +b.getAttribute('data-go');
+    bindTap(b, function(e){ var back = to < cur && !(cur === 4 && to === 0); show(to, back); if(to === 4) ccM.complete();
+      if(e && e.type === 'keydown'){ var f = scr[to].querySelector('[data-go="' + (to + 1) + '"]') || scr[to].querySelector('[data-go]'); if(f) setTimeout(function(){ f.focus({preventScroll:true}); }, 30); }   // fokus jen při ovládání klávesnicí
+    });
+    ccM.tap(b);
+  });
+  $$('.ing button').forEach(function(b){
+    bindTap(b, function(){ b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+    ccM.tap(b);
+  });
+  bindTap(info, function(){ info.setAttribute('aria-expanded', info.getAttribute('aria-expanded') === 'true' ? 'false' : 'true'); });
+  ccM.tap(info);
+  document.addEventListener('pointerdown', function(e){ if(!info.contains(e.target)) info.setAttribute('aria-expanded', 'false'); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ info.setAttribute('aria-expanded', 'false'); return; }
+    if(e.target && e.target.closest && e.target.closest('.ing')) return;
+    var mv = 0;
+    if(e.key === 'ArrowRight' && cur < 4){ ccM.interact(); show(cur + 1); if(cur === 4) ccM.complete(); mv = 1; }
+    if(e.key === 'ArrowLeft' && cur > 0){ ccM.interact(); show(cur - 1, true); mv = 1; }
+    if(mv){ var f = scr[cur].querySelector('[data-go="' + (cur + 1) + '"]') || scr[cur].querySelector('[data-go]'); if(f) setTimeout(function(){ f.focus({preventScroll:true}); }, 30); }
+  });
+  /* švih prstem do strany */
+  var sx = null, sy = 0;
+  root.addEventListener('pointerdown', function(e){ if(e.pointerType === 'mouse') return; sx = e.clientX; sy = e.clientY; });
+  root.addEventListener('pointerup', function(e){
+    if(sx === null) return; var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if(Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx) * .7) return;
+    if(dx < 0 && cur < 4){ ccM.interact(); show(cur + 1); if(cur === 4) ccM.complete(); }
+    else if(dx > 0 && cur > 0){ ccM.interact(); show(cur - 1, true); }
+  });
+  root.style.touchAction = 'pan-y';
+
+  /* spuštění: úvod, suroviny naskočí po jedné, když je prvek vidět */
+  var m = Q.match(/[?&]s=(\d)/), start = m ? Math.min(4, +m[1]) : 0;
+  var lis = $$('.ing li');
+  if(m || reduce){ root.classList.add('no-anim'); show(start); requestAnimationFrame(function(){ root.classList.remove('no-anim'); }); }
+  else {
+    root.classList.add('no-anim'); show(0); requestAnimationFrame(function(){ requestAnimationFrame(function(){ root.classList.remove('no-anim'); }); });
+    if('IntersectionObserver' in window){
+      root.classList.add('is-pre');
+      var done = false, go = function(){ if(done) return; done = true; lis.forEach(function(li, k){ li.style.transitionDelay = (120 + k * 90) + 'ms'; }); root.classList.remove('is-pre'); setTimeout(function(){ lis.forEach(function(li){ li.style.transitionDelay = ''; }); }, 1200); };
+      var io = new IntersectionObserver(function(en){ if(en[en.length - 1].intersectionRatio >= .3){ io.disconnect(); go(); } }, {threshold:[0, .3]});
+      io.observe(root);
+      setTimeout(go, 6000);
+    }
+  }
+  if(/[?&]info\b/.test(Q)) info.setAttribute('aria-expanded', 'true');
+  fit();
+})();
+</script>
+</body>
+</html>
