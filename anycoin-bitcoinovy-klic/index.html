@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoiny chrání jedno číslo</title>
+<meta name="robots" content="noindex">
+<!-- CzechCrunch – interaktivní výklad „Bitcoiny chrání jedno číslo“ (Anycoin, prvek 1).
+     Cíl: nativní článek CC pro Anycoin (osnova claude/anycoin/03-prestavba-titulek-osnova.md), u pasáže o klíčích a kvantových počítačích.
+     Vložení: obalový div s výškou podle šířky okna a iframe s title (kód v doručení, sourozenec csg-karpat).
+     Nasazení: matyas-cloud/cc-embed/anycoin-bitcoinovy-klic/index.html, Poppins, Inter a JetBrains Mono ze sdílené složky ../fonts/.
+     Formát: tmavá karta (vlastní svět prvku, schválený náhled), úvodní obrazovka a 23 kroků v šesti částech
+       (Klíče, Křivka, Skoky, Výpočet, Prolomení, Kvanta). Tlačítko Další vpravo dole, Zpět vlevo, na poslední obrazovce
+       jen „Znovu od začátku“ uprostřed. Části nahoře přeskakují na začátek části. (i) u každého kroku otevře podrobnosti a zdroje
+       (Escape a klik mimo zavírají, fokus se vrací na (i)).
+       Každý krok se při příchodu jednou rozpohybuje (CSS přechody, počítadla), pak stojí. Bez pohybu: ?static nebo omezený pohyb v systému.
+       Rám vyšší než 0,9 × šířka (mobil): scéna se zmenší na šířku karty (--ss), drobné popisky ve scéně se zvětší (--lb, nejvýš 1,4×,
+       kromě os zmenšené mřížky, popisku tětivy a řádku „Hledání…“, které by kolidovaly), popisek kroku a tlačítka zůstávají v plné velikosti,
+       z navigace částí je vidět jen aktuální část a tečky. Desktop: pevná karta 650 × 550, škáluje se na rám (nejvýš 1×).
+     Data a zdroje: SEC 2 (secp256k1), Mastering Bitcoin, Google Research 31. 3. 2026, Caltech 2025 (6 100 qubitů), IBM 19. 8. 2026;
+       klíče v ukázce jsou spočítané doopravdy, ale jen jako ukázka. Výpočty v (i) „Ověřte si sami“.
+     Měření: view od 30 %, interact = stisk kteréhokoli tlačítka, complete = poslední obrazovka (Bitcoin ale nespí) po aspoň třech krocích čtenáře.
+     ?step=N otevře vnitřní krok N, ?static bez animací, ?info panel (i) – jen pro náhledy.
+     Šablona: generátor gen_e1v9.py, malý runtime pro šablony je v <script> níže.
+     Změny obsahu:
+       2026-12-14  v1 podle schválených náhledů (E1 v9, 23 obrazovek): tlačítka „Další“, otázky na začátku popisků,
+                   restart uprostřed poslední obrazovky, krok „Nešlo by to zkrátit?“ vypuštěný; mobilní rozvržení nové (bez náhledu),
+                   nezlomitelné mezery po jednopísmenných slovech. -->
+<style>
+  @font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/poppins-latin-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/poppins-latin-ext-500.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/poppins-latin-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/poppins-latin-ext-600.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/poppins-latin-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC;}
+  @font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/poppins-latin-ext-700.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF;}
+  @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(../fonts/inter-latin-opsz-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(../fonts/inter-latin-ext-opsz-normal.woff2) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/jetbrains-mono-latin-400.woff2) format('woff2');}
+  @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/jetbrains-mono-latin-600.woff2) format('woff2');}
+  html,body{margin:0;padding:0;background:transparent;height:100%;overflow:hidden;}
+  .cc-embed{margin:0!important;}
+</style>
+<script>/* cc-measure v2 – měření pro GTM na cc.cz. Neupravovat v prvku, jen celé vyměnit za novější verzi.
+   cc_embed_view: prvek je vidět aspoň z 30 %. cc_embed_interact: první akce čtenáře. cc_embed_complete: poslední obrazovka.
+   Každá událost odejde nejvýš jednou za načtení a nezávisle na ostatních: akce ani dokončení zobrazení nevynutí,
+   zobrazení platí jen od 30 %. Mimo iframe (náhled na github.io) se nic neposílá. */
+function ccMeasure(id, root){
+  var sent = {}, t0 = 0, t1 = 0, m;
+  function now(){ return window.performance && performance.now ? performance.now() : Date.now(); }
+  function secs(t){ return Math.max(0, Math.round((now() - t) / 100) / 10); }
+  function post(o){ try{ if(window.parent === window) return; o.source = 'cc-embed'; o.embed_id = id; window.parent.postMessage(o, '*'); }catch(e){} }
+  function view(){ if(sent.v) return; sent.v = 1; t0 = now(); post({event: 'cc_embed_view'}); }
+  m = {
+    /* seconds_to_interact jen po zobrazení; seconds od první akce, bez akce od zobrazení, bez obojího se neposílá */
+    interact: function(){ try{ if(sent.i) return; sent.i = 1; t1 = now(); var o = {event: 'cc_embed_interact'}; if(sent.v) o.seconds_to_interact = secs(t0); post(o); }catch(e){} },
+    complete: function(){ try{ if(sent.c) return; sent.c = 1; var o = {event: 'cc_embed_complete'}; if(sent.i) o.seconds = secs(t1); else if(sent.v) o.seconds = secs(t0); post(o); }catch(e){} },
+    /* akce na el: první pohyb myši nad ním (pointermove chodí jen při skutečném pohybu; stránka odrolovaná pod stojícím
+       kurzorem posílá jen pointerover/pointerenter, ty se nepočítají), nebo ťuknutí či tah prstem dokončený na el
+       (scroll prstem končí pointercancel, ne pointerup). ok(e) může akci podmínit stavem prvku nebo cílem události. */
+    watch: function(el, ok){ try{ var h = function(e){ try{ if(sent.i) return;
+        if(e.type === 'pointermove' && e.pointerType !== 'mouse') return;
+        if(!ok || ok(e)) m.interact(); }catch(x){} };
+      el.addEventListener('pointermove', h); el.addEventListener('pointerup', h); }catch(e){} },
+    /* akce na ovládacím prvku el (nebo jeho potomkovi podle selektoru sel): stisk myší, ťuk či klik dokončený na místě, Enter, mezerník.
+       Začátek scrollu prstem se nepočítá, ten končí pointercancel. Najetí myší se tu nepočítá. */
+    tap: function(el, sel){ try{ var h = function(e){ try{ if(sent.i) return; if(e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        if(e.type === 'pointerdown' && (e.pointerType !== 'mouse' || e.button)) return;
+        if(sel && !(e.target && e.target.closest && e.target.closest(sel))) return; m.interact(); }catch(x){} };
+      el.addEventListener('pointerdown', h); el.addEventListener('pointerup', h); el.addEventListener('click', h); el.addEventListener('keydown', h); }catch(e){} }
+  };
+  try{ if(root && 'IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){ for(var i = 0; i < es.length; i++) if(es[i].isIntersecting && es[i].intersectionRatio >= .299){ view(); io.disconnect(); return; } }, {threshold: [0, .3]});
+    io.observe(root);
+  } }catch(e){}
+  return m;
+}
+</script>
+</head>
+<body>
+<!-- .cc-embed základ (verbatim ze skillu) -->
+<style>
+.cc-embed{
+  /* --- barvy --- */
+  --cc-blue:#087eeb;      --cc-blue-dark:#0668c2;
+  --cc-red:#d40b3e;
+  --cc-ink:#222;          --cc-ink-soft:#3c3c3c;
+  --cc-muted:#84929b;
+  --cc-line:#ececec;
+  --cc-surface:#f8f9fa;   --cc-white:#fff;
+  --cc-ok:#29cc6a;        --cc-warn:#f58a18;
+  /* --- shape --- */
+  --cc-radius:15px;       --cc-radius-sm:10px;
+  --cc-pad:clamp(16px,3vw,26px);
+  --cc-gap:12px;
+  /* --- font --- */
+  --cc-serif:Georgia,Times,"Times New Roman",serif;
+  --cc-display:Poppins,-apple-system,"Segoe UI",sans-serif;
+  --cc-ui:Inter,-apple-system,"Segoe UI",sans-serif;
+  display:block;
+  margin:2.4rem 0;
+  padding:var(--cc-pad);
+  background:var(--cc-surface);
+  border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius);
+  color:var(--cc-ink);
+  font:18px/1.66667 var(--cc-serif);
+  -webkit-tap-highlight-color:transparent;
+}
+.cc-embed *{box-sizing:border-box;}
+.cc-embed--flush{padding:0;overflow:hidden;}      /* prvek do krajů (fotka, mapa) */
+.cc-embed--bare{background:none;border:0;padding:0;} /* bez rámečku */
+/* --- typo --- */
+.cc-embed .cc-kicker{margin:0 0 6px;font:700 12px/1.25 var(--cc-ui);
+  letter-spacing:.08em;text-transform:uppercase;color:var(--cc-red);}
+.cc-embed h2,.cc-embed h3,.cc-embed h4,.cc-embed .cc-title{
+  margin:0 0 8px;font-family:var(--cc-display);font-weight:700;line-height:1.25;color:#000;}
+.cc-embed h3,.cc-embed .cc-title{font-size:clamp(20px,3.4vw,26px);}
+.cc-embed h4{font-size:19px;}
+.cc-embed p{margin:0 0 10px;}
+.cc-embed .cc-lede{font-size:clamp(16px,2.2vw,18px);line-height:1.6;color:var(--cc-ink-soft);}
+.cc-embed .cc-note{margin:12px 0 0;font:400 13px/1.5 var(--cc-ui);color:var(--cc-muted);}
+.cc-embed .cc-label{font:500 12px/1.2 var(--cc-ui);color:var(--cc-muted);
+  letter-spacing:.02em;text-transform:uppercase;}
+.cc-embed .cc-num{font-family:var(--cc-display);font-weight:700;
+  font-size:clamp(22px,4vw,32px);color:var(--cc-blue);font-variant-numeric:tabular-nums;}
+.cc-embed a{color:var(--cc-blue);}
+/* --- UI --- */
+.cc-embed .cc-btn{
+  display:inline-block;padding:10px 20px;
+  border:1px solid var(--cc-blue);border-radius:var(--cc-radius);
+  background:var(--cc-blue);color:#fff;text-decoration:none;
+  font:700 18px/26px var(--cc-display);cursor:pointer;
+  transition:background .18s,color .18s;}
+.cc-embed .cc-btn:hover{background:var(--cc-blue-dark);border-color:var(--cc-blue-dark);}
+.cc-embed .cc-btn--ghost{background:#fff;color:var(--cc-blue);}
+.cc-embed .cc-btn--ghost:hover{background:var(--cc-blue);color:#fff;}
+.cc-embed .cc-btn--sm{padding:7px 14px;font-size:15px;line-height:22px;}
+.cc-embed .cc-btn[aria-pressed="true"]{background:#fff;color:var(--cc-blue);}
+.cc-embed .cc-card{background:var(--cc-white);border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius-sm);padding:14px 16px;}
+.cc-embed .cc-badge{display:inline-block;padding:3px 10px;border-radius:999px;
+  background:var(--cc-blue);color:#fff;font:700 12px/18px var(--cc-ui);}
+.cc-embed .cc-badge--red{background:var(--cc-red);}
+.cc-embed .cc-badge--soft{background:#eaf3fd;color:var(--cc-blue-dark);}
+.cc-embed input,.cc-embed select,.cc-embed textarea{
+  font:400 16px/24px var(--cc-ui);color:var(--cc-ink);
+  padding:9px 12px;background:#fff;border:1px solid var(--cc-line);
+  border-radius:var(--cc-radius-sm);}
+.cc-embed input[type=range]{padding:0;border:0;background:none;accent-color:var(--cc-blue);width:100%;}
+.cc-embed :focus-visible{outline:3px solid var(--cc-blue);outline-offset:2px;}
+.cc-embed table{width:100%;border-collapse:collapse;font:400 15px/1.4 var(--cc-ui);}
+.cc-embed th{text-align:left;font-weight:700;color:var(--cc-muted);
+  text-transform:uppercase;font-size:12px;letter-spacing:.05em;padding:8px 10px;}
+.cc-embed td{padding:10px;border-top:1px solid var(--cc-line);}
+.cc-embed img,.cc-embed svg,.cc-embed canvas{max-width:100%;}
+.cc-embed .cc-grid{display:grid;gap:var(--cc-gap);
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));}
+.cc-embed .cc-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cc-gap);}
+.cc-embed .cc-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+@media (prefers-reduced-motion:reduce){.cc-embed *{transition:none!important;animation:none!important;}}
+</style>
+<style>
+.cc-anycoin-bitcoinovy-klic{position:relative;box-sizing:border-box;height:100vh;background:#0b1116;border:1px solid #1c2731;border-radius:15px;overflow:hidden;color:#eef3f6;}
+.cc-anycoin-bitcoinovy-klic [data-host]{position:absolute;left:0;top:0;transform-origin:0 0;}
+.cc-anycoin-bitcoinovy-klic .akl-card{background:transparent!important;border-color:transparent!important;}
+.cc-anycoin-bitcoinovy-klic .akl-card :focus-visible{outline:3px solid #5fdcf3;outline-offset:2px;}
+.cc-anycoin-bitcoinovy-klic button{-webkit-tap-highlight-color:transparent;}
+/* mobil: rám vyšší než široký – scéna na šířku karty, text a tlačítka v plné velikosti */
+.cc-anycoin-bitcoinovy-klic.is-mob [data-host]{position:absolute;inset:0;transform:none!important;}
+.cc-anycoin-bitcoinovy-klic.is-mob .akl-card{width:100%!important;height:100%!important;padding:14px 12px 14px!important;border-width:0!important;}
+.cc-anycoin-bitcoinovy-klic.is-mob .akl-col{height:100%!important;}
+.cc-anycoin-bitcoinovy-klic.is-mob .akl-stage{flex:0 0 auto;transform:scale(var(--ss,1));transform-origin:0 0;margin-right:calc(600px * (var(--ss,1) - 1));}
+.cc-anycoin-bitcoinovy-klic.is-mob .akl-stage[data-h="336"]{margin-bottom:calc(336px * (var(--ss,1) - 1));margin-top:10px!important;}
+.cc-anycoin-bitcoinovy-klic.is-mob .akl-stage[data-h="250"]{margin-bottom:calc(250px * (var(--ss,1) - 1));margin-top:16px!important;}
+.cc-anycoin-bitcoinovy-klic.is-mob .akl-h1{font-size:23px!important;margin-top:2px!important;}
+.cc-anycoin-bitcoinovy-klic.is-mob .akl-lede{font-size:16px!important;line-height:1.5!important;}
+.cc-anycoin-bitcoinovy-klic.is-mob .akl-caprow{height:auto!important;flex:1 1 auto;min-height:0;margin-top:12px!important;gap:10px!important;}
+.cc-anycoin-bitcoinovy-klic.is-mob .akl-cap p{font-size:16px!important;line-height:1.45!important;}
+.cc-anycoin-bitcoinovy-klic.is-mob .akl-btns{margin-top:10px!important;}
+.cc-anycoin-bitcoinovy-klic.is-mob .akl-nav{gap:0!important;height:28px!important;}
+.cc-anycoin-bitcoinovy-klic.is-mob .akl-nav > span{display:none!important;}
+.cc-anycoin-bitcoinovy-klic.is-mob .akl-ph[aria-current="false"]{width:22px!important;padding:0!important;font-size:0!important;border-color:transparent!important;background:radial-gradient(circle,#3c4f5b 3.5px,transparent 4px)!important;}
+.cc-anycoin-bitcoinovy-klic.is-mob .akl-ph[aria-current="step"]{margin:0 4px!important;}
+.cc-anycoin-bitcoinovy-klic.is-mob .akl-ov{width:100%!important;height:100%!important;padding:12px;box-sizing:border-box;}
+.cc-anycoin-bitcoinovy-klic.is-mob .akl-dlg{width:100%!important;max-height:100%;overflow-y:auto;padding:18px!important;}
+</style>
+<div class="cc-embed cc-embed--bare cc-anycoin-bitcoinovy-klic" data-cc-anycoin-bitcoinovy-klic>
+<p class="cc-sr">Interaktivní vysvětlení ve 23 krocích: jak funguje klíč k bitcoinové peněžence, proč ho dnešní počítače nedokážou zpětně dopočítat a co by k tomu potřeboval kvantový počítač. Tlačítkem Další se posunete o krok, text kroku se přečte. Tlačítko Podrobněji otevře poznámky a zdroje ke každému kroku.</p>
+<div data-host></div>
+</div>
+<template id="akl-t">
+<div class="akl-card" style="font-family: Inter, system-ui, sans-serif; color: #eef3f6; position: relative; width: 650px; height: 550px; box-sizing: border-box; background: #0b1116; border: 1px solid #1c2731; border-radius: 15px; padding: 18px 24px 20px; display: flex; flex-direction: column; overflow: hidden">
+<sc-if value="{{v.s0}}" hint-placeholder-val="{{ true }}">
+<div class="akl-col" style="display: flex; flex-direction: column; height: 510px">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px">
+<h1 class="akl-h1" style="margin: 6px 0 0; font: 700 27px/1.22 Poppins, sans-serif; color: #eef3f6">Bitcoiny chrání jedno číslo</h1>
+<button type="button" onClick="{{h.info}}" aria-label="Podrobněji" aria-haspopup="dialog" aria-expanded="{{v.info}}" data-info style="flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; border: 1px solid #2a3a45; background: transparent; font: italic 700 14px/1 Georgia, serif; color: #c9d4db; cursor: pointer">i</button>
+</div>
+<p class="akl-lede" style="margin: 10px 0 0; font: 400 17px/1.5 Georgia, serif; color: #c9d4db">Zjistěte, jak fungují klíče k bitcoinovým peněženkám, proč je dnešní počítače neumí prolomit a jestli to zvládne kvantový počítač.</p>
+<div class="akl-stage" aria-hidden="true" data-h="250" style="position: relative; width: 600px; border-radius: 12px; overflow: hidden; background-color: #0c141a; background-image: linear-gradient(#111d24 1px, transparent 1px), linear-gradient(90deg, #111d24 1px, transparent 1px); background-size: 24px 24px; box-shadow: inset 0 0 0 1px #16222b; height: 250px; margin-top: 18px">
+<div style="position: absolute; left: 40px; width: 520px; box-sizing: border-box; padding: 9px 16px; border-radius: 10px; background: #101b22; border: 1px solid #1f2f3a; display: flex; flex-direction: column; gap: 4px; left: 70px; width: 460px; top: 26px; height: 66px">
+<span style="display: flex; justify-content: space-between; font: 600 calc(11px * var(--lb, 1))/calc(14px * var(--lb, 1)) Inter, sans-serif; letter-spacing: .14em; color: #22c6e8"><span>ADRESA</span><span style="letter-spacing: 0; font-weight: 500; color: #a9b6c0">viditelná veřejně</span></span>
+<span style="font: 600 16px/22px 'JetBrains Mono', monospace; color: #eef3f6">bc1qau5ufvtqgult4lkhjpqhltvxvf43zgr8u7erg3</span>
+</div>
+<span style="position: absolute; left: 299px; top: 96px; width: 0; height: 54px; border-left: 2px dashed #2f4250"></span>
+<span style="position: absolute; left: 286px; top: 109px; width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; border: 2px solid #ffb547; background: #0c141a; display: flex; align-items: center; justify-content: center; font: 700 calc(14px * var(--lb, 1))/1 Poppins, sans-serif; color: #ffb547">?</span>
+<div style="position: absolute; left: 40px; width: 520px; box-sizing: border-box; padding: 9px 16px; border-radius: 10px; background: #101b22; border: 1px solid #1f2f3a; display: flex; flex-direction: column; gap: 4px; left: 70px; width: 460px; top: 154px; height: 74px">
+<span style="display: flex; justify-content: space-between; font: 600 calc(11px * var(--lb, 1))/calc(14px * var(--lb, 1)) Inter, sans-serif; letter-spacing: .14em; color: #22c6e8"><span><svg width="11" height="12" viewBox="0 0 11 12" style="margin-right: 6px; vertical-align: -1px" aria-hidden="true"><rect x="1" y="5" width="9" height="6.5" rx="1.5" fill="none" stroke="#22c6e8" stroke-width="1.3"></rect><path d="M3,5 V3.6 a2.5,2.5 0 0 1 5,0 V5" fill="none" stroke="#22c6e8" stroke-width="1.3"></path></svg>SOUKROMÝ KLÍČ</span><span style="letter-spacing: 0; font-weight: 500; color: #a9b6c0">zná ho jen majitel</span></span>
+<span style="font: 600 18px/30px 'JetBrains Mono', monospace; color: #4f6170">•••• •••• •••• •••• •••• •••• •••• ••••</span>
+</div>
+</div>
+<div class="akl-btns" style="margin-top: auto; display: flex; justify-content: flex-end">
+<button type="button" onClick="{{h.next}}" data-af style="height: 48px; padding: 0 30px; border: 0; border-radius: 24px; background: #00bbe0; color: #06303b; font: 600 16px/1 Poppins, sans-serif; cursor: pointer; box-shadow: 0 0 0 5px rgba(0,187,224,.18)">Začít</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{v.story}}" hint-placeholder-val="{{ false }}">
+<div class="akl-col" style="display: flex; flex-direction: column; height: 510px">
+<div class="akl-nav" role="group" aria-label="Části výkladu" style="display: flex; align-items: center; height: 30px; gap: 3px">
+<button type="button" class="akl-ph" onClick="{{ph.p0.pick}}" aria-current="{{ph.p0.cur}}" style="height: 28px; padding: 0 10px; border-radius: 14px; border: 1px solid {{ph.p0.bd}}; background: {{ph.p0.bg}}; font: 600 13px/1 Inter, sans-serif; color: {{ph.p0.col}}; cursor: pointer">Klíče</button><span style="color: #3a4a55; font: 500 13px/1 Inter, sans-serif" aria-hidden="true">›</span><button type="button" class="akl-ph" onClick="{{ph.p1.pick}}" aria-current="{{ph.p1.cur}}" style="height: 28px; padding: 0 10px; border-radius: 14px; border: 1px solid {{ph.p1.bd}}; background: {{ph.p1.bg}}; font: 600 13px/1 Inter, sans-serif; color: {{ph.p1.col}}; cursor: pointer">Křivka</button><span style="color: #3a4a55; font: 500 13px/1 Inter, sans-serif" aria-hidden="true">›</span><button type="button" class="akl-ph" onClick="{{ph.p2.pick}}" aria-current="{{ph.p2.cur}}" style="height: 28px; padding: 0 10px; border-radius: 14px; border: 1px solid {{ph.p2.bd}}; background: {{ph.p2.bg}}; font: 600 13px/1 Inter, sans-serif; color: {{ph.p2.col}}; cursor: pointer">Skoky</button><span style="color: #3a4a55; font: 500 13px/1 Inter, sans-serif" aria-hidden="true">›</span><button type="button" class="akl-ph" onClick="{{ph.p3.pick}}" aria-current="{{ph.p3.cur}}" style="height: 28px; padding: 0 10px; border-radius: 14px; border: 1px solid {{ph.p3.bd}}; background: {{ph.p3.bg}}; font: 600 13px/1 Inter, sans-serif; color: {{ph.p3.col}}; cursor: pointer">Výpočet</button><span style="color: #3a4a55; font: 500 13px/1 Inter, sans-serif" aria-hidden="true">›</span><button type="button" class="akl-ph" onClick="{{ph.p4.pick}}" aria-current="{{ph.p4.cur}}" style="height: 28px; padding: 0 10px; border-radius: 14px; border: 1px solid {{ph.p4.bd}}; background: {{ph.p4.bg}}; font: 600 13px/1 Inter, sans-serif; color: {{ph.p4.col}}; cursor: pointer">Prolomení</button><span style="color: #3a4a55; font: 500 13px/1 Inter, sans-serif" aria-hidden="true">›</span><button type="button" class="akl-ph" onClick="{{ph.p5.pick}}" aria-current="{{ph.p5.cur}}" style="height: 28px; padding: 0 10px; border-radius: 14px; border: 1px solid {{ph.p5.bd}}; background: {{ph.p5.bg}}; font: 600 13px/1 Inter, sans-serif; color: {{ph.p5.col}}; cursor: pointer">Kvanta</button>
+</div>
+<div class="akl-stage" aria-hidden="true" data-h="336" style="position: relative; width: 600px; border-radius: 12px; overflow: hidden; background-color: #0c141a; background-image: linear-gradient(#111d24 1px, transparent 1px), linear-gradient(90deg, #111d24 1px, transparent 1px); background-size: 24px 24px; box-shadow: inset 0 0 0 1px #16222b; height: 336px; margin-top: 12px">
+<sc-if value="{{v.key}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: -300px; top: 34px; width: 1200px; text-align: center; font: 600 calc(11px * var(--lb, 1))/calc(14px * var(--lb, 1)) Inter, sans-serif; color: #22c6e8; white-space: nowrap; opacity: {{a.k.lab.o}}; transform: {{a.k.lab.tf}}; transition: {{a.k.lab.tr}}; letter-spacing: .16em;">SOUKROMÝ KLÍČ</span>
+<div style="position: absolute; left: 157px; top: 60px; width: 290px; display: flex; flex-direction: column">
+<sc-for list="{{a.k.lines}}" as="ln" hint-placeholder-count="4">
+<div style="display: flex; height: 36px; align-items: center">
+<sc-for list="{{ln.chars}}" as="ch" hint-placeholder-count="16">
+<span style="display: inline-block; width: 15.6px; margin-right: {{ch.mr}}px; font: 600 26px/36px 'JetBrains Mono', monospace; color: {{ch.col}}; opacity: {{ch.o}}; transform: {{ch.tf}}; transition: {{ch.tr}}">{{ch.c}}</span>
+</sc-for>
+</div>
+</sc-for>
+</div>
+<span style="position: absolute; left: -300px; top: 220px; width: 1200px; text-align: center; font: 600 calc(10.5px * var(--lb, 1))/calc(14px * var(--lb, 1)) Inter, sans-serif; color: #7f8e99; white-space: nowrap; opacity: {{a.k.dec.o}}; transform: {{a.k.dec.tf}}; transition: {{a.k.dec.tr}}; letter-spacing: .14em;">V DESÍTKOVÉ SOUSTAVĚ</span>
+<span style="position: absolute; left: 135px; top: 240px; width: 330px; text-align: center; font: 400 13.5px/21px 'JetBrains Mono', monospace; color: #a9b6c0; word-break: break-all; opacity: {{a.k.dec.o}}; transform: {{a.k.dec.tf}}; transition: {{a.k.dec.tr}};">64541514854180246120972349357226811094364016108403428941642723682013376889234</span>
+<div style="position: absolute; left: 0; top: 292px; width: 600px; display: flex; justify-content: center; opacity: {{a.k.chip.o}}; transform: {{a.k.chip.tf}}; transition: {{a.k.chip.tr}};"><span style="padding: 3px 11px; border-radius: 12px; border: 1px solid #1e5566; background: #0f2a33; font: 600 calc(12px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #5fdcf3">77 cifer</span></div>
+</sc-if>
+<sc-if value="{{v.chain}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 40px; width: 520px; box-sizing: border-box; padding: 9px 16px; border-radius: 10px; background: #101b22; border: 1px solid #1f2f3a; display: flex; flex-direction: column; gap: 4px; top: 32px; height: 60px; opacity: {{a.ch.cA.o}}; transform: {{a.ch.cA.tf}}; transition: {{a.ch.cA.tr}};">
+<span style="display: flex; justify-content: space-between; font: 600 calc(11px * var(--lb, 1))/calc(14px * var(--lb, 1)) Inter, sans-serif; letter-spacing: .14em; color: #22c6e8"><span><svg width="11" height="12" viewBox="0 0 11 12" style="margin-right: 6px; vertical-align: -1px" aria-hidden="true"><rect x="1" y="5" width="9" height="6.5" rx="1.5" fill="none" stroke="#22c6e8" stroke-width="1.3"></rect><path d="M3,5 V3.6 a2.5,2.5 0 0 1 5,0 V5" fill="none" stroke="#22c6e8" stroke-width="1.3"></path></svg>SOUKROMÝ KLÍČ</span><span style="letter-spacing: 0; font-weight: 500; color: #a9b6c0">zná ho jen majitel</span></span>
+<span style="font: 600 15px/20px 'JetBrains Mono', monospace; color: #eef3f6">8eb133eeb7d4b4eba9f9…72cafe2f78934192</span>
+</div>
+<svg width="600" height="336" viewBox="0 0 600 336" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none" aria-hidden="true">
+<path d="M300,96 L300,131" stroke="#22c6e8" stroke-width="2" fill="none" style="stroke-dasharray: {{a.ch.ar1.da}}; stroke-dashoffset: {{a.ch.ar1.off}}; transition: {{a.ch.ar1.tr}}"></path>
+<path d="M294.5,126 L300,133 L305.5,126" stroke="#22c6e8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="opacity: {{a.ch.hd1.o}}; transition: {{a.ch.hd1.tr}}"></path>
+<path d="M300,204 L300,239" stroke="#22c6e8" stroke-width="2" fill="none" style="stroke-dasharray: {{a.ch.ar2.da}}; stroke-dashoffset: {{a.ch.ar2.off}}; transition: {{a.ch.ar2.tr}}"></path>
+<path d="M294.5,234 L300,241 L305.5,234" stroke="#22c6e8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="opacity: {{a.ch.hd2.o}}; transition: {{a.ch.hd2.tr}}"></path>
+<g style="opacity: {{a.ch.am.o}}; transition: {{a.ch.am.tr}}">
+<path d="M268,132 L268,99 M262.5,105 L268,98 L273.5,105" stroke="#ffb547" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"></path>
+<path d="M262,110 L274,122 M274,110 L262,122" stroke="#ffb547" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+</g>
+<path d="M268,132 L268,100" stroke="#c58bff" stroke-width="2.4" fill="none" stroke-linecap="round" style="filter: drop-shadow(0 0 4px rgba(197,139,255,.8)); stroke-dasharray: {{a.ch.vq.da}}; stroke-dashoffset: {{a.ch.vq.off}}; transition: {{a.ch.vq.tr}}"></path>
+<path d="M262.5,105 L268,98 L273.5,105" stroke="#c58bff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" style="opacity: {{a.ch.vqh.o}}; transition: {{a.ch.vqh.tr}}"></path>
+</svg>
+<span style="position: absolute; left: 314px; top: 106px; font: 600 calc(12px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #a9b6c0; white-space: nowrap; opacity: {{a.ch.l1.o}}; transform: {{a.ch.l1.tf}}; transition: {{a.ch.l1.tr}};">matematický výpočet</span>
+<span style="position: absolute; left: -24px; top: 106px; width: 280px; text-align: right; font: 600 calc(12px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #ffb547; white-space: nowrap; opacity: {{a.ch.am.o}}; transition: {{a.ch.am.tr}}">zpátky výpočet nejde</span>
+<span style="position: absolute; left: -144px; top: 97px; width: 400px; text-align: right; font: 600 calc(12px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #d4b0ff; white-space: nowrap; opacity: {{a.ch.vql.o}}; transform: {{a.ch.vql.tf}}; transition: {{a.ch.vql.tr}};">kvantový počítač by to zvládl</span>
+<span style="position: absolute; left: 256px; top: 102px; opacity: {{a.ch.sh.o}}; transform: {{a.ch.sh.tf}}; transition: {{a.ch.sh.tr}};"><svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true"><path d="M12,1.5 L21.5,5 V12 C21.5,18 17.5,22.5 12,24.5 C6.5,22.5 2.5,18 2.5,12 V5 Z" fill="#0c141a" stroke="#00bbe0" stroke-width="2" stroke-linejoin="round"></path><path d="M7.5,12.8 L10.6,15.9 L16.6,9.5" fill="none" stroke="#5fdcf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+<span style="position: absolute; left: -136px; top: 116px; width: 384px; text-align: right; font: 700 calc(12.5px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #5fdcf3; white-space: nowrap; opacity: {{a.ch.shl.o}}; transform: {{a.ch.shl.tf}}; transition: {{a.ch.shl.tr}};">nové podpisy</span>
+<div style="position: absolute; left: 40px; width: 520px; box-sizing: border-box; padding: 9px 16px; border-radius: 10px; background: #101b22; border: 1px solid #1f2f3a; display: flex; flex-direction: column; gap: 4px; top: 138px; height: 62px; opacity: {{a.ch.cB.o}}; transform: {{a.ch.cB.tf}}; transition: {{a.ch.cB.tr}};">
+<span style="display: flex; justify-content: space-between; font: 600 calc(11px * var(--lb, 1))/calc(14px * var(--lb, 1)) Inter, sans-serif; letter-spacing: .14em; color: #22c6e8"><span>VEŘEJNÝ KLÍČ</span><span style="letter-spacing: 0; font-weight: 500; color: #a9b6c0">veřejně viditelný</span></span>
+<span style="font: 600 12px/22px 'JetBrains Mono', monospace; color: #eef3f6">0359295cef87ce2ab92820d5d9d2895834610e4c83e83669643c01b4fb558f3fe7</span>
+</div>
+<span style="position: absolute; left: 314px; top: 212px; font: 600 calc(12px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #a9b6c0; white-space: nowrap; opacity: {{a.ch.l2.o}}; transform: {{a.ch.l2.tf}}; transition: {{a.ch.l2.tr}};">otisk (hash)</span>
+<div style="position: absolute; left: 40px; width: 520px; box-sizing: border-box; padding: 9px 16px; border-radius: 10px; background: #101b22; border: 1px solid #1f2f3a; display: flex; flex-direction: column; gap: 4px; top: 244px; height: 60px; opacity: {{a.ch.cC.o}}; transform: {{a.ch.cC.tf}}; transition: {{a.ch.cC.tr}};">
+<span style="display: flex; justify-content: space-between; font: 600 calc(11px * var(--lb, 1))/calc(14px * var(--lb, 1)) Inter, sans-serif; letter-spacing: .14em; color: #22c6e8"><span>ADRESA</span><span style="letter-spacing: 0; font-weight: 500; color: #a9b6c0">tu dáváte ostatním</span></span>
+<span style="font: 600 16px/20px 'JetBrains Mono', monospace; color: #eef3f6">bc1qau5ufvtqgult4lkhjpqhltvxvf43zgr8u7erg3</span>
+</div>
+</sc-if>
+<sc-if value="{{v.real}}" hint-placeholder-val="{{ false }}">
+<svg width="600" height="336" viewBox="0 0 600 336" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none" aria-hidden="true">
+<g style="opacity: {{a.c.axes.o}}; transition: {{a.c.axes.tr}}"><path d="M14,168.0 L586,168.0 M217.9,8 L217.9,328" stroke="#24343f" stroke-width="1" fill="none"></path></g>
+<path d="M546.1,320.0 544.2,318.7 542.2,317.5 540.2,316.2 538.2,314.9 536.2,313.7 534.2,312.4 532.1,311.1 530.1,309.9 528.1,308.6 526.0,307.3 524.0,306.1 521.9,304.8 519.8,303.5 517.7,302.3 515.6,301.0 513.5,299.7 511.4,298.5 509.3,297.2 507.2,295.9 505.0,294.7 502.9,293.4 500.7,292.1 498.5,290.9 496.3,289.6 494.1,288.3 491.9,287.1 489.7,285.8 487.5,284.5 485.2,283.3 483.0,282.0 480.7,280.7 478.4,279.5 476.1,278.2 473.8,276.9 471.4,275.7 469.1,274.4 466.7,273.1 464.3,271.9 461.9,270.6 459.5,269.3 457.1,268.1 454.6,266.8 452.1,265.5 449.6,264.3 447.1,263.0 444.6,261.7 442.0,260.5 439.4,259.2 436.8,257.9 434.2,256.7 431.5,255.4 428.8,254.1 426.1,252.9 423.3,251.6 420.6,250.3 417.7,249.1 414.9,247.8 412.0,246.5 409.0,245.3 406.1,244.0 403.0,242.7 400.0,241.5 396.8,240.2 393.7,238.9 390.4,237.7 387.1,236.4 383.7,235.1 380.3,233.9 376.7,232.6 373.1,231.3 369.4,230.1 365.5,228.8 361.6,227.5 357.5,226.3 353.2,225.0 348.7,223.7 344.1,222.5 339.1,221.2 333.9,219.9 328.3,218.7 322.3,217.4 315.6,216.1 308.0,214.9 299.2,213.6 288.3,212.3 272.8,211.1 194.7,209.8 160.9,208.5 147.3,207.3 137.8,206.0 130.4,204.7 124.2,203.5 119.0,202.2 114.4,200.9 110.4,199.7 106.7,198.4 103.5,197.1 100.5,195.9 97.8,194.6 95.3,193.3 93.1,192.1 91.0,190.8 89.1,189.5 87.4,188.3 85.8,187.0 84.3,185.7 83.0,184.5 81.8,183.2 80.7,181.9 79.7,180.7 78.9,179.4 78.1,178.1 77.4,176.9 76.8,175.6 76.3,174.3 76.0,173.1 75.6,171.8 75.4,170.5 75.3,169.3 75.3,168.0 75.3,166.7 75.4,165.5 75.6,164.2 76.0,162.9 76.3,161.7 76.8,160.4 77.4,159.1 78.1,157.9 78.9,156.6 79.7,155.3 80.7,154.1 81.8,152.8 83.0,151.5 84.3,150.3 85.8,149.0 87.4,147.7 89.1,146.5 91.0,145.2 93.1,143.9 95.3,142.7 97.8,141.4 100.5,140.1 103.5,138.9 106.7,137.6 110.4,136.3 114.4,135.1 119.0,133.8 124.2,132.5 130.4,131.3 137.8,130.0 147.3,128.7 160.9,127.5 194.7,126.2 272.8,124.9 288.3,123.7 299.2,122.4 308.0,121.1 315.6,119.9 322.3,118.6 328.3,117.3 333.9,116.1 339.1,114.8 344.1,113.5 348.7,112.3 353.2,111.0 357.5,109.7 361.6,108.5 365.5,107.2 369.4,105.9 373.1,104.7 376.7,103.4 380.3,102.1 383.7,100.9 387.1,99.6 390.4,98.3 393.7,97.1 396.8,95.8 400.0,94.5 403.0,93.3 406.1,92.0 409.0,90.7 412.0,89.5 414.9,88.2 417.7,86.9 420.6,85.7 423.3,84.4 426.1,83.1 428.8,81.9 431.5,80.6 434.2,79.3 436.8,78.1 439.4,76.8 442.0,75.5 444.6,74.3 447.1,73.0 449.6,71.7 452.1,70.5 454.6,69.2 457.1,67.9 459.5,66.7 461.9,65.4 464.3,64.1 466.7,62.9 469.1,61.6 471.4,60.3 473.8,59.1 476.1,57.8 478.4,56.5 480.7,55.3 483.0,54.0 485.2,52.7 487.5,51.5 489.7,50.2 491.9,48.9 494.1,47.7 496.3,46.4 498.5,45.1 500.7,43.9 502.9,42.6 505.0,41.3 507.2,40.1 509.3,38.8 511.4,37.5 513.5,36.3 515.6,35.0 517.7,33.7 519.8,32.5 521.9,31.2 524.0,29.9 526.0,28.7 528.1,27.4 530.1,26.1 532.1,24.9 534.2,23.6 536.2,22.3 538.2,21.1 540.2,19.8 542.2,18.5 544.2,17.3 546.1,16.0" stroke="#00bbe0" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 5px rgba(0,187,224,.65)); stroke-dasharray: {{a.c.curve.da}}; stroke-dashoffset: {{a.c.curve.off}}; transition: {{a.c.curve.tr}}"></path>
+</svg>
+<span style="position: absolute; left: 578px; top: 172.0px; font: italic 600 13px/16px Georgia, serif; color: #7f8e99; white-space: nowrap; opacity: {{a.c.axes.o}}; transform: {{a.c.axes.tf}}; transition: {{a.c.axes.tr}};">x</span>
+<span style="position: absolute; left: 224.9px; top: 6px; font: italic 600 13px/16px Georgia, serif; color: #7f8e99; white-space: nowrap; opacity: {{a.c.axes.o}}; transform: {{a.c.axes.tf}}; transition: {{a.c.axes.tr}};">y</span>
+<span style="position: absolute; left: 30px; top: 22px; font: 600 17px/22px 'JetBrains Mono', monospace; color: #eef3f6; white-space: nowrap; opacity: {{a.c.fx.o}}; transform: {{a.c.fx.tf}}; transition: {{a.c.fx.tr}};">y² = x³ + 7</span>
+<sc-if value="{{v.c4}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; width: 600px; height: 336px; pointer-events: none; opacity: {{a.c4.dim.o}}; transition: {{a.c4.dim.tr}}">
+<svg width="600" height="336" viewBox="0 0 600 336" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none" aria-hidden="true">
+<path d="M100.7,137.5 L502.4,51.9" stroke="#ffb547" stroke-width="1.8" fill="none" stroke-linecap="round" style="stroke-dasharray: {{a.c4.tan.da}}; stroke-dashoffset: {{a.c4.tan.off}}; transition: {{a.c4.tan.tr}}"></path>
+</svg>
+<span style="position: absolute; left: 470.0px; top: 50.3px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 2px solid #ffb547; background: #0c141a; box-shadow: 0 0 10px rgba(255,181,71,.45); opacity: {{a.c4.R2.o}}; transform: {{a.c4.R2.tf}}; transition: {{a.c4.R2.tr}};"></span>
+<span style="position: absolute; left: 476.0px; top: 65.3px; width: 0; height: 205.4px; border-left: 2px dashed #ffb547; transform-origin: top; transform: {{a.c4.refl.tf}}; transition: {{a.c4.refl.tr}}"></span>
+</div>
+</sc-if>
+<sc-if value="{{v.l89}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 201.5px; top: 77.7px; width: 160px; height: 18px; display: flex; justify-content: center; transform: rotate(-12.0deg)"><span style="font: 600 calc(12px * var(--lb, 1))/calc(18px * var(--lb, 1)) Inter, sans-serif; color: #ffb547; padding: 0 6px; border-radius: 8px; background: rgba(12,20,26,.85); opacity: {{a.l89.tanL.o}}; transition: {{a.l89.tanL.tr}}">tečna</span></span>
+<span style="position: absolute; left: 398px; top: 30px; width: 72px; text-align: right; font: 600 calc(12px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #ffb547; white-space: nowrap; opacity: {{a.l89.R2l.o}}; transform: {{a.l89.R2l.tf}}; transition: {{a.l89.R2l.tr}}; padding: 1px 6px; border-radius: 8px; background: rgba(12,20,26,.88);">průsečík</span>
+<span style="position: absolute; left: 486px; top: 140px; font: 600 calc(12px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #ffb547; white-space: nowrap; opacity: {{a.l89.reflL.o}}; transform: {{a.l89.reflL.tf}}; transition: {{a.l89.reflL.tr}}; padding: 1px 6px; border-radius: 8px; background: rgba(12,20,26,.88);">překlopení</span>
+</sc-if>
+<sc-if value="{{v.c5}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; width: 600px; height: 336px; pointer-events: none; opacity: {{a.c5.dim.o}}; transition: {{a.c5.dim.tr}}">
+<svg width="600" height="336" viewBox="0 0 600 336" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none" aria-hidden="true">
+<path d="M102.1,122.1 L501.0,288.7" stroke="#ffb547" stroke-width="1.8" fill="none" stroke-linecap="round" style="stroke-dasharray: {{a.c5.ch.da}}; stroke-dashoffset: {{a.c5.ch.off}}; transition: {{a.c5.ch.tr}}"></path>
+</svg>
+<span style="position: absolute; left: 332.6px; top: 214.3px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 2px solid #ffb547; background: #0c141a; box-shadow: 0 0 10px rgba(255,181,71,.45); opacity: {{a.c5.R3.o}}; transform: {{a.c5.R3.tf}}; transition: {{a.c5.R3.tr}};"></span>
+<span style="position: absolute; left: 338.6px; top: 122.7px; width: 0; height: 90.6px; border-left: 2px dashed #ffb547; transform-origin: bottom; transform: {{a.c5.refl.tf}}; transition: {{a.c5.refl.tr}}"></span>
+</div>
+</sc-if>
+<sc-if value="{{v.l10}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 321.8px; top: 252.4px; width: 160px; height: 18px; display: flex; justify-content: center; transform: rotate(22.7deg)"><span style="font: 600 12px/18px Inter, sans-serif; color: #ffb547; padding: 0 6px; border-radius: 8px; background: rgba(12,20,26,.85); opacity: {{a.l10.chL.o}}; transition: {{a.l10.chL.tr}}">přímka přes G a 2G</span></span>
+<span style="position: absolute; left: 258px; top: 230px; width: 72px; text-align: right; font: 600 calc(12px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #ffb547; white-space: nowrap; opacity: {{a.l10.R3l.o}}; transform: {{a.l10.R3l.tf}}; transition: {{a.l10.R3l.tr}}; padding: 1px 6px; border-radius: 8px; background: rgba(12,20,26,.88);">průsečík</span>
+<span style="position: absolute; left: 348px; top: 160px; font: 600 calc(12px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #ffb547; white-space: nowrap; opacity: {{a.l10.reflL.o}}; transform: {{a.l10.reflL.tf}}; transition: {{a.l10.reflL.tr}}; padding: 1px 6px; border-radius: 8px; background: rgba(12,20,26,.88);">překlopení</span>
+</sc-if>
+<sc-if value="{{v.p2}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 471.0px; top: 272.7px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; background: #00bbe0; box-shadow: 0 0 0 4px rgba(0,187,224,.22), 0 0 14px rgba(0,187,224,.85); opacity: {{a.p2.P.o}}; transform: {{a.p2.P.tf}}; transition: {{a.p2.P.tr}};"></span>
+<span style="position: absolute; left: 488px; top: 254px; font: 700 calc(17px * var(--lb, 1))/calc(20px * var(--lb, 1)) Poppins, sans-serif; color: #5fdcf3; white-space: nowrap; opacity: {{a.p2.l.o}}; transform: {{a.p2.l.tf}}; transition: {{a.p2.l.tr}};">2G</span>
+</sc-if>
+<sc-if value="{{v.p3}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 333.6px; top: 108.7px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; background: #00bbe0; box-shadow: 0 0 0 4px rgba(0,187,224,.22), 0 0 14px rgba(0,187,224,.85); opacity: {{a.p3.P.o}}; transform: {{a.p3.P.tf}}; transition: {{a.p3.P.tr}};"></span>
+<span style="position: absolute; left: 310px; top: 84px; font: 700 calc(17px * var(--lb, 1))/calc(20px * var(--lb, 1)) Poppins, sans-serif; color: #5fdcf3; white-space: nowrap; opacity: {{a.p3.l.o}}; transform: {{a.p3.l.tf}}; transition: {{a.p3.l.tr}};">3G</span>
+</sc-if>
+<sc-if value="{{v.hp}}" hint-placeholder-val="{{ false }}">
+<svg width="600" height="336" viewBox="0 0 600 336" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none" aria-hidden="true">
+<path d="M339.6,114.7 Q227.6,100.5 199.2,209.8" stroke="#00bbe0" stroke-width="2" fill="none" stroke-linecap="round" style="stroke-dasharray: {{a.hp.hop.da}}; stroke-dashoffset: {{a.hp.hop.off}}; transition: {{a.hp.hop.tr}}"></path>
+</svg>
+<span style="position: absolute; left: 193.2px; top: 203.8px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; background: #00bbe0; box-shadow: 0 0 0 4px rgba(0,187,224,.22), 0 0 14px rgba(0,187,224,.85); opacity: {{a.hp.P.o}}; transform: {{a.hp.P.tf}}; transition: {{a.hp.P.tr}};"></span>
+<span style="position: absolute; left: 164px; top: 220px; font: 700 calc(17px * var(--lb, 1))/calc(20px * var(--lb, 1)) Poppins, sans-serif; color: #5fdcf3; white-space: nowrap; opacity: {{a.hp.l.o}}; transform: {{a.hp.l.tf}}; transition: {{a.hp.l.tr}};">4G</span>
+</sc-if>
+
+<span style="position: absolute; left: 120.1px; top: 126.1px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; background: #00bbe0; box-shadow: 0 0 0 4px rgba(0,187,224,.22), 0 0 14px rgba(0,187,224,.85); opacity: {{a.c.G.o}}; transform: {{a.c.G.tf}}; transition: {{a.c.G.tr}};"></span>
+<span style="position: absolute; left: 106.1px; top: 98.1px; font: 700 calc(17px * var(--lb, 1))/calc(20px * var(--lb, 1)) Poppins, sans-serif; color: #5fdcf3; white-space: nowrap; opacity: {{a.c.Gl.o}}; transform: {{a.c.Gl.tf}}; transition: {{a.c.Gl.tr}};">G</span>
+<span style="position: absolute; left: -76px; top: 101.1px; width: 176px; text-align: right; font: 500 calc(12px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #a9b6c0; white-space: nowrap; opacity: {{a.c.Gl.o}}; transform: {{a.c.Gl.tf}}; transition: {{a.c.Gl.tr}};">výchozí bod</span>
+</sc-if>
+<sc-if value="{{v.fc}}" hint-placeholder-val="{{ false }}">
+<svg width="600" height="336" viewBox="0 0 600 336" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; opacity: {{a.t.out.o}}; transition: {{a.t.out.tr}}" aria-hidden="true">
+<path d="M14,168.0 L586,168.0 M217.9,8 L217.9,328" stroke="#24343f" stroke-width="1" fill="none"></path>
+<path d="M546.1,320.0 544.2,318.7 542.2,317.5 540.2,316.2 538.2,314.9 536.2,313.7 534.2,312.4 532.1,311.1 530.1,309.9 528.1,308.6 526.0,307.3 524.0,306.1 521.9,304.8 519.8,303.5 517.7,302.3 515.6,301.0 513.5,299.7 511.4,298.5 509.3,297.2 507.2,295.9 505.0,294.7 502.9,293.4 500.7,292.1 498.5,290.9 496.3,289.6 494.1,288.3 491.9,287.1 489.7,285.8 487.5,284.5 485.2,283.3 483.0,282.0 480.7,280.7 478.4,279.5 476.1,278.2 473.8,276.9 471.4,275.7 469.1,274.4 466.7,273.1 464.3,271.9 461.9,270.6 459.5,269.3 457.1,268.1 454.6,266.8 452.1,265.5 449.6,264.3 447.1,263.0 444.6,261.7 442.0,260.5 439.4,259.2 436.8,257.9 434.2,256.7 431.5,255.4 428.8,254.1 426.1,252.9 423.3,251.6 420.6,250.3 417.7,249.1 414.9,247.8 412.0,246.5 409.0,245.3 406.1,244.0 403.0,242.7 400.0,241.5 396.8,240.2 393.7,238.9 390.4,237.7 387.1,236.4 383.7,235.1 380.3,233.9 376.7,232.6 373.1,231.3 369.4,230.1 365.5,228.8 361.6,227.5 357.5,226.3 353.2,225.0 348.7,223.7 344.1,222.5 339.1,221.2 333.9,219.9 328.3,218.7 322.3,217.4 315.6,216.1 308.0,214.9 299.2,213.6 288.3,212.3 272.8,211.1 194.7,209.8 160.9,208.5 147.3,207.3 137.8,206.0 130.4,204.7 124.2,203.5 119.0,202.2 114.4,200.9 110.4,199.7 106.7,198.4 103.5,197.1 100.5,195.9 97.8,194.6 95.3,193.3 93.1,192.1 91.0,190.8 89.1,189.5 87.4,188.3 85.8,187.0 84.3,185.7 83.0,184.5 81.8,183.2 80.7,181.9 79.7,180.7 78.9,179.4 78.1,178.1 77.4,176.9 76.8,175.6 76.3,174.3 76.0,173.1 75.6,171.8 75.4,170.5 75.3,169.3 75.3,168.0 75.3,166.7 75.4,165.5 75.6,164.2 76.0,162.9 76.3,161.7 76.8,160.4 77.4,159.1 78.1,157.9 78.9,156.6 79.7,155.3 80.7,154.1 81.8,152.8 83.0,151.5 84.3,150.3 85.8,149.0 87.4,147.7 89.1,146.5 91.0,145.2 93.1,143.9 95.3,142.7 97.8,141.4 100.5,140.1 103.5,138.9 106.7,137.6 110.4,136.3 114.4,135.1 119.0,133.8 124.2,132.5 130.4,131.3 137.8,130.0 147.3,128.7 160.9,127.5 194.7,126.2 272.8,124.9 288.3,123.7 299.2,122.4 308.0,121.1 315.6,119.9 322.3,118.6 328.3,117.3 333.9,116.1 339.1,114.8 344.1,113.5 348.7,112.3 353.2,111.0 357.5,109.7 361.6,108.5 365.5,107.2 369.4,105.9 373.1,104.7 376.7,103.4 380.3,102.1 383.7,100.9 387.1,99.6 390.4,98.3 393.7,97.1 396.8,95.8 400.0,94.5 403.0,93.3 406.1,92.0 409.0,90.7 412.0,89.5 414.9,88.2 417.7,86.9 420.6,85.7 423.3,84.4 426.1,83.1 428.8,81.9 431.5,80.6 434.2,79.3 436.8,78.1 439.4,76.8 442.0,75.5 444.6,74.3 447.1,73.0 449.6,71.7 452.1,70.5 454.6,69.2 457.1,67.9 459.5,66.7 461.9,65.4 464.3,64.1 466.7,62.9 469.1,61.6 471.4,60.3 473.8,59.1 476.1,57.8 478.4,56.5 480.7,55.3 483.0,54.0 485.2,52.7 487.5,51.5 489.7,50.2 491.9,48.9 494.1,47.7 496.3,46.4 498.5,45.1 500.7,43.9 502.9,42.6 505.0,41.3 507.2,40.1 509.3,38.8 511.4,37.5 513.5,36.3 515.6,35.0 517.7,33.7 519.8,32.5 521.9,31.2 524.0,29.9 526.0,28.7 528.1,27.4 530.1,26.1 532.1,24.9 534.2,23.6 536.2,22.3 538.2,21.1 540.2,19.8 542.2,18.5 544.2,17.3 546.1,16.0" stroke="#00bbe0" stroke-width="2.4" fill="none" style="filter: drop-shadow(0 0 5px rgba(0,187,224,.65))"></path>
+</svg>
+</sc-if>
+<sc-if value="{{v.toy}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 150px; top: 18px; width: 300px; height: 300px; box-sizing: border-box; border: 1px solid #1f2f3a; border-radius: 4px; opacity: {{a.t.box.o}}; transform: {{a.t.box.tf}}; transition: {{a.t.box.tr}};"></div><span style="position: absolute; left: 146px; top: 321px; font: 500 10.5px/13px Inter, sans-serif; color: #7f8e99; white-space: nowrap; opacity: {{a.t.box.o}}; transform: {{a.t.box.tf}}; transition: {{a.t.box.tr}};">0</span><span style="position: absolute; left: 436px; top: 321px; font: 500 10.5px/13px Inter, sans-serif; color: #7f8e99; white-space: nowrap; opacity: {{a.t.box.o}}; transform: {{a.t.box.tf}}; transition: {{a.t.box.tr}};">66</span><span style="position: absolute; left: 130px; top: 13px; font: 500 10.5px/13px Inter, sans-serif; color: #7f8e99; white-space: nowrap; opacity: {{a.t.box.o}}; transform: {{a.t.box.tf}}; transition: {{a.t.box.tr}};">66</span><span style="position: absolute; left: 458px; top: 309px; font: italic 600 13px/16px Georgia, serif; color: #7f8e99; white-space: nowrap; opacity: {{a.t.box.o}}; transform: {{a.t.box.tf}}; transition: {{a.t.box.tr}};">x</span><span style="position: absolute; left: 134px; top: 26px; font: italic 600 13px/16px Georgia, serif; color: #7f8e99; white-space: nowrap; opacity: {{a.t.box.o}}; transform: {{a.t.box.tf}}; transition: {{a.t.box.tr}};">y</span>
+<sc-for list="{{a.t.dots}}" as="d" hint-placeholder-count="78">
+<span style="position: absolute; left: {{d.x}}px; top: {{d.y}}px; width: 5px; height: 5px; border-radius: 50%; background: #35596a; opacity: {{d.o}}; transform: {{d.tf}}; transition: {{d.tr}}"></span>
+</sc-for>
+<sc-if value="{{v.hops}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{a.t.arcs}}" as="r" hint-placeholder-count="26">
+<svg width="600" height="336" viewBox="0 0 600 336" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: {{r.so}}; transition: {{r.str}}" aria-hidden="true"><path d="{{r.d}}" stroke="#00bbe0" stroke-width="1.6" fill="none" stroke-linecap="round" style="stroke-dasharray: {{r.da}}; stroke-dashoffset: {{r.off}}; transition: {{r.tr}}"></path></svg>
+</sc-for>
+<sc-for list="{{a.t.vis}}" as="q" hint-placeholder-count="26">
+<span style="position: absolute; left: {{q.x}}px; top: {{q.y}}px; width: 7px; height: 7px; border-radius: 50%; background: #00bbe0; opacity: {{q.o}}; transform: {{q.tf}}; transition: {{q.tr}}"></span>
+</sc-for>
+<span style="position: absolute; left: {{a.t.cx}}px; top: {{a.t.cy}}px; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2px solid #5fdcf3; box-shadow: 0 0 12px rgba(0,187,224,.9); opacity: {{a.t.curO}}"></span>
+</sc-if>
+<sc-if value="{{v.srch}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{a.t.sarcs}}" as="r" hint-placeholder-count="26">
+<svg width="600" height="336" viewBox="0 0 600 336" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: {{r.so}}; transition: {{r.str}}" aria-hidden="true"><path d="{{r.d}}" stroke="#7fa7b5" stroke-width="1.3" fill="none" stroke-linecap="round" style="stroke-dasharray: {{r.da}}; stroke-dashoffset: {{r.off}}; transition: {{r.tr}}"></path></svg>
+</sc-for>
+<sc-for list="{{a.t.svis}}" as="q" hint-placeholder-count="27">
+<span style="position: absolute; left: {{q.x}}px; top: {{q.y}}px; width: 7px; height: 7px; border-radius: 50%; background: #7fa7b5; opacity: {{q.o}}; transform: {{q.tf}}; transition: {{q.tr}}"></span>
+</sc-for>
+<span style="position: absolute; left: {{a.t.scx}}px; top: {{a.t.scy}}px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 2px solid #cfe6ee; opacity: {{a.t.scO}}"></span>
+</sc-if>
+
+<span style="position: absolute; left: 154.1px; top: 213.0px; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; background: #00bbe0; box-shadow: 0 0 0 4px rgba(0,187,224,.22), 0 0 14px rgba(0,187,224,.85); opacity: {{a.t.Gr.o}}; transform: {{a.t.Gr.tf}}; transition: {{a.t.Gr.tr}};"></span>
+<span style="position: absolute; left: 133.1px; top: 208.0px; font: 700 calc(15px * var(--lb, 1))/calc(18px * var(--lb, 1)) Poppins, sans-serif; color: #5fdcf3; white-space: nowrap; opacity: {{a.t.Gl.o}}; transform: {{a.t.Gl.tf}}; transition: {{a.t.Gl.tr}};">G</span>
+<sc-if value="{{v.fin}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 215.3px; top: 137.8px; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 2px solid #5fdcf3; box-shadow: 0 0 16px rgba(0,187,224,.9); opacity: {{a.t.finR.o}}; transform: {{a.t.finR.tf}}; transition: {{a.t.finR.tr}};"></span>
+<span style="position: absolute; left: 242.3px; top: 141.8px; font: 600 calc(12px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #5fdcf3; white-space: nowrap; opacity: {{a.t.fin.o}}; transform: {{a.t.fin.tf}}; transition: {{a.t.fin.tr}}; padding: 1px 6px; border-radius: 8px; background: rgba(12,20,26,.88);">veřejný klíč</span>
+</sc-if>
+<sc-if value="{{v.tgt}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 216.3px; top: 138.8px; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{a.t.tc}}; box-shadow: 0 0 14px {{a.t.tg2}}; opacity: {{a.t.tg.o}}; transform: {{a.t.tg.tf}}; transition: {{a.t.tg.tr}}, border-color 400ms ease {{a.t.mt}}ms, box-shadow 400ms ease {{a.t.mt}}ms"></span>
+<span style="position: absolute; left: 241.3px; top: 141.8px; font: 600 calc(12px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #ffb547; white-space: nowrap; opacity: {{a.t.tgl.o}}; transform: {{a.t.tgl.tf}}; transition: {{a.t.tgl.tr}}; padding: 1px 6px; border-radius: 8px; background: rgba(12,20,26,.88);">veřejný klíč</span>
+</sc-if>
+<sc-if value="{{v.qb}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 16px; top: 20px; width: 124px; display: flex; flex-direction: column; gap: 2px; opacity: {{a.t.qb.o}}; transform: {{a.t.qb.tf}}; transition: {{a.t.qb.tr}};">
+<span style="font: 600 calc(10.5px * var(--lb, 1))/calc(14px * var(--lb, 1)) Inter, sans-serif; letter-spacing: .12em; color: #7f8e99">POČET SKOKŮ</span>
+<span style="font: 700 34px/40px Poppins, sans-serif; color: #ffb547">?</span>
+</div>
+</sc-if>
+<sc-if value="{{v.qline}}" hint-placeholder-val="{{ false }}">
+<svg width="600" height="336" viewBox="0 0 600 336" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none" aria-hidden="true">
+<path d="M166.2,210.9 L217.4,159.7" stroke="#ffb547" stroke-width="2" stroke-dasharray="5 6" fill="none" style="opacity: {a.t.ql.o}; transition: {a.t.ql.tr}"></path>
+</svg>
+<span style="position: absolute; left: 155.1px; top: 166.0px; font: 600 calc(12px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #ffb547; white-space: nowrap; opacity: {{a.t.qp.o}}; transform: {{a.t.qp.tf}}; transition: {{a.t.qp.tr}}; padding: 1px 6px; border-radius: 8px; background: rgba(12,20,26,.88);">kolik skoků?</span>
+</sc-if>
+
+<span style="position: absolute; left: 468px; top: 314px; width: 120px; text-align: right; font: 500 11px/14px Inter, sans-serif; color: #7f8e99; white-space: nowrap; opacity: {{a.t.box.o}}; transform: {{a.t.box.tf}}; transition: {{a.t.box.tr}};">zmenšená ukázka</span>
+</sc-if>
+<sc-if value="{{v.lad}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 24px; top: 40px; font: 600 calc(12.5px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #a9b6c0; white-space: nowrap; opacity: {{a.l.l1.o}}; transform: {{a.l.l1.tf}}; transition: {{a.l.l1.tr}};">Po jednom</span>
+<span style="position: absolute; left: 176px; top: 36px; width: 400px; text-align: right; font: 600 calc(16px * var(--lb, 1))/calc(20px * var(--lb, 1)) Poppins, sans-serif; color: #eef3f6; white-space: nowrap; opacity: {{a.l.res1.o}}; transform: {{a.l.res1.tf}}; transition: {{a.l.res1.tr}};">12 skoků</span>
+<sc-for list="{{a.l.a1}}" as="r" hint-placeholder-count="12">
+<svg width="600" height="336" viewBox="0 0 600 336" style="position: absolute; left: 0; top: 0; pointer-events: none" aria-hidden="true"><path d="{{r.d}}" stroke="#5fdcf3" stroke-opacity="0.75" stroke-width="1.5" fill="none" stroke-linecap="round" style="stroke-dasharray: {{r.da}}; stroke-dashoffset: {{r.off}}; transition: {{r.tr}}"></path></svg>
+</sc-for>
+<sc-for list="{{a.l.d1}}" as="d" hint-placeholder-count="13">
+<span style="position: absolute; left: {{d.x}}px; top: 93px; width: 10px; height: 10px; border-radius: 50%; background: {{d.bg}}; opacity: {{d.o}}; transform: {{d.tf}}; transition: {{d.tr}}"></span>
+</sc-for>
+<span style="position: absolute; left: 55px; top: 108px; font: 600 12px/16px 'JetBrains Mono', monospace; color: #a9b6c0; white-space: nowrap; opacity: {{a.l.l1.o}}; transform: {{a.l.l1.tf}}; transition: {{a.l.l1.tr}};">G</span>
+<span style="position: absolute; left: 529px; top: 108px; font: 600 12px/16px 'JetBrains Mono', monospace; color: #a9b6c0; white-space: nowrap; opacity: {{a.l.res1.o}}; transform: {{a.l.res1.tf}}; transition: {{a.l.res1.tr}};">13G</span>
+<sc-if value="{{v.row2}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 24px; top: 148px; font: 600 calc(12.5px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #a9b6c0; white-space: nowrap; opacity: {{a.l.l2.o}}; transform: {{a.l.l2.tf}}; transition: {{a.l.l2.tr}};">Se zdvojováním</span>
+<span style="position: absolute; left: 176px; top: 144px; width: 400px; text-align: right; font: 600 calc(16px * var(--lb, 1))/calc(20px * var(--lb, 1)) Poppins, sans-serif; color: #eef3f6; white-space: nowrap; opacity: {{a.l.res2.o}}; transform: {{a.l.res2.tf}}; transition: {{a.l.res2.tr}};">5 skoků</span>
+<sc-for list="{{a.l.a2}}" as="r" hint-placeholder-count="5">
+<svg width="600" height="336" viewBox="0 0 600 336" style="position: absolute; left: 0; top: 0; pointer-events: none" aria-hidden="true"><path d="{{r.d}}" stroke="{{r.col}}" stroke-width="2" fill="none" stroke-linecap="round" style="stroke-dasharray: {{r.da}}; stroke-dashoffset: {{r.off}}; transition: {{r.tr}}"></path></svg>
+</sc-for>
+<sc-for list="{{a.l.al}}" as="q" hint-placeholder-count="5">
+<span style="position: absolute; left: {{q.x}}px; top: {{q.y}}px; width: 40px; text-align: center; font: 700 calc(13px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: {{q.col}}; opacity: {{q.o}}; transform: {{q.tf}}; transition: {{q.tr}}">{{q.t}}</span>
+</sc-for>
+<sc-for list="{{a.l.chips}}" as="c" hint-placeholder-count="6">
+<span style="position: absolute; left: {{c.x}}px; top: 276px; width: 38px; height: 24px; box-sizing: border-box; border-radius: 12px; border: 1px solid #22404d; background: #102029; display: flex; align-items: center; justify-content: center; font: 600 12px/1 'JetBrains Mono', monospace; color: #eef3f6; opacity: {{c.o}}; transform: {{c.tf}}; transition: {{c.tr}}">{{c.t}}</span>
+</sc-for>
+</sc-if>
+
+</sc-if>
+<sc-if value="{{v.cmp}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 130px; width: 600px; display: flex; justify-content: center; align-items: baseline; gap: 12px; transform-origin: center center; opacity: {{a.b.r2v.o}}; transform: {{a.b.r2v.tf}}; transition: {{a.b.r2v.tr}};">
+<span style="font: 700 64px/72px Poppins, sans-serif; color: #22c6e8">392</span>
+<span style="font: 600 22px/26px Poppins, sans-serif; color: #eef3f6">skoků</span>
+</div>
+</sc-if>
+<sc-if value="{{v.run}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 24px; top: 20px; width: 552px; display: flex; justify-content: space-between; align-items: baseline; opacity: {{a.b.pan.o}}; transform: {{a.b.pan.tf}}; transition: {{a.b.pan.tr}};">
+<span style="font: 600 calc(10.5px * var(--lb, 1))/calc(14px * var(--lb, 1)) Inter, sans-serif; letter-spacing: .12em; color: #7f8e99">KOLIKRÁT G UŽ MÁME</span>
+<span style="font: 600 calc(13px * var(--lb, 1))/calc(18px * var(--lb, 1)) Inter, sans-serif; color: #c9d4db">krok {{a.b.step}} z 392</span>
+</div>
+<span style="position: absolute; left: 24px; top: 42px; width: 552px; height: 56px; font: 600 19px/28px 'JetBrains Mono', monospace; color: #eef3f6; word-break: break-all; opacity: {{a.b.pan.o}}; transform: {{a.b.pan.tf}}; transition: {{a.b.pan.tr}};">{{a.b.m}}</span>
+<span style="position: absolute; left: 24px; top: 108px; width: 552px; height: 6px; border-radius: 3px; background: #15222a; opacity: {{a.b.pan.o}}; transform: {{a.b.pan.tf}}; transition: {{a.b.pan.tr}};"><span style="position: absolute; left: 0; top: 0; height: 6px; width: {{a.b.pw}}px; border-radius: 3px; background: #00bbe0"></span></span>
+<div style="position: absolute; left: 24px; top: 128px; display: flex; align-items: center; gap: 14px; opacity: {{a.b.pan.o}}; transform: {{a.b.pan.tf}}; transition: {{a.b.pan.tr}};">
+<span style="width: 92px; box-sizing: border-box; text-align: center; padding: 3px 0; border-radius: 12px; border: 1px solid {{a.b.opBd}}; background: {{a.b.opBg}}; font: 600 calc(12px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: {{a.b.opC}}; opacity: {{a.b.opO}}">{{a.b.op}}</span>
+<span style="font: 500 calc(12.5px * var(--lb, 1))/calc(18px * var(--lb, 1)) Inter, sans-serif; color: #a9b6c0">zdvojení <span style="color: #eef3f6; font-weight: 600">{{a.b.nd}}</span> z 255 · přičtení <span style="color: #eef3f6; font-weight: 600">{{a.b.na}}</span> z 137</span>
+</div>
+<span style="position: absolute; left: 24px; top: 186px; font: 600 calc(10.5px * var(--lb, 1))/calc(14px * var(--lb, 1)) Inter, sans-serif; letter-spacing: .12em; color: #7f8e99; opacity: {{a.b.pan.o}}; transform: {{a.b.pan.tf}}; transition: {{a.b.pan.tr}};">CÍL = SOUKROMÝ KLÍČ</span>
+<span style="position: absolute; left: 24px; top: 206px; width: 552px; font: 600 19px/28px 'JetBrains Mono', monospace; color: {{a.b.tcol}}; word-break: break-all; transition: color 400ms ease; opacity: {{a.b.pan.o}}; transform: {{a.b.pan.tf}}; transition: {{a.b.pan.tr}};">64541514854180246120972349357226811094364016108403428941642723682013376889234</span>
+<span style="position: absolute; left: 24px; top: 280px; padding: 3px 11px; border-radius: 12px; border: 1px solid #1e5566; background: #0f2a33; font: 600 calc(12.5px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #5fdcf3; opacity: {{a.b.doneO}}; transition: opacity 300ms ease">shoda, bod po 392 skocích je veřejný klíč</span>
+</sc-if>
+<sc-if value="{{v.time}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: {{a.tm.ty}}px; width: 600px; display: flex; justify-content: {{a.tm.jc}}; transition: top 700ms cubic-bezier(.22,.8,.3,1)">
+<div style="display: flex; align-items: baseline; gap: 12px; padding: 0 24px; transform-origin: center center; opacity: {{a.tm.top.o}}; transform: {{a.tm.top.tf}}; transition: {{a.tm.top.tr}};">
+<span style="font: 700 40px/48px Poppins, sans-serif; color: #eef3f6">340 sextilionů</span>
+<span style="font: 600 20px/24px Poppins, sans-serif; color: #a9b6c0">pokusů</span>
+</div>
+</div>
+<sc-if value="{{v.bar1}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 24px; top: 128px; width: 552px; display: flex; justify-content: space-between; align-items: baseline; opacity: {{a.tm.b1L.o}}; transform: {{a.tm.b1L.tf}}; transition: {{a.tm.b1L.tr}};">
+<span style="font: 500 13px/18px Inter, sans-serif; color: #a9b6c0"><span style="color: #eef3f6; font-weight: 600">Hledání</span> při miliardě miliard pokusů za sekundu</span>
+<span style="font: 600 calc(16px * var(--lb, 1))/calc(20px * var(--lb, 1)) Poppins, sans-serif; color: #ffb547">asi 10 bilionů let</span>
+</div>
+<span style="position: absolute; left: 24px; top: 154px; width: 552px; height: 16px; border-radius: 8px; background: #121c22"></span>
+<span style="position: absolute; left: 24px; top: 154px; height: 16px; width: {{a.tm.b1.w}}px; border-radius: 8px; background: linear-gradient(90deg, #ffb547, #ff8a3d); box-shadow: 0 0 14px rgba(255,160,70,.35); transition: {{a.tm.b1.tr}}"></span>
+</sc-if>
+<sc-if value="{{v.bar2}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 24px; top: 196px; width: 552px; display: flex; justify-content: space-between; align-items: baseline; opacity: {{a.tm.b2L.o}}; transform: {{a.tm.b2L.tf}}; transition: {{a.tm.b2L.tr}};">
+<span style="font: 600 calc(13px * var(--lb, 1))/calc(18px * var(--lb, 1)) Inter, sans-serif; color: #eef3f6">Stáří vesmíru</span>
+<span style="font: 600 calc(16px * var(--lb, 1))/calc(20px * var(--lb, 1)) Poppins, sans-serif; color: #22c6e8">13,8 miliardy let</span>
+</div>
+<span style="position: absolute; left: 24px; top: 222px; width: 552px; height: 16px; border-radius: 8px; background: #121c22"></span>
+<span style="position: absolute; left: 24px; top: 222px; height: 16px; width: {{a.tm.b2.w}}px; border-radius: 2px; background: #00bbe0; box-shadow: 0 0 10px rgba(0,187,224,.9); transition: {{a.tm.b2.tr}}"></span>
+</sc-if>
+
+</sc-if>
+<sc-if value="{{v.q}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 24px; top: 14px; font: 600 calc(17px * var(--lb, 1))/calc(22px * var(--lb, 1)) Poppins, sans-serif; color: #eef3f6; white-space: nowrap; opacity: {{a.q.lab.o}}; transform: {{a.q.lab.tf}}; transition: {{a.q.lab.tr}};; margin-top: calc(22px * (1 - var(--lb, 1)))">méně než 500 000 qubitů</span>
+<span style="position: absolute; left: 24px; top: 38px; font: 500 calc(12px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #a9b6c0; white-space: nowrap; opacity: {{a.q.lab.o}}; transform: {{a.q.lab.tf}}; transition: {{a.q.lab.tr}};">1 čtvereček = 1 000 qubitů</span>
+<sc-for list="{{a.q.sq}}" as="s" hint-placeholder-count="500">
+<span style="position: absolute; left: {{s.x}}px; top: {{s.y}}px; width: 9px; height: 9px; border-radius: 2px; background: {{s.bg}}; box-shadow: {{s.bd}}; opacity: {{s.o}}; transform: {{s.tf}}; transition: {{s.tr}}"></span>
+</sc-for>
+<svg width="600" height="336" viewBox="0 0 600 336" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none" aria-hidden="true">
+<path d="M100.5,64 L100.5,60 L474,60 L474,94" stroke="#ffb547" stroke-width="1.4" fill="none" style="stroke-dasharray: {{a.q.ld.da}}; stroke-dashoffset: {{a.q.ld.off}}; transition: {{a.q.ld.tr}}"></path>
+</svg>
+<div style="position: absolute; left: 420px; top: 96px; width: 108px; height: 108px; box-sizing: border-box; border-radius: 50%; border: 2px solid #ffb547; background: #0c141a; box-shadow: 0 0 22px rgba(255,181,71,.25); opacity: {{a.q.mag.o}}; transform: {{a.q.mag.tf}}; transition: {{a.q.mag.tr}};">
+<span style="position: absolute; left: 20px; top: 20px; width: 64px; height: 64px; box-sizing: border-box; border-radius: 6px; background: #1f4a59; overflow: hidden"><span style="position: absolute; left: 0; top: 0; width: 6.7px; height: 64px; background: #ffb547; transform-origin: left; transform: {{a.q.strip.tf}}; transition: {{a.q.strip.tr}}"></span></span>
+</div>
+<span style="position: absolute; left: 286px; top: 210px; width: 376px; text-align: center; font: 600 calc(12.5px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #a9b6c0; white-space: nowrap; opacity: {{a.q.wl.o}}; transform: {{a.q.wl.tf}}; transition: {{a.q.wl.tr}};; margin-top: calc(16px * (1 - var(--lb, 1)))">Čip Willow, Google 2024</span>
+<span style="position: absolute; left: 380px; top: 228px; width: 188px; text-align: center; font: 700 24px/30px Poppins, sans-serif; color: #ffb547; white-space: nowrap; opacity: {{a.q.wl.o}}; transform: {{a.q.wl.tf}}; transition: {{a.q.wl.tr}};">105 qubitů</span>
+<span style="position: absolute; left: 286px; top: 272px; width: 376px; text-align: center; font: 600 calc(12.5px * var(--lb, 1))/calc(16px * var(--lb, 1)) Inter, sans-serif; color: #a9b6c0; white-space: nowrap; opacity: {{a.q.rec.o}}; transform: {{a.q.rec.tf}}; transition: {{a.q.rec.tr}};; margin-top: calc(16px * (1 - var(--lb, 1)))">Rekord, Caltech 2025</span>
+<span style="position: absolute; left: 380px; top: 290px; width: 188px; text-align: center; font: 700 24px/30px Poppins, sans-serif; color: #22c6e8; white-space: nowrap; opacity: {{a.q.rec.o}}; transform: {{a.q.rec.tf}}; transition: {{a.q.rec.tr}};">6 100 qubitů</span>
+</sc-if>
+</div>
+<div class="akl-caprow" style="margin-top: 14px; height: 56px; display: flex; align-items: flex-start; gap: 16px">
+<div class="akl-cap" aria-live="polite" style="flex: 1">
+<sc-if value="{{v.s1}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Bitcoiny může poslat dál jen ten, kdo zná soukromý klíč, tedy něco jako tajné heslo.</p></sc-if>
+<sc-if value="{{v.s2}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Jak velké je to číslo? Peněženka ho losuje náhodně z čísel, která mají až 78 cifer.</p></sc-if>
+<sc-if value="{{v.s3}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Ze soukromého klíče peněženka spočítá veřejný klíč. Ten tajný není, vidět ho může každý.</p></sc-if>
+<sc-if value="{{v.s4}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Z veřejného klíče pak vznikne adresa, kterou můžete sdílet s kýmkoliv.</p></sc-if>
+<sc-if value="{{v.s5}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Dá se soukromý klíč dopočítat zpátky? Dnes to nezvládne nikdo, snadno to jde jen jedním směrem.</p></sc-if>
+<sc-if value="{{v.s6}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Jak se to počítá? Na křivce, kterou popisuje rovnice y² = x³ + 7. Veřejný klíč je jeden z jejích bodů.</p></sc-if>
+<sc-if value="{{v.s7}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Začíná se vždy v bodě G. Soukromý klíč říká, kolikrát z něj skočit, a kde skoky skončí, leží veřejný klíč.</p></sc-if>
+<sc-if value="{{v.s8}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">První skok začíná tečnou v bodě G. Ta protne křivku ještě jednou.</p></sc-if>
+<sc-if value="{{v.s9}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Průsečík překlopíme přes vodorovnou osu a dostaneme nový bod 2G. To byl první skok.</p></sc-if>
+<sc-if value="{{v.s10}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Další skok vede přímkou přes G a 2G. Po stejném překlopení vznikne bod 3G.</p></sc-if>
+<sc-if value="{{v.s11}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Stejně se skáče dál. Kolik skoků udělat, určuje soukromý klíč.</p></sc-if>
+<sc-if value="{{v.s12}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Bitcoin ale nepočítá s hladkou křivkou. Body si můžete představit jako tečky rozházené po obrovské ploše.</p></sc-if>
+<sc-if value="{{v.s13}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Je soukromý klíč mapou k veřejnému? Vlastně ano. Skoky nemají žádný vzor, takže bez mapy cestu nenajdete.</p></sc-if>
+<sc-if value="{{v.s14}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Bod, kde skoky skončí, je veřejný klíč.</p></sc-if>
+<sc-if value="{{v.s15}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Kolik skoků je potřeba? Po jednom je to pomalé, už ke 13G vede dvanáct skoků.</p></sc-if>
+<sc-if value="{{v.s16}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Jde to rychleji? Ano. Peněženka zná mapu, a tak skoky zdvojuje. Ke 13G dojde v pěti skocích místo dvanácti.</p></sc-if>
+<sc-if value="{{v.s17}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">U skutečného klíče to funguje stejně. Se zdvojováním stačí 392 skoků a ty počítač zvládne za zlomek sekundy.</p></sc-if>
+<sc-if value="{{v.s18}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Celý výpočet má 392 kroků. Počítač ho zvládne za zlomek sekundy.</p></sc-if>
+<sc-if value="{{v.s19}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Dá se to spočítat zpátky? Veřejný klíč vidí každý. Zloděj by ale musel zjistit, kolik skoků k němu vedlo.</p></sc-if>
+<sc-if value="{{v.s20}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Kdo by chtěl bitcoiny ukrást, musel by nejprve zjistit, kolik skoků k veřejnému klíči vedlo.</p></sc-if>
+<sc-if value="{{v.s21}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Nešlo by to zkrátit? Zdvojování útočníkovi nepomůže, neví, kdy skok zdvojit. Zbývá mu zkoušet bod po bodu.</p></sc-if>
+<sc-if value="{{v.s22}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Kolik pokusů by zloděj potřeboval? Bez mapy nemůže skoky zdvojovat, a tak by jich bylo asi 340 sextilionů.</p></sc-if>
+<sc-if value="{{v.s23}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Jak dlouho by to trvalo? Počítač s miliardou miliard pokusů za sekundu by hledal asi 10 bilionů let.</p></sc-if>
+<sc-if value="{{v.s24}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Je to hodně? Je to asi 780krát déle, než existuje vesmír.</p></sc-if>
+<sc-if value="{{v.s25}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">A kvantový počítač? Ten by cestu zpátky spočítat uměl, kdyby byl dost výkonný. Zatím jen teoreticky.</p></sc-if>
+<sc-if value="{{v.s26}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Jak výkonný by musel být? Podle Googlu by stačilo pod půl milionu qubitů. Rekord je zatím 6 100.</p></sc-if>
+<sc-if value="{{v.s27}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 17px/1.5 Georgia, serif; color: #dfe7ec">Bitcoin ale nespí. Jeho vývojáři už chystají nové podpisy, které by měly odolat i kvantovým počítačům.</p></sc-if>
+</div>
+<button type="button" onClick="{{h.info}}" aria-label="Podrobněji" aria-haspopup="dialog" aria-expanded="{{v.info}}" data-info style="flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; border: 1px solid #2a3a45; background: transparent; font: italic 700 14px/1 Georgia, serif; color: #c9d4db; cursor: pointer">i</button>
+</div>
+<div class="akl-btns" style="margin-top: auto; display: flex; align-items: center; justify-content: {{btn.jc}}">
+<sc-if value="{{btn.mid}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{h.back}}" style="height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid #2a3a45; background: transparent; font: 600 14px/1 Inter, sans-serif; color: #c9d4db; cursor: pointer">Zpět</button>
+<button type="button" onClick="{{h.next}}" data-af style="height: 44px; padding: 0 30px; border: 0; border-radius: 22px; background: #00bbe0; color: #06303b; font: 600 15px/1 Poppins, sans-serif; cursor: pointer; box-shadow: {{btn.sh}}; transition: box-shadow 400ms ease">Další</button>
+</sc-if>
+<sc-if value="{{btn.last}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{h.next}}" data-af style="height: 44px; padding: 0 24px; border-radius: 22px; border: 1px solid #2a3a45; background: transparent; font: 600 14px/1 Inter, sans-serif; color: #c9d4db; cursor: pointer">Znovu od začátku</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{v.info}}" hint-placeholder-val="{{ false }}">
+<div class="akl-ov" data-backdrop style="position: absolute; left: 0; top: 0; width: 648px; height: 548px; border-radius: 15px; background: rgba(5,9,12,.88); display: flex; align-items: center; justify-content: center">
+<div role="dialog" aria-modal="true" class="akl-dlg" aria-label="Podrobněji" style="width: 520px; box-sizing: border-box; padding: 22px 24px; border-radius: 12px; background: #0f181e; border: 1px solid #22323d; display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{v.s0}}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0; font: 600 17px/1.3 Poppins, sans-serif; color: #eef3f6">Zdroje a poznámky</h2></sc-if>
+<sc-if value="{{v.story}}" hint-placeholder-val="{{ true }}"><h2 style="margin: 0; font: 600 17px/1.3 Poppins, sans-serif; color: #eef3f6">Podrobněji</h2></sc-if>
+<sc-if value="{{v.s0}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Křivka je pro názornost nakreslená nad obyčejnými čísly, mřížka je zmenšená ukázka s prvočíslem 67. Matematiku ke každému kroku najdete pod ikonou i.</p></sc-if>
+<sc-if value="{{v.s1}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Soukromý klíč je 256bitové číslo. V šestnáctkové soustavě se zapisuje 64 znaky, číslicemi 0–9 a písmeny a–f.</p></sc-if>
+<sc-if value="{{v.s2}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Možných klíčů je zhruba 1,16 × 10⁷⁷. Celá Země se přitom skládá asi z 1,33 × 10⁵⁰ atomů. Klíčů je tedy téměř miliardkrát miliardkrát miliardkrát víc než atomů na Zemi.</p></sc-if>
+<sc-if value="{{v.s3}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Z jednoho soukromého klíče vyjde vždycky stejný veřejný klíč, peněženka si ho proto nemusí nikam ukládat. Soukromým klíčem platby podepisuje, veřejný klíč slouží ostatním k ověření podpisu.</p></sc-if>
+<sc-if value="{{v.s4}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Adresa vznikne z veřejného klíče dvěma hashovacími funkcemi, SHA-256 a RIPEMD-160. Výsledek se zapíše ve formátu, který začíná bc1q a obsahuje kontrolní součet proti překlepům.</p></sc-if>
+<sc-if value="{{v.s5}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Násobení na křivce i hashovací funkce jsou jednosměrné procesy. Výsledek se spočítá za zlomek sekundy, cestu zpátky dnes nikdo neumí zkrátit. Proč? Celý výpočet řídí soukromý klíč, a ten zná jen majitel. Z veřejného klíče ani z adresy se zpátky vyčíst nedá. Proč to tak je, ukážeme v dalších krocích.</p></sc-if>
+<sc-if value="{{v.s6}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Bitcoin používá křivku secp256k1, která se před ním skoro nepoužívala. Ve skutečnosti se na ní počítá jen s celými čísly a zbytky po dělení obřím prvočíslem. Tady ji pro názornost kreslíme jako hladkou čáru.</p></sc-if>
+<sc-if value="{{v.s7}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Bod G je pevně daný standardem SEC 2 a je pro všechny peněženky stejný. Jeho souřadnice x v šestnáctkové soustavě začíná 79BE667E.</p></sc-if>
+<sc-if value="{{v.s8}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Sklon tečny v bodě G = (x; y) je λ = 3x² ÷ 2y. Přímka s tímhle sklonem protne křivku ještě v jednom bodě.</p></sc-if>
+<sc-if value="{{v.s9}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Nový bod má souřadnice x₂ = λ² − 2x a y₂ = λ(x − x₂) − y. Překlopení přes osu je v tom posledním mínusu.</p></sc-if>
+<sc-if value="{{v.s10}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Pro dva různé body je sklon λ = (y₂ − y₁) ÷ (x₂ − x₁). Nový bod pak má x₃ = λ² − x₁ − x₂ a y₃ = λ(x₁ − x₃) − y₁.</p></sc-if>
+<sc-if value="{{v.s11}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Každý další bod vznikne dalším přičtením G. Bod k × G tak dostanete po k − 1 přičteních.</p></sc-if>
+<sc-if value="{{v.s12}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Body vznikají stejnými vzorci jako na křivce, jen se po každém kroku bere zbytek po dělení obřím prvočíslem. Proto neleží na hladké čáře, ale rozházené po mřížce. Dělení se nahradí násobením takzvaným inverzním prvkem, takže vše zůstane v celých číslech.</p></sc-if>
+<sc-if value="{{v.s13}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Mřížka je zmenšená ukázka s prvočíslem 67. Má 78 bodů a skoky z G je projdou všechny. Ukázkový soukromý klíč je tu 27, veřejný klíč je tedy bod 27 × G. Bod G = (2; 22) na mřížce leží, protože 22² i 2³ + 7 dávají po dělení 67 stejný zbytek 15.</p></sc-if>
+<sc-if value="{{v.s14}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Na zmenšené mřížce je 78 bodů a skoky z G je projdou všechny. Ukázkový klíč je tu 27, veřejný klíč 27 × G = (17; 37).</p></sc-if>
+<sc-if value="{{v.s15}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Ukázkový soukromý klíč je číslo o velikosti zhruba 6,5 × 10⁷⁶. Skok po skoku by peněženka musela G přičíst skoro tolikrát, kolik je samotný klíč, tedy číslo se 77 ciframi.</p></sc-if>
+<sc-if value="{{v.s16}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Ověřte si sami. 13 je ve dvojkové soustavě 1101. Začnete u G, za každou další číslici zdvojíte a za jedničku ještě přičtete G. Vyjde G → 2G → 3G → 6G → 12G → 13G.</p></sc-if>
+<sc-if value="{{v.s17}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Peněženka si klíč převede do dvojkové soustavy. Ukázkový klíč v ní má 256 číslic, z toho 138 jedniček. Za každou číslici kromě první jednou zdvojí, to je 255 skoků. Za každou jedničku kromě první navíc přičte G, to je 137 skoků. Dohromady 392.</p></sc-if>
+<sc-if value="{{v.s18}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Počítadlo ukazuje, u kolikátého G už peněženka je. Když se rovná soukromému klíči, bod, ke kterému došla, je veřejný klíč.</p></sc-if>
+<sc-if value="{{v.s19}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Veřejný klíč se do blockchainu zapíše nejpozději s první platbou z adresy, u některých typů adres rovnou. Útočník tedy zná G i veřejný klíč a hledá počet skoků mezi nimi. Matematici tomu říkají problém diskrétního logaritmu.</p></sc-if>
+<sc-if value="{{v.s20}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Útočník zná G i veřejný klíč a hledá číslo k, pro které platí k × G = veřejný klíč. Matematici tomu říkají problém diskrétního logaritmu.</p></sc-if>
+<sc-if value="{{v.s21}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Zkratka se zdvojováním funguje jen tomu, kdo zná soukromý klíč. Nejlepší známé metody jsou chytřejší než zkoušení po jednom, ale i tak potřebují obrovské množství kroků.</p></sc-if>
+<sc-if value="{{v.s22}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Zkratka se zdvojováním funguje jen tomu, kdo zná soukromý klíč. Nejlepší známá metoda, Pollardova metoda rho, potřebuje zhruba tolik pokusů, kolik je odmocnina z počtu možných klíčů. Odmocnina z 2²⁵⁶ je 2¹²⁸, tedy číslo s 39 ciframi, asi 340 sextilionů.</p></sc-if>
+<sc-if value="{{v.s23}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Ověřte si sami. 2¹²⁸ ÷ 10¹⁸ pokusů za sekundu ÷ 31,6 milionu sekund v roce ≈ 10,8 bilionu let. Nejvýkonnější superpočítač světa, čínský LineShine, má skoro 14 milionů jader a příkon kolem 42 megawattů. Zvládne asi 2,2 × 10¹⁸ výpočtů za sekundu, ale ani to nestačí.</p></sc-if>
+<sc-if value="{{v.s24}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Ověřte si sami. 10,8 bilionu let ÷ 13,8 miliardy let ≈ 780.</p></sc-if>
+<sc-if value="{{v.s25}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Kvantový počítač by použil Shorův algoritmus. Ten problém diskrétního logaritmu řeší výrazně rychleji, než to umí klasické počítače.</p></sc-if>
+<sc-if value="{{v.s26}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Google v březnu 2026 odhadl, že by stačilo pod 1 200 logických qubitů, tedy méně než půl milionu fyzických. Dřív se počítalo zhruba s 10 miliony. Rekordních 6 100 qubitů udržel v roce 2025 Caltech, zatím jen jako pole, ne hotový počítač. Čipy se dají propojovat, IBM ale první dva chladicí moduly spojilo teprve letos v srpnu.</p></sc-if>
+<sc-if value="{{v.s27}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 13.5px/1.55 Inter, sans-serif; color: #dfe7ec">Zveřejněné jsou zatím dva návrhy, oba ve fázi konceptu. První by zavedl nový typ adres připravený na nové podpisy, druhý by zhruba pět let po spuštění zneplatnil ty staré.</p></sc-if>
+<p style="margin: 0; padding-top: 10px; border-top: 1px solid #22323d; font: 400 12px/1.5 Inter, sans-serif; color: #93a3ae">Klíče v ukázce jsou spočítané doopravdy, ale jen jako ukázka. Nikdy na ně neposílejte peníze. Zdroje SEC 2, Mastering Bitcoin, Bitcoin Wiki, Jefferson Lab, TOP500, Google, The Block, propočty CC.</p>
+<button type="button" onClick="{{h.info}}" data-close style="align-self: flex-end; height: 38px; padding: 0 18px; border-radius: 19px; border: 1px solid #2a3a45; background: transparent; font: 600 13px/1 Inter, sans-serif; color: #c9d4db; cursor: pointer">Zavřít</button>
+</div>
+</div>
+</sc-if>
+</div>
+</template>
+<script>
+/* Malý runtime pro šablony z návrhu (x-dc): {{výraz}}, <sc-if value>, <sc-for list as>, on*="{{handler}}".
+   Uzly drží identitu mezi překresleními, takže CSS přechody běží stejně jako v náhledu. */
+var DC = (function(){
+  var uid = 0, lastTap = 0;
+  function expr(src){ return new Function('s', 'with(s){return (' + src + ');}'); }
+  function comp(str){
+    if(str == null || str.indexOf('{{') < 0) return null;
+    var m = /^\s*\{\{([\s\S]+?)\}\}\s*$/.exec(str);
+    if(m) return {one: expr(m[1].trim())};
+    var parts = [], last = 0, re = /\{\{([\s\S]+?)\}\}/g, x;
+    while((x = re.exec(str))){ parts.push(str.slice(last, x.index)); parts.push(expr(x[1].trim())); last = x.index + x[0].length; }
+    parts.push(str.slice(last));
+    return {parts: parts};
+  }
+  function run(f, s){ try{ return f(s); }catch(e){ return undefined; } }
+  function val(c, s){
+    if(c.one) return run(c.one, s);
+    var o = '';
+    for(var i = 0; i < c.parts.length; i++){ var p = c.parts[i]; if(typeof p === 'string') o += p; else { var v = run(p, s); o += v == null ? '' : String(v); } }
+    return o;
+  }
+  function tree(node){
+    if(node.nodeType === 3) return {k: 't', id: ++uid, c: comp(node.nodeValue), s: node.nodeValue};
+    if(node.nodeType !== 1) return null;
+    var tag = node.localName;
+    if(tag === 'sc-if') return {k: 'if', c: comp(node.getAttribute('value')), kids: kids(node)};
+    if(tag === 'sc-for') return {k: 'for', id: ++uid, c: comp(node.getAttribute('list')), as: node.getAttribute('as'), kids: kids(node)};
+    if(tag === 'script' || tag === 'helmet') return null;
+    var at = [], ev = [];
+    for(var i = 0; i < node.attributes.length; i++){
+      var a = node.attributes[i];
+      if(a.name.indexOf('hint-') === 0) continue;
+      if(/^on[a-z]/i.test(a.name)){ ev.push([a.name.slice(2).toLowerCase(), comp(a.value)]); continue; }
+      at.push([a.name, comp(a.value), a.value]);
+    }
+    return {k: 'e', id: ++uid, tag: tag, ns: node.namespaceURI, at: at, ev: ev, kids: kids(node)};
+  }
+  function kids(node){ var o = []; for(var c = node.firstChild; c; c = c.nextSibling){ var t = tree(c); if(t) o.push(t); } return o; }
+
+  /* ťuknutí: pointerup bez posunu prstu, click jen pro klávesnici a čtečky (a ne hned po ťuknutí) */
+  function bindTap(el, fn){
+    var id = null, sx = 0, sy = 0;
+    el.style.touchAction = 'manipulation';
+    el.addEventListener('pointerdown', function(e){ if(e.button > 0) return; id = e.pointerId; sx = e.clientX; sy = e.clientY; });
+    el.addEventListener('pointercancel', function(){ id = null; });
+    el.addEventListener('pointerup', function(e){
+      if(e.pointerId !== id) return; id = null;
+      if(Math.abs(e.clientX - sx) > 12 || Math.abs(e.clientY - sy) > 12) return;
+      lastTap = Date.now(); fn(e);
+    });
+    el.addEventListener('click', function(e){ e.preventDefault(); if(Date.now() - lastTap > 700) fn(e); });
+  }
+  function listen(el, type){
+    var call = function(e){ var h = el.__h && el.__h[type]; if(typeof h === 'function') h(e); };
+    if(type === 'click') bindTap(el, call);
+    else if(type === 'mouseenter') el.addEventListener('pointerenter', function(e){ if(e.pointerType === 'mouse') call(e); });
+    else if(type === 'mouseleave') el.addEventListener('pointerleave', function(e){ if(e.pointerType === 'mouse') call(e); });
+    else if(type === 'focus') el.addEventListener('focus', function(e){ var k = false; try{ k = el.matches(':focus-visible'); }catch(x){} if(k) call(e); });
+    else el.addEventListener(type, call);
+  }
+
+  function Mount(host, tplRoot, Comp, props){
+    var self = this, cache = new Map(), next = null, pend = false, prevState;
+    this.host = host; this.trees = kids(tplRoot);
+    var c = new Comp(props); c.props = props; c.__m = this; this.c = c;
+    function make(n){
+      var el = n.ns && n.ns !== 'http://www.w3.org/1999/xhtml' ? document.createElementNS(n.ns, n.tag) : document.createElement(n.tag);
+      el.__a = {}; el.__h = {};
+      for(var i = 0; i < n.at.length; i++) if(!n.at[i][1]) el.setAttribute(n.at[i][0], n.at[i][2]);
+      for(var j = 0; j < n.ev.length; j++) listen(el, n.ev[j][0]);
+      return el;
+    }
+    function build(list, s, path, out){
+      for(var i = 0; i < list.length; i++){
+        var n = list[i];
+        if(n.k === 't'){
+          var key = n.id + path, t = cache.get(key) || document.createTextNode(''), v = n.c ? val(n.c, s) : n.s;
+          v = v == null ? '' : String(v);
+          if(t.nodeValue !== v) t.nodeValue = v;
+          next.set(key, t); out.push(t);
+        } else if(n.k === 'if'){
+          if(val(n.c, s)) build(n.kids, s, path, out);
+        } else if(n.k === 'for'){
+          var L = val(n.c, s) || [];
+          for(var q = 0; q < L.length; q++){ var s2 = Object.create(s); s2[n.as] = L[q]; build(n.kids, s2, path + '.' + n.id + '_' + q, out); }
+        } else {
+          var k2 = n.id + path, el = cache.get(k2) || make(n);
+          for(var a = 0; a < n.at.length; a++){
+            var A = n.at[a]; if(!A[1]) continue;
+            var av = val(A[1], s);
+            if(el.__a[A[0]] !== av){ el.__a[A[0]] = av; if(av == null || av === false) el.removeAttribute(A[0]); else el.setAttribute(A[0], av); }
+          }
+          for(var b = 0; b < n.ev.length; b++) el.__h[n.ev[b][0]] = val(n.ev[b][1], s);
+          var ch = []; build(n.kids, s, path, ch); sync(el, ch);
+          next.set(k2, el); out.push(el);
+        }
+      }
+    }
+    function sync(el, ch){
+      var keep = new Set(ch), x = el.firstChild;
+      while(x){ var nx = x.nextSibling; if(!keep.has(x)) el.removeChild(x); x = nx; }
+      var cur = el.firstChild;
+      for(var i = 0; i < ch.length; i++){ if(cur === ch[i]) cur = cur.nextSibling; else el.insertBefore(ch[i], cur); }
+    }
+    this.render = function(){
+      var vals = c.renderVals(), scope = Object.create(null);
+      for(var k in vals) scope[k] = vals[k];
+      next = new Map(); var out = []; build(self.trees, scope, '', out); sync(host, out); cache = next; next = null;
+      if(self.onRender) self.onRender();
+    };
+    this.schedule = function(prev){
+      if(pend) return; pend = true; prevState = prev;
+      Promise.resolve().then(function(){ pend = false; if(self.dead) return; self.render(); if(c.componentDidUpdate) c.componentDidUpdate(c.props, prevState || {}); });
+    };
+    this.unmount = function(){ self.dead = true; if(c.componentWillUnmount) c.componentWillUnmount(); while(host.firstChild) host.removeChild(host.firstChild); };
+    this.render();
+    if(c.componentDidMount) c.componentDidMount();
+  }
+  function DCLogic(props){ this.props = props; this.state = undefined; }
+  DCLogic.prototype.setState = function(p){ var prev = this.state; this.state = Object.assign({}, this.state || {}, p); if(this.__m) this.__m.schedule(prev); };
+  return {Mount: Mount, DCLogic: DCLogic, bindTap: bindTap};
+})();
+(function(){
+  var SLUG = 'anycoin-bitcoinovy-klic';
+  var root = document.querySelector('[data-cc-' + SLUG + ']');
+  if(!root || root.dataset.ccInit) return;
+  root.dataset.ccInit = '1';
+  var ccM = ccMeasure(SLUG, root);
+  var C = (function(DCLogic){
+class Component extends DCLogic {
+  data() {
+    if (!this._d) this._d = {"dur":[0,1900,850,1300,900,700,1850,650,1350,1150,2250,1000,1700,5400,650,1450,2800,700,4700,1300,650,4950,600,1350,550,1350,2950,900],"n":27,"seq":[1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,19,22,23,24,25,26,27],"key":{"hex":"8eb133eeb7d4b4eba9f9aa5251c8b92e323dbacf58ca9e4d72cafe2f78934192"},"bits":"1000111010110001001100111110111010110111110101001011010011101011101010011111100110101010010100100101000111001000101110010010111000110010001111011011101011001111010110001100101010011110010011010111001011001010111111100010111101111000100100110100000110010010","dots":[[159.1,113.5],[159.1,218.0],[168.2,22.5],[168.2,308.9],[172.7,104.4],[172.7,227.1],[177.3,127.1],[177.3,204.4],[181.8,113.5],[181.8,218.0],[200.0,104.4],[200.0,227.1],[204.5,118.0],[204.5,213.5],[209.1,118.0],[209.1,213.5],[213.6,22.5],[213.6,308.9],[222.7,31.6],[222.7,299.8],[227.3,149.8],[227.3,181.6],[231.8,68.0],[231.8,263.5],[245.5,127.1],[245.5,204.4],[254.5,140.7],[254.5,190.7],[259.1,149.8],[259.1,181.6],[263.6,90.7],[263.6,240.7],[268.2,149.8],[268.2,181.6],[272.7,136.2],[272.7,195.3],[286.4,131.6],[286.4,199.8],[304.5,45.3],[304.5,286.2],[322.7,131.6],[322.7,199.8],[331.8,127.1],[331.8,204.4],[340.9,118.0],[340.9,213.5],[359.1,136.2],[359.1,195.3],[363.6,140.7],[363.6,190.7],[368.2,45.3],[368.2,286.2],[372.7,22.5],[372.7,308.9],[381.8,104.4],[381.8,227.1],[386.4,45.3],[386.4,286.2],[390.9,68.0],[390.9,263.5],[395.5,90.7],[395.5,240.7],[400.0,90.7],[400.0,240.7],[404.5,31.6],[404.5,299.8],[413.6,113.5],[413.6,218.0],[427.3,136.2],[427.3,195.3],[431.8,31.6],[431.8,299.8],[436.4,68.0],[436.4,263.5],[440.9,140.7],[440.9,190.7],[450.0,131.6],[450.0,199.8]],"arcs":[["M159.1,218.0 Q289.1,197.5 386.4,286.2",246.1],["M386.4,286.2 Q348.0,148.0 431.8,31.6",268.2],["M431.8,31.6 Q297.5,95.8 263.6,240.7",278.3],["M263.6,240.7 Q286.3,165.5 359.1,136.2",146.8],["M359.1,136.2 Q257.7,143.5 200.0,227.1",190.0],["M200.0,227.1 Q164.4,123.9 222.7,31.6",204.1],["M222.7,31.6 Q257.0,73.9 245.5,127.1",101.8],["M245.5,127.1 Q229.5,113.8 209.1,118.0",38.9],["M209.1,118.0 Q350.4,162.0 404.5,299.8",276.8],["M404.5,299.8 Q360.2,205.8 259.1,181.6",194.3],["M259.1,181.6 Q274.5,91.1 213.6,22.5",171.6],["M213.6,22.5 Q359.2,86.9 400.0,240.7",297.6],["M400.0,240.7 Q289.6,179.3 172.7,227.1",236.2],["M172.7,227.1 Q290.5,192.9 390.9,263.5",229.4],["M390.9,263.5 Q349.2,193.1 268.2,181.6",153.0],["M268.2,181.6 Q310.0,105.6 395.5,90.7",162.2],["M395.5,90.7 Q448.9,132.2 450.0,199.8",126.5],["M450.0,199.8 Q386.4,169.2 322.7,199.8",132.0],["M322.7,199.8 Q329.4,137.9 381.8,104.4",116.4],["M381.8,104.4 Q289.9,68.6 204.5,118.0",184.4],["M204.5,118.0 Q234.9,117.3 254.5,140.7",57.0],["M254.5,140.7 Q352.6,141.2 413.6,218.0",183.5],["M413.6,218.0 Q322.8,110.1 181.8,113.5",263.7],["M181.8,113.5 Q279.2,83.5 363.6,140.7",190.7],["M363.6,140.7 Q273.7,89.2 177.3,127.1",193.7],["M177.3,127.1 Q207.7,126.4 227.3,149.8",57.0]],"mpts":[null,[159.1,218.0,2,22],[386.4,286.2,52,7],[431.8,31.6,62,63],[263.6,240.7,25,17],[359.1,136.2,46,40],[200.0,227.1,11,20],[222.7,31.6,16,63],[245.5,127.1,21,42],[209.1,118.0,13,44],[404.5,299.8,56,4],[259.1,181.6,24,30],[213.6,22.5,14,65],[400.0,240.7,55,17],[172.7,227.1,5,20],[390.9,263.5,53,12],[268.2,181.6,26,30],[395.5,90.7,54,50],[450.0,199.8,66,26],[322.7,199.8,38,26],[381.8,104.4,51,47],[204.5,118.0,12,44],[254.5,140.7,23,39],[413.6,218.0,58,22],[181.8,113.5,7,45],[363.6,140.7,47,39],[177.3,127.1,6,42],[227.3,149.8,17,37]],"r1":[60,100,140,180,220,260,300,340,380,420,460,500,540],"r1arcs":[["M60.0,98.0 Q80.0,82.0 100.0,98.0",43.9],["M100.0,98.0 Q120.0,82.0 140.0,98.0",43.9],["M140.0,98.0 Q160.0,82.0 180.0,98.0",43.9],["M180.0,98.0 Q200.0,82.0 220.0,98.0",43.9],["M220.0,98.0 Q240.0,82.0 260.0,98.0",43.9],["M260.0,98.0 Q280.0,82.0 300.0,98.0",43.9],["M300.0,98.0 Q320.0,82.0 340.0,98.0",43.9],["M340.0,98.0 Q360.0,82.0 380.0,98.0",43.9],["M380.0,98.0 Q400.0,82.0 420.0,98.0",43.9],["M420.0,98.0 Q440.0,82.0 460.0,98.0",43.9],["M460.0,98.0 Q480.0,82.0 500.0,98.0",43.9],["M500.0,98.0 Q520.0,82.0 540.0,98.0",43.9]],"chips":[[60,"G"],[100,"2G"],[140,"3G"],[260,"6G"],[500,"12G"],[540,"13G"]],"r2arcs":[["M60,276 Q80.0,228.0 100,276",65.4,80.0,234.0,"×2"],["M100,276 Q120.0,228.0 140,276",65.4,120.0,234.0,"+G"],["M140,276 Q200.0,180.0 260,276",160.0,200.0,210.0,"×2"],["M260,276 Q380.0,108.0 500,276",304.0,380.0,174,"×2"],["M500,276 Q520.0,228.0 540,276",65.4,520.0,234.0,"+G"]],"curveLen":1022.3,"tanLen":410.8,"chordLen":432.3,"hopLen":189.4};
+    return this._d;
+  }
+  cur() {
+    const st = this.state || {};
+    return typeof st.step === 'number' ? st.step : (Number(this.props.step) || 0);
+  }
+  isStill() {
+    if (this.props.still) return true;
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+  }
+  componentDidMount() { this.kick(); }
+  componentDidUpdate(pp, ps) {
+    const a = ps && typeof ps.step === 'number' ? ps.step : null;
+    const st = this.state || {};
+    const b = typeof st.step === 'number' ? st.step : null;
+    if (a !== b) this.kick();
+  }
+  componentWillUnmount() { this.stop(); }
+  stop() {
+    if (this._to) clearTimeout(this._to);
+    if (this._iv) clearInterval(this._iv);
+    this._to = null; this._iv = null;
+  }
+  kick() {
+    this.stop();
+    if (this.isStill()) return;
+    const dur = this.data().dur[this.cur()] || 0;
+    this._to = setTimeout(() => {
+      this._t0 = Date.now();
+      this.setState({ go: true, el: 0 });
+      if (dur > 0) {
+        this._iv = setInterval(() => {
+          const el = Date.now() - this._t0;
+          this.setState({ el: el });
+          if (el > dur + 150) { clearInterval(this._iv); this._iv = null; }
+        }, 50);
+      }
+    }, 60);
+  }
+  goTo(n) { this.setState({ step: n, go: false, el: 0, info: false }); }
+  renderVals() {
+    const D = this.data();
+    const st = this.state || {};
+    const step = this.cur();
+    const still = this.isStill();
+    const go = still || st.go === true;
+    const live = !still && st.go === true;
+    const el = still ? 1e9 : (st.go === true ? (st.el || 0) : 0);
+    const EZ = 'cubic-bezier(.22,.8,.3,1)', POP = 'cubic-bezier(.34,1.56,.64,1)';
+    const NONE = 'none';
+    // appear on step s0: hidden before, animated on s0, static after
+    const fA = (s0, d, dur, from) => {
+      const fr = from || 'translateY(8px)';
+      if (step < s0) return { o: 0, tf: fr, tr: NONE };
+      if (step > s0 || still) return { o: 1, tf: NONE, tr: NONE };
+      const ease = fr.indexOf('scale') === 0 ? POP : EZ;
+      return { o: go ? 1 : 0, tf: go ? NONE : fr, tr: live ? 'opacity ' + dur + 'ms ' + EZ + ' ' + d + 'ms, transform ' + dur + 'ms ' + ease + ' ' + d + 'ms' : NONE };
+    };
+    const dA = (s0, d, dur, len) => {
+      const L = Math.ceil(len) + 4;
+      if (step < s0) return { da: L, off: L, tr: NONE };
+      if (step > s0 || still) return { da: L, off: 0, tr: NONE };
+      return { da: L, off: go ? 0 : L, tr: live ? 'stroke-dashoffset ' + dur + 'ms ' + EZ + ' ' + d + 'ms' : NONE };
+    };
+    const gA = (s0, d, dur, from) => {
+      if (step < s0) return { tf: from, tr: NONE };
+      if (step > s0 || still) return { tf: NONE, tr: NONE };
+      return { tf: go ? NONE : from, tr: live ? 'transform ' + dur + 'ms ' + EZ + ' ' + d + 'ms' : NONE };
+    };
+    const wA = (s0, d, dur, w) => {
+      if (step < s0) return { w: 0, tr: NONE };
+      if (step > s0 || still) return { w: w, tr: NONE };
+      return { w: go ? w : 0, tr: live ? 'width ' + dur + 'ms ' + EZ + ' ' + d + 'ms' : NONE };
+    };
+    const dim = (s1, lo) => {
+      if (step < s1) return { o: 1, tr: NONE };
+      if (step > s1 || still) return { o: lo, tr: NONE };
+      return { o: go ? lo : 1, tr: live ? 'opacity 500ms ease 0ms' : NONE };
+    };
+    const inR = (a, b) => step >= a && step <= b;
+    const fmtBig = (s) => s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const a = {};
+
+    // key, steps 1–2
+    a.k = { lab: fA(1, 0, 350), dec: fA(2, 0, 450), chip: fA(2, 450, 380, 'scale(.6)'), lines: [] };
+    if (inR(1, 2)) {
+      const hex = D.key.hex;
+      for (let r = 0; r < 4; r++) {
+        const chars = [];
+        for (let c = 0; c < 16; c++) {
+          const i = r * 16 + c, d = 150 + i * 16;
+          const x = fA(1, d, 260, 'translateY(-10px)');
+          const anim1 = step === 1 && live;
+          chars.push({ c: hex[i], mr: (c % 4 === 3 && c < 15) ? 12 : 0, o: x.o, tf: x.tf,
+            col: (step > 1 || go) ? '#eef3f6' : '#5fdcf3',
+            tr: anim1 ? x.tr + ', color 500ms ease ' + (d + 250) + 'ms' : NONE });
+        }
+        a.k.lines.push({ chars: chars });
+      }
+    }
+
+    // chain, steps 3,4,5,25,27
+    let am = fA(5, 200, 450);
+    if (step === 25) am = { o: still ? 0 : (go ? 0 : 1), tf: NONE, tr: live ? 'opacity 400ms ease 300ms' : NONE };
+    if (step === 27) am = { o: 0, tf: NONE, tr: NONE };
+    let vql = fA(25, 900, 400);
+    if (step === 27) vql = { o: 0, tf: NONE, tr: NONE };
+    a.ch = { cA: fA(3, 0, 350), ar1: dA(3, 380, 420, 36), hd1: fA(3, 760, 200), l1: fA(3, 600, 300), cB: fA(3, 850, 400),
+      ar2: dA(4, 0, 420, 36), hd2: fA(4, 380, 200), l2: fA(4, 200, 300), cC: fA(4, 450, 400),
+      am: am, vq: dA(25, 500, 500, 34), vqh: fA(25, 950, 200), vql: vql,
+      sh: fA(27, 200, 450, 'scale(.3)'), shl: fA(27, 450, 400) };
+
+    // real curve, steps 6–11
+    a.c = { axes: fA(6, 0, 400, 'translateY(0px)'), curve: dA(6, 150, 1500, D.curveLen), fx: fA(6, 1300, 500),
+      G: fA(7, 0, 450, 'scale(.2)'), Gl: fA(7, 200, 400) };
+    a.c4 = { dim: dim(10, 0.22), tan: dA(8, 0, 800, D.tanLen), R2: fA(8, 850, 350, 'scale(.2)'), refl: gA(9, 0, 600, 'scaleY(0)') };
+    a.l89 = { tanL: fA(8, 450, 400), R2l: fA(8, 950, 350), reflL: fA(9, 200, 400) };
+    a.p2 = { P: fA(9, 600, 450, 'scale(.2)'), l: fA(9, 750, 350) };
+    a.c5 = { dim: dim(11, 0.22), ch: dA(10, 0, 800, D.chordLen), R3: fA(10, 850, 350, 'scale(.2)'), refl: gA(10, 1100, 600, 'scaleY(0)') };
+    a.l10 = { chL: fA(10, 450, 400), R3l: fA(10, 950, 350), reflL: fA(10, 1300, 400) };
+    a.p3 = { P: fA(10, 1700, 450, 'scale(.2)'), l: fA(10, 1850, 350) };
+    a.hp = { hop: dA(11, 0, 550, D.hopLen), P: fA(11, 500, 450, 'scale(.2)'), l: fA(11, 600, 350) };
+
+    // toy grid, steps 12–14 and 19–20
+    const H0 = 300, HD = 170, H1 = 500, HD2 = 150;
+    const arr13 = (i) => H0 + (i - 1) * HD + 0.8 * HD;
+    const arr20 = (i) => H1 + (i - 1) * HD2 + 0.8 * HD2;
+    const MT = Math.round(arr20(26) + 200);
+    a.t = { out: { o: (still || go) ? 0 : 1, tr: live ? 'opacity 600ms ease 0ms' : NONE },
+      box: fA(12, 250, 500, 'scale(.97)'), Gr: fA(12, 1250, 400, 'scale(.2)'), Gl: fA(12, 1300, 350),
+      dots: [], arcs: [], vis: [], sarcs: [], svis: [], cnt: fA(13, 0, 300),
+      finR: fA(13, 4750, 450, 'scale(.3)'), fin: fA(13, 4950, 400),
+      tg: fA(19, 0, 400, 'scale(.2)'), ql: fA(19, 450, 600, 'translateY(0px)'), qp: fA(19, 900, 350), tgl: fA(19, 150, 350), hl: fA(19, 300, 350), qb: fA(20, 200, 400, 'scale(.6)'),
+      tc: (step === 21 && go) ? '#00bbe0' : '#ffb547', tg2: (step === 21 && go) ? 'rgba(0,187,224,.8)' : 'rgba(255,181,71,.6)',
+      mt: (step === 21 && live) ? MT : 0, ok: fA(21, MT, 350, 'scale(.6)') };
+    if (inR(12, 14) || inR(19, 20)) {
+      a.t.dots = D.dots.map((p, i) => { const x = fA(12, 450 + i * 9, 300, 'scale(.2)'); return { x: p[0] - 2.5, y: p[1] - 2.5, o: x.o, tf: x.tf, tr: x.tr }; });
+    }
+    if (inR(13, 14)) {
+      const anim = step === 13 && !still;
+      a.t.arcs = D.arcs.map((r, j) => {
+        const i = j + 1, d0 = H0 + (i - 1) * HD, L = Math.ceil(r[1]) + 4, last = i === D.arcs.length;
+        const g = !anim || go;
+        return { d: r[0], da: L, off: g ? 0 : L, tr: (anim && live) ? 'stroke-dashoffset ' + Math.round(HD * 0.8) + 'ms linear ' + d0 + 'ms' : NONE,
+          so: g ? (last ? 1 : 0.28) : 1, str: (anim && live && !last) ? 'opacity 600ms ease ' + (d0 + 2 * HD) + 'ms' : NONE };
+      });
+      a.t.vis = D.mpts.slice(2).map((m, j) => {
+        const g = !anim || go;
+        return { x: m[0] - 3.5, y: m[1] - 3.5, o: g ? 1 : 0, tf: g ? NONE : 'scale(.2)',
+          tr: (anim && live) ? 'opacity 220ms ' + EZ + ' ' + Math.round(arr13(j + 1)) + 'ms, transform 220ms ' + POP + ' ' + Math.round(arr13(j + 1)) + 'ms' : NONE };
+      });
+    }
+    let k = 1;
+    if (step === 13 && !still) { for (let i = 1; i <= 26; i++) if (el >= arr13(i)) k = i + 1; } else k = 27;
+    const mk = D.mpts[k];
+    a.t.k = String(k); a.t.cx = mk[0] - 8; a.t.cy = mk[1] - 8; a.t.xy = '(' + mk[2] + '; ' + mk[3] + ')';
+    a.t.curO = (step === 14 || still || el >= H0) ? 1 : 0;
+    if (step === 21) {
+      a.t.sarcs = D.arcs.map((r, j) => {
+        const i = j + 1, d0 = H1 + (i - 1) * HD2, L = Math.ceil(r[1]) + 4;
+        return { d: r[0], da: L, off: go ? 0 : L, tr: live ? 'stroke-dashoffset ' + Math.round(HD2 * 0.8) + 'ms linear ' + d0 + 'ms' : NONE,
+          so: go ? 0.35 : 1, str: live ? 'opacity 500ms ease ' + (d0 + 2 * HD2) + 'ms' : NONE };
+      });
+      a.t.svis = D.mpts.slice(1).map((m, j) => {
+        const d = Math.round(j === 0 ? H1 : arr20(j));
+        return { x: m[0] - 3.5, y: m[1] - 3.5, o: go ? 1 : 0, tf: go ? NONE : 'scale(.2)',
+          tr: live ? 'opacity 200ms ' + EZ + ' ' + d + 'ms, transform 200ms ' + POP + ' ' + d + 'ms' : NONE };
+      });
+    }
+    let sk = (still || el >= H1) ? 1 : 0;
+    if (!still) { for (let i = 1; i <= 26; i++) if (el >= arr20(i)) sk = i + 1; } else sk = 27;
+    const ms = D.mpts[Math.max(1, sk)];
+    a.t.sk = String(sk); a.t.scx = ms[0] - 7; a.t.scy = ms[1] - 7; a.t.scO = (sk >= 1 && sk < 27) ? 1 : 0;
+    a.t.sxy = sk >= 1 ? '(' + ms[2] + '; ' + ms[3] + ')' : '–';
+
+    // ladder, steps 15–16
+    const R1 = 100, R1D = 70, S2 = 250, SD = 380;
+    a.l = { l1: fA(15, 0, 300), res1: fA(15, R1 + 12 * R1D + 150, 350), l2: fA(16, 0, 300), res2: fA(16, 2200, 350), d1: [], a1: [], chips: [], a2: [], al: [] };
+    if (inR(15, 16)) {
+      const hl = [0, 1, 2, 5, 11, 12];
+      a.l.d1 = D.r1.map((x, i) => {
+        const t = fA(15, R1 + i * R1D, 220, 'scale(.2)');
+        const on = hl.indexOf(i) >= 0 && step === 16 && go;
+        return { x: x - 5, o: t.o, tf: t.tf, bg: on ? '#00bbe0' : '#3a5a6a',
+          tr: (step === 15 && live) ? t.tr : ((step === 16 && live) ? 'background-color 500ms ease 2300ms' : NONE) };
+      });
+      a.l.a1 = D.r1arcs.map((r, i) => { const x = dA(15, R1 + i * R1D + 40, 160, r[1]); return { d: r[0], da: x.da, off: x.off, tr: x.tr }; });
+      a.l.chips = D.chips.map((c, j) => { const t = fA(16, j === 0 ? 100 : S2 + (j - 1) * SD + 260, 300, 'scale(.6)'); return { x: c[0] - 19, t: c[1], o: t.o, tf: t.tf, tr: t.tr }; });
+      a.l.a2 = D.r2arcs.map((r, j) => { const x = dA(16, S2 + j * SD, 280, r[1]); return { d: r[0], da: x.da, off: x.off, tr: x.tr, col: r[4] === '+G' ? '#ffb547' : '#00bbe0' }; });
+      a.l.al = D.r2arcs.map((r, j) => { const t = fA(16, S2 + j * SD + 150, 250, 'translateY(4px)'); return { x: r[2] - 20, y: r[3], t: r[4], col: r[4] === '+G' ? '#ffb547' : '#5fdcf3', o: t.o, tf: t.tf, tr: t.tr }; });
+    }
+
+    // 17 comparison, 18 the doubling run
+    const RS = 600, RD = 4000;
+    a.b = { r1: fA(17, 0, 450), r2: fA(17, 700, 300), r2v: fA(17, 150, 500, 'scale(.6)'), pan: fA(18, 0, 400),
+      m: '1', step: '0', nd: '0', na: '0', op: 'zdvojení', opBg: '#0f2a33', opBd: '#1e5566', opC: '#5fdcf3', opO: 0, pw: 0, doneO: 0, tcol: '#4f6170' };
+    if (step === 18) {
+      const bits = D.bits;
+      if (!this._ops) {
+        const ops = [], pre = [];
+        let na = 0;
+        for (let i = 1; i < 256; i++) {
+          ops.push([i, 0]); pre.push(na);
+          if (bits[i] === '1') { ops.push([i, 1]); na++; pre.push(na); }
+        }
+        this._ops = ops; this._pre = pre; this._K = BigInt('0x' + D.key.hex);
+      }
+      const ops = this._ops, N = ops.length;
+      let s = still ? N - 1 : Math.floor((el - RS) / RD * N);
+      if (s > N - 1) s = N - 1;
+      let m = 1n, op = -1;
+      if (s >= 0) {
+        const o = ops[s]; op = o[1];
+        m = o[1] === 0 ? (this._K >> BigInt(256 - o[0])) << 1n : (this._K >> BigInt(255 - o[0]));
+        a.b.nd = String(o[0]); a.b.na = String(this._pre[s]);
+      }
+      const done = s >= N - 1;
+      a.b.m = m.toString(); a.b.step = String(Math.max(0, s + 1));
+      a.b.op = done ? 'hotovo' : (op === 1 ? 'přičtení G' : 'zdvojení');
+      a.b.opBg = (op === 1 && !done) ? '#2a2110' : '#0f2a33'; a.b.opBd = (op === 1 && !done) ? '#6b4a16' : '#1e5566'; a.b.opC = (op === 1 && !done) ? '#ffc56b' : '#5fdcf3';
+      a.b.opO = s >= 0 ? 1 : 0;
+      a.b.pw = Math.round(Math.max(0, s + 1) / N * 552); a.b.doneO = done ? 1 : 0;
+      a.b.tcol = done ? '#5fdcf3' : '#4f6170';
+    }
+
+    // time, steps 22–24
+    const e = (step === 22 && !still) ? Math.max(0, Math.min(128, Math.round((el - 300) / 1400 * 128))) : 128;
+    a.tm = { top: fA(22, 0, 450, 'scale(.6)'), ty: step === 22 ? 140 : 22, jc: 'flex-start',
+      b1L: fA(23, 0, 400), b1: wA(23, 200, 1100, 552), b2L: fA(24, 0, 400), b2: wA(24, 200, 300, 3) };
+
+    // qubits, step 26
+    a.q = { lab: fA(26, 0, 350), ld: dA(26, 1450, 450, 484), mag: fA(26, 1800, 450, 'scale(.6)'), strip: gA(26, 2050, 500, 'scaleX(0)'), wl: fA(26, 2150, 400), rec: fA(26, 2500, 400), sq: [] };
+    if (step === 26) {
+      for (let i = 0; i < 500; i++) {
+        const t = fA(26, 200 + Math.round(i * 2.2), 260, 'scale(.3)');
+        a.q.sq.push({ x: 24 + (i % 25) * 12, y: 66 + Math.floor(i / 25) * 12, o: t.o, tf: t.tf, tr: t.tr, bg: i < 6 ? '#22c6e8' : '#1f4a59', bd: i === 6 ? '0 0 0 2px #ffb547' : (i < 6 ? '0 0 8px rgba(34,198,232,.6)' : 'none') });
+      }
+    }
+
+    const PH = [-1, 0, 0, 0, 0, 0, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5];
+    const PS = [1, 6, 8, 15, 19, 25];
+    const pf = PH[step];
+    const Ph = (i) => ({ pick: () => this.goTo(PS[i]), cur: pf === i ? 'step' : 'false',
+      col: pf === i ? '#eef3f6' : (i < pf ? '#b4c0c8' : '#7f8e99'),
+      bg: pf === i ? '#13232c' : 'transparent', bd: pf === i ? '#22404d' : 'transparent' });
+    const v = { s0: step === 0, story: step > 0, info: !!st.info,
+      key: inR(1, 2), chain: [3, 4, 5, 25, 27].indexOf(step) >= 0, real: inR(6, 11),
+      c4: inR(8, 11), l89: inR(8, 9), p2: inR(9, 11), c5: inR(10, 11), l10: step === 10, p3: inR(10, 11), hp: step === 11,
+      fc: step === 12, toy: inR(12, 14) || inR(19, 21), hops: inR(13, 14), fin: inR(13, 14), tgt: inR(19, 21), qb: false, qline: step === 19, srch: step === 21,
+      lad: inR(15, 16), row2: step === 16, cmp: step === 17, run: step === 18,
+      time: inR(22, 24), bar1: inR(23, 24), bar2: step === 24, q: step === 26 };
+    for (let i = 1; i <= D.n; i++) v['s' + i] = step === i;
+    const ready = still || el >= (D.dur[step] || 0);
+    return {
+      v: v, a: a,
+      ph: { p0: Ph(0), p1: Ph(1), p2: Ph(2), p3: Ph(3), p4: Ph(4), p5: Ph(5) },
+      h: {
+        next: () => { const i = D.seq.indexOf(step); this.goTo(step === 0 ? D.seq[0] : (i < 0 || i >= D.seq.length - 1 ? 0 : D.seq[i + 1])); },
+        back: () => { const i = D.seq.indexOf(step); this.goTo(i <= 0 ? 0 : D.seq[i - 1]); },
+        info: () => this.setState({ info: !(this.state && this.state.info) })
+      },
+      btn: { sh: ready ? '0 0 0 5px rgba(0,187,224,.22)' : '0 0 0 0 rgba(0,187,224,0)', last: step === D.seq[D.seq.length - 1], mid: step !== D.seq[D.seq.length - 1], jc: step === D.seq[D.seq.length - 1] ? 'center' : 'space-between' }
+    };
+  }
+}
+return Component;
+})(DC.DCLogic);
+  var host = root.querySelector('[data-host]'), Q = location.search, mob = null, wasInfo = false, nav = 0, done = false;
+  var props = {step: +((Q.match(/[?&]step=(\d+)/) || [])[1] || 0), still: /[?&]static\b/.test(Q)};
+  var m = new DC.Mount(host, document.getElementById('akl-t').content, C, props);
+  var goTo = m.c.goTo;
+  m.c.goTo = function(n){ nav++; goTo.call(m.c, n); };   // jen z tlačítek čtenáře
+  var LAST = m.c.data().seq[m.c.data().seq.length - 1];
+  m.onRender = function(){
+    var c = m.c, st = c.state || {}, open = !!st.info, a = document.activeElement;
+    if(open && !wasInfo){ var b = root.querySelector('[data-close]'); if(b) b.focus({preventScroll: true}); }
+    if(!open && wasInfo){ var i = root.querySelector('[data-info]'); if(i) i.focus({preventScroll: true}); }
+    else if(!open && nav && (!a || a === document.body)){ var f = root.querySelector('[data-af]'); if(f) f.focus({preventScroll: true}); }
+    wasInfo = open;
+    if(!done && nav >= 3 && c.cur() === LAST){ done = true; ccM.complete(); }
+  };
+  function fit(){
+    var W = window.innerWidth, H = window.innerHeight;
+    if(!W || !H) return;
+    var isMob = H > W * 0.9;
+    if(isMob !== mob){ mob = isMob; root.classList.toggle('is-mob', isMob); }
+    if(isMob){
+      var ss = (W - 2 - 24) / 600;
+      root.style.setProperty('--ss', ss.toFixed(4));
+      root.style.setProperty('--lb', Math.max(1, Math.min(1.4, 9 / (11 * ss))).toFixed(3));
+      host.style.transform = '';
+    } else {
+      var s = Math.min(W / 650, H / 550, 1);
+      host.style.transform = 'translate(' + ((W - 650 * s) / 2 - 1).toFixed(2) + 'px,' + ((H - 550 * s) / 2 - 1).toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+  if(/[?&]info\b/.test(Q)) m.c.setState({info: true});
+  function close(){ if((m.c.state || {}).info) m.c.setState({info: false}); }
+  root.addEventListener('pointerup', function(e){ if(e.target && e.target.hasAttribute && e.target.hasAttribute('data-backdrop')) close(); });
+  document.addEventListener('keydown', function(e){
+    var st = m.c.state || {};
+    if(e.key === 'Escape') close();
+    if(e.key === 'Tab' && st.info){ e.preventDefault(); var b = root.querySelector('[data-close]'); if(b) b.focus(); }
+  });
+  ccM.tap(root, 'button');
+})();
+</script>
+</body>
+</html>
