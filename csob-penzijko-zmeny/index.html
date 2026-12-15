@@ -290,45 +290,33 @@ function ccMeasure(id, root){
     });
     el.addEventListener('click', function(e){ if(Date.now() - last < 600) return; fn(e); });
   }
-  /* modál se zmléčněním: po najetí myší krátce, ťuknutím nebo Enterem napevno; Escape, křížek a klik mimo zavírají */
+  /* modál se zmléčněním: otevírá se jen klikem, ťuknutím nebo Enterem; Escape, křížek a klik mimo zavírají */
   var veil = Q('[data-veil]'), dlg = Q('[data-dlg]'), dlgT = Q('[data-dlg-t]'), dlgB = Q('[data-dlg-b]'), xBtn = Q('[data-x]');
-  var openBy = null, hoverMode = false, hoverRect = null, tOpen = 0, tClose = 0, hideAt = 0, showAt = 0;
-  function inRect(r, e, pad){ return r && e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad; }
-  function show(key, trig, byHover){
-    clearTimeout(tClose); tClose = 0;
+  var openBy = null, showAt = 0;
+  function show(key, trig){
     var c = DLG[key]; dlgT.textContent = c.t; dlgB.innerHTML = c.b;
     if(openBy && openBy !== trig) openBy.setAttribute('aria-expanded', 'false');
-    openBy = trig || null; hoverMode = !!byHover; hoverRect = byHover && trig ? trig.getBoundingClientRect() : null;
+    openBy = trig || null;
     veil.hidden = false; dlg.hidden = false; showAt = Date.now();
     requestAnimationFrame(function(){ root.classList.add('is-dlg'); });
     if(openBy) openBy.setAttribute('aria-expanded', 'true');
-    if(!byHover) xBtn.focus({preventScroll: true});
+    xBtn.focus({preventScroll: true});
   }
   function hide(){
-    clearTimeout(tClose); tClose = 0; clearTimeout(tOpen);
     if(dlg.hidden) return;
-    root.classList.remove('is-dlg'); veil.hidden = true; dlg.hidden = true; hideAt = Date.now();
-    if(openBy){ openBy.setAttribute('aria-expanded', 'false'); if(!hoverMode) openBy.focus({preventScroll: true}); }
-    openBy = null; hoverMode = false;
+    root.classList.remove('is-dlg'); veil.hidden = true; dlg.hidden = true;
+    if(openBy){ openBy.setAttribute('aria-expanded', 'false'); openBy.focus({preventScroll: true}); }
+    openBy = null;
   }
-  function pin(){ hoverMode = false; clearTimeout(tClose); tClose = 0; xBtn.focus({preventScroll: true}); }
   function trigger(el, key){
     el.setAttribute('aria-expanded', 'false');
-    el.addEventListener('pointerenter', function(e){ if(e.pointerType !== 'mouse' || !dlg.hidden || Date.now() - hideAt < 500) return; clearTimeout(tOpen); tOpen = setTimeout(function(){ show(key, el, true); }, 140); });
-    el.addEventListener('pointerleave', function(){ clearTimeout(tOpen); });
-    bindTap(el, function(){ clearTimeout(tOpen); if(!dlg.hidden && openBy === el){ if(hoverMode) pin(); return; } show(key, el, false); });
+    bindTap(el, function(){ if(!dlg.hidden && openBy === el) return; show(key, el); });
   }
   if(dlg){
-    root.addEventListener('pointermove', function(e){
-      if(dlg.hidden || !hoverMode || e.pointerType !== 'mouse') return;
-      if(inRect(hoverRect, e, 6) || inRect(dlg.getBoundingClientRect(), e, 4)){ clearTimeout(tClose); tClose = 0; }
-      else if(!tClose) tClose = setTimeout(hide, 220);
-    });
-    root.addEventListener('pointerleave', function(e){ if(hoverMode && e.pointerType === 'mouse') hide(); });
     /* ťuk prstem pošle po otevření ještě click na zmléčnění pod prstem, ten se ignoruje */
-    bindTap(veil, function(e){ if(Date.now() - showAt < 450) return; if(hoverMode && inRect(hoverRect, e, 6)){ pin(); return; } hide(); });
+    bindTap(veil, function(){ if(Date.now() - showAt < 450) return; hide(); });
     bindTap(xBtn, hide);
-    root.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !dlg.hidden){ e.preventDefault(); hoverMode = false; hide(); } });
+    root.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !dlg.hidden){ e.preventDefault(); hide(); } });
   }
   /* vstup bez probliknutí: hned skrytý stav, IntersectionObserver ho pustí, pojistka 6 s */
   var played = false;
