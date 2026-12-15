@@ -12,25 +12,33 @@
      Vložení:          komponenta Iframe ve speciálu, celý tag <iframe src="…" title="…">
      Formát:           vodorovný akordeon portrétů (podle OSAIC). Zavření lidé jsou zaoblené pruhy s výsekem
                        obličeje, černobíle; vybraný člověk je širší barevný portrét se zlatým rámem a bílým štítkem
-                       s logem firmy. Pod pásem je černý box se jménem, funkcí a medailonem. Bez nápovědy:
+                       s logem firmy. Jméno, funkce a krátký medailon jsou přímo v kartě pod fotkou. Bez nápovědy:
                        klikatelnost naznačí jednou zlatá vlna přes zavřené portréty, až je prvek vidět
                        (na mobilu pás navíc krátce poodjede do strany). Bez hierarchie, pořadí Kellnerová → Semotan.
      Rám:              desktop ukáže všech devět (šířka pruhů se dopočítá); v užším rámu a na mobilu pás jede
-                       do stran a drží vybraného uprostřed, krajní obličeje se prolnou do okraje. Na mobilu
-                       je medailon pod jménem a funkcí s linkou mezi nimi. fit() zmenší písmo medailonu,
-                       když by řádek s portréty byl moc nízký.
+                       do stran a drží vybraného uprostřed, krajní obličeje se prolnou do okraje. fit() zmenší
+                       písmo popisku, dokud se nejdelší popisek nevejde do spodní poloviny karty.
+     Pohyb:            otevření karty „okno“: fotka má v pruhu i v kartě stejnou velikost, karta se jen rozšíří
+                       (0,5 s) a odhalí víc fotky, obličej se nezvětšuje. Popisek má pevnou šířku karty, při
+                       zavírání se nezalamuje, karta ho ořízne; objeví se až po rozšíření (zpoždění 0,32 s).
      Ovládání:         ťuk/klik na portrét, švih do strany o jednoho člověka, šipky ← → na klávesnici, „i“ se zdroji.
      Barvy:            podle hlavičky speciálu od grafika (modrý přechod a diagonální světla, zlatá z vlnek
                        #ffd79c → #e6c161 → #b98a33). Jména písmem Bodoni Moda.
      Měření (cc-measure v2): cc_embed_view při 30 %, cc_embed_interact = první ťuk na portrét nebo „i“, švih,
                        případně šipka na klávesnici; cc_embed_complete není (prvek nemá závěrečnou obrazovku).
-     Data:             funkce a medailony podle zadání claude/ppf-special/zadani-kdo-je-kdo.md (zdroje PPF,
+     Data:             funkce a medailony podle zadání claude/ppf-special/zadani-kdo-je-kdo.md, medailony zkrácené
+                       (15. 12., schválil Matt) bez nových údajů (zdroje PPF,
                        Yettel Bank, ClearBank, CzechCrunch). Medailon Renáty Kellnerové z veřejných zdrojů
                        (ČTK, CzechCrunch, E15, MZ ČR, web nadace), k ověření autorem speciálu.
      Portréty:         soubory od Matta (PPF a banky), výřez a tónování skriptem pipeline.py, bez úprav obličeje.
      Loga:             SVG z oficiálních webů firem (ppf.eu, airbank.cz, ppfbanka.cz, yettelbank.rs, clear.bank, arvum.cz).
      Historie:         2026-12-14  první ostrá verze podle finálního náhledu (OSAIC × hlavička speciálu),
                                    nevybrané portréty černobíle podle Matta
+                       2026-12-15  jméno, funkce a medailon v kartě pod fotkou místo černého boxu (varianta C),
+                                   přechod „okno“, tmavý spodek jen pod popiskem (nezakrývá bradu),
+                                   zkrácené medailony (Kellnerová, Jirásková, Stoessel,
+                                   Fremuth, Bogdanović, Fairless), oprava nezlomitelné mezery za jednopísmennými
+                                   předložkami a za čísly (byla běžná)
      ============================================================ -->
 <style>
   @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
@@ -180,8 +188,11 @@ function ccMeasure(id, root){
 .cc-kk__p{all:unset;box-sizing:border-box;position:relative;flex:0 0 var(--sw,48px);height:100%;border-radius:calc(var(--sw,48px) / 2);overflow:hidden;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent;
   background:radial-gradient(80% 45% at 50% 32%,rgba(230,193,97,.16),rgba(230,193,97,0) 70%),linear-gradient(180deg,#0d3e78 0%,#073063 55%,#04264f 100%);
   transition:flex-basis .5s cubic-bezier(.2,.7,.2,1),border-radius .35s,box-shadow .25s}
-.cc-kk__p>img{position:absolute;left:50%;top:var(--it,4%);height:var(--ih,100%);width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;
-  filter:grayscale(1) contrast(1.04);transition:height .5s,top .5s,filter .45s}
+.cc-kk__p>img{position:absolute;left:50%;top:0;height:var(--ph,75%);width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;
+  filter:grayscale(1) contrast(1.04);transition:filter .45s}
+/* tmavý spodek jen pod popiskem: výška = popisek daného člověka + 64 px přechodu, ať nezakrývá bradu */
+.cc-kk__p::before{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--gh,52%);z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(3,10,22,0) 0,rgba(3,10,22,.88) 64px,rgba(3,10,22,.97) 100%)}
 .cc-kk__p.is-on>img{filter:none}
 .cc-kk__p:hover,.cc-kk__p:focus-visible{box-shadow:inset 0 0 0 1px rgba(230,193,97,.6);outline:none}
 .cc-kk__p.is-on:focus-visible{box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
@@ -194,17 +205,16 @@ function ccMeasure(id, root){
 .cc-kk.is-hint .cc-kk__p:not(.is-on){animation:ccKkWave .8s cubic-bezier(.3,.6,.3,1) both;animation-delay:calc(var(--i) * 95ms + 250ms)}
 .cc-kk.is-hint.is-narrow .cc-kk__track{animation:ccKkNudge 1s cubic-bezier(.4,0,.2,1) 1.15s both}
 /* štítek firmy */
-.cc-kk__logo{position:absolute;left:12px;bottom:12px;z-index:2;display:flex;align-items:center;height:34px;padding:0 12px;background:#fff;border-radius:3px;
+.cc-kk__logo{position:absolute;left:12px;top:12px;z-index:2;display:flex;align-items:center;height:34px;padding:0 12px;background:#fff;border-radius:3px;
   box-shadow:0 8px 20px rgba(0,15,35,.45);opacity:0;transition:opacity .12s;pointer-events:none}
 .cc-kk__logo img{height:calc(var(--lh,1) * 16px);width:auto;max-width:none;display:block}
 .cc-kk__p.is-on .cc-kk__logo{opacity:1;transition-delay:.3s}
-/* černý box s medailonem */
-.cc-kk__box{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:6px 26px;align-items:start;
-  padding:18px 22px;border-radius:16px;background:rgba(2,6,12,.93);box-shadow:0 10px 30px rgba(0,8,20,.35)}
-.cc-kk__box::before{content:"";position:absolute;left:22px;top:0;width:56px;height:1.5px;background:var(--g-line)}
-.cc-kk .cc-kk__n{margin:0;font:400 27px/1.08 'Bodoni Moda',Georgia,serif;letter-spacing:-.01em;color:var(--cream)}
-.cc-kk .cc-kk__f{margin:7px 0 0;font:500 13px/1.4 Poppins,sans-serif;color:var(--gold)}
-.cc-kk .cc-kk__m{margin:2px 0 0;font:400 var(--fs,14px)/1.6 Poppins,sans-serif;color:rgba(251,249,245,.84)}
+/* popisek v kartě: pevná šířka karty, při zavírání se nezalamuje, karta ho jen ořízne */
+.cc-kk__cap{position:absolute;left:0;bottom:0;z-index:2;box-sizing:border-box;width:var(--aw,250px);padding:0 18px 16px;opacity:0;transition:opacity .12s;pointer-events:none;text-align:left}
+.cc-kk__p.is-on .cc-kk__cap{opacity:1;transition:opacity .25s .32s}
+.cc-kk__cn{display:block;font:400 var(--ns,25px)/1.08 'Bodoni Moda',Georgia,serif;letter-spacing:-.01em;color:var(--cream)}
+.cc-kk__cf{display:block;font:500 var(--cs,12.5px)/1.4 Poppins,sans-serif;color:var(--gold);margin-top:5px}
+.cc-kk__cm{display:block;font:400 var(--ms,13px)/1.55 Poppins,sans-serif;color:rgba(251,249,245,.84);margin-top:10px;padding-top:10px;border-top:1px solid rgba(251,249,245,.16)}
 .cc-kk__ft{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;min-height:28px;margin-top:-4px}
 .cc-kk__i{all:unset;box-sizing:border-box;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;
   box-shadow:inset 0 0 0 1px rgba(230,193,97,.7);font:italic 500 16px/1 'Bodoni Moda',serif;color:var(--gold)}
@@ -217,20 +227,14 @@ function ccMeasure(id, root){
 .cc-kk .cc-kk__srct{font:italic 400 18px/1.2 'Bodoni Moda',serif;color:var(--gold);margin:0 0 8px}
 .cc-kk__x{all:unset;position:absolute;right:10px;top:8px;width:28px;height:28px;display:grid;place-items:center;cursor:pointer;font:400 22px/1 Poppins,sans-serif;color:var(--cream);border-radius:50%}
 .cc-kk__x:hover,.cc-kk__x:focus-visible{background:rgba(255,255,255,.1);outline:none}
-/* mobil a úzké rámy: medailon pod sebou */
+/* mobil a úzké rámy */
 .cc-kk.is-narrow{padding:16px 16px 10px;gap:12px}
 .cc-kk.is-narrow .cc-kk__h{font-size:27px}
-.cc-kk.is-narrow .cc-kk__box{grid-template-columns:1fr;padding:16px 18px 15px;gap:0}
-.cc-kk.is-narrow .cc-kk__n{font-size:24px}
-.cc-kk.is-narrow .cc-kk__f{margin:5px 0 0}
-.cc-kk.is-narrow .cc-kk__m{margin-top:13px;padding-top:12px;border-top:1px solid rgba(251,249,245,.14)}
-.cc-kk.is-narrow .cc-kk__logo{height:30px;padding:0 10px;left:10px;bottom:10px}
+.cc-kk.is-narrow .cc-kk__cap{padding:0 14px 13px}
+.cc-kk.is-narrow .cc-kk__cm{margin-top:8px;padding-top:8px}
+.cc-kk.is-narrow .cc-kk__logo{height:30px;padding:0 10px;left:10px;top:10px}
 .cc-kk.is-narrow .cc-kk__logo img{height:calc(var(--lh,1) * 13px)}
 .cc-kk.is-tight .cc-kk__h{font-size:24px}
-.cc-kk.is-tight .cc-kk__box{padding:13px 15px 12px}
-.cc-kk.is-tight .cc-kk__n{font-size:21px}
-.cc-kk.is-tight .cc-kk__f{font-size:12px;margin:3px 0 0}
-.cc-kk.is-tight .cc-kk__m{margin-top:10px;padding-top:9px}
 @media (prefers-reduced-motion:reduce){.cc-kk.is-hint .cc-kk__p,.cc-kk.is-hint .cc-kk__track{animation:none}}
 </style>
 </head>
@@ -239,7 +243,6 @@ function ccMeasure(id, root){
   <div class="cc-sr" data-sr></div>
   <h2 class="cc-kk__h" aria-hidden="true">Kdo je kdo v&nbsp;PPF</h2>
   <div class="cc-kk__row" data-row><div class="cc-kk__track" data-track role="group" aria-label="Portréty, vyberte osobu"></div></div>
-  <div class="cc-kk__box" aria-hidden="true"><div><h3 class="cc-kk__n" data-n></h3><p class="cc-kk__f" data-f></p></div><p class="cc-kk__m" data-m></p></div>
   <div class="cc-kk__ft"><button class="cc-kk__i" type="button" data-info aria-expanded="false" aria-controls="cc-kk-src" aria-label="Zdroje">i</button></div>
   <div class="cc-kk__src" id="cc-kk-src" role="dialog" aria-modal="true" aria-labelledby="cc-kk-src-t" hidden>
     <button class="cc-kk__x" type="button" data-close aria-label="Zavřít">×</button>
@@ -254,21 +257,21 @@ var CFG = {
   logos: { 'ppf': .95, 'air-bank': 1.45, 'ppf-banka': 1.4, 'yettel-bank': .9, 'clearbank': .8, 'arvum': .9 },
   people: [
     { id: 'kellnerova', n: 'Renáta Kellnerová', f: 'většinová majitelka PPF', l: 'ppf',
-      t: 'Po smrti manžela Petra Kellnera v roce 2021 se stala většinovou akcionářkou PPF. Od roku 2025 skupinu vlastní jen ona a tři dcery, sama drží asi dvě třetiny. Předsedá správní radě nadace The Kellner Family Foundation.' },
+      t: 'Po smrti manžela Petra Kellnera v roce 2021 se stala většinovou akcionářkou PPF. Drží asi dvě třetiny skupiny, zbytek mají její tři dcery.' },
     { id: 'jiraskova', n: 'Kateřina Jirásková', f: 'co-CEO PPF', l: 'ppf',
-      t: 'Skupinu vede od července 2025 spolu s Didierem Stoesselem a dál je finanční ředitelkou. V PPF je od roku 2000, začínala jako portfolio manažerka. Předsedá představenstvu PPF Financial Holdings.' },
+      t: 'Skupinu vede od července 2025 spolu s Didierem Stoesselem a dál je finanční ředitelkou. V PPF je od roku 2000.' },
     { id: 'stoessel', n: 'Didier Stoessel', f: 'co-CEO PPF', l: 'ppf',
-      t: 'Skupinu vede od července 2025 spolu s Kateřinou Jiráskovou a dál odpovídá za investice. V PPF je od roku 2020, investičním ředitelem je od května 2022. Předtím vedl mediální skupinu CME.' },
+      t: 'Skupinu vede od července 2025 spolu s Kateřinou Jiráskovou a dál odpovídá za investice. V PPF je od roku 2020, předtím vedl mediální skupinu CME.' },
     { id: 'fremuth', n: 'Jindřich Fremuth', f: 'člen představenstva PPF, šéf AI transformace', l: 'ppf',
-      t: 'Od září 2026 má na starosti umělou inteligenci v celé skupině a směřování programu Unity. Předtím byl generálním ředitelem O2 Czech Republic.' },
+      t: 'Od září 2026 má v celé skupině na starosti umělou inteligenci a program Unity. Předtím vedl O2 Czech Republic.' },
     { id: 'strcula', n: 'Michal Strcula', f: 'generální ředitel Air Bank', l: 'air-bank',
       t: 'Air Bank vede od roku 2014, kdy mu bylo 33 let. Na jejím konceptu pracoval od roku 2009.' },
     { id: 'jirasko', n: 'Petr Jirásko', f: 'předseda představenstva a generální ředitel PPF banky', l: 'ppf-banka',
       t: 'PPF banku vede od října 2013, předtím v ní řídil finanční trhy. Většinu kariéry strávil na kapitálových trzích.' },
     { id: 'bogdanovic', n: 'Aleksandar Bogdanović', f: 'předseda výkonného výboru Yettel Bank', l: 'yettel-bank',
-      t: 'Banku vede od března 2023, v bance je od roku 2020. Vedl tým, který připravil její strategii do roku 2027. Je otcem pěti dětí a hraje šachy.' },
+      t: 'Yettel Bank vede od března 2023, pracuje v ní od roku 2020. Je otcem pěti dětí a hraje šachy.' },
     { id: 'fairless', n: 'Mark Fairless', f: 'generální ředitel ClearBank', l: 'clearbank',
-      t: 'ClearBank vede od března 2025, předtím byl od ledna 2023 jejím finančním ředitelem. Dřív pracoval v M&G, Santanderu a Barclays.' },
+      t: 'ClearBank vede od března 2025, předtím byl jejím finančním ředitelem. Pracoval také v M&G, Santanderu a Barclays.' },
     { id: 'semotan', n: 'Michal Semotan', f: 'předseda představenstva Arvum', l: 'arvum',
       t: 'Investiční společnost PPF vede od října 2026. Předtím přes dvacet let spravoval fondy v J&T.' }
   ],
@@ -284,7 +287,7 @@ var CFG = {
   var root = document.querySelector('[data-cc-ppf-kdo-je-kdo]');
   if(!root || root.dataset.ccInit) return; root.dataset.ccInit = '1';
   var ccM = ccMeasure('ppf-kdo-je-kdo', root);
-  var P = CFG.people, NB = ' ', cur = 0, lastSwipe = 0;
+  var P = CFG.people, NB = '\u00a0', cur = 0, lastSwipe = 0;
   var mo = location.search.match(/[?&]open=([a-z]+)/);
   if(mo){ for(var oi = 0; oi < P.length; oi++) if(P[oi].id === mo[1]) cur = oi; }
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -312,10 +315,13 @@ var CFG = {
     b.type = 'button'; b.className = 'cc-kk__p';
     b.setAttribute('aria-label', p.n + ', ' + p.f);
     b.innerHTML = '<img src="img/' + p.id + '.webp" alt="" decoding="async">' +
-      '<span class="cc-kk__logo"><img src="img/loga/' + p.l + '.svg" alt="" style="--lh:' + CFG.logos[p.l] + '"></span>';
+      '<span class="cc-kk__logo"><img src="img/loga/' + p.l + '.svg" alt="" style="--lh:' + CFG.logos[p.l] + '"></span>' +
+      '<span class="cc-kk__cap" aria-hidden="true"><span class="cc-kk__cn">' + esc(ty(p.n)) + '</span><span class="cc-kk__cf">' + esc(ty(p.f)) +
+      '</span><span class="cc-kk__cm">' + esc(ty(p.t)) + '</span></span>';
     bindTap(b, function(){ if(Date.now() - lastSwipe < 450) return; go(i); });
     track.appendChild(b); return b;
   });
+  var caps = items.map(function(b){ return b.querySelector('.cc-kk__cap'); });
   Q('[data-srcbody]').innerHTML = CFG.src.map(function(s){ return '<p>' + esc(s) + '</p>'; }).join('');
   Q('[data-sr]').innerHTML = '<p>' + esc(CFG.title) + '. Devět lidí z vedení skupiny a jejích bank.</p><ul>' + P.map(function(p){
     return '<li>' + esc(p.n + ', ' + p.f + '. ' + p.t) + '</li>'; }).join('') + '</ul>';
@@ -339,12 +345,11 @@ var CFG = {
   ccM.tap(root, '.cc-kk__p,[data-info]');
 
   function render(){
-    var p = P[cur], k = 0;
+    var k = 0;
     items.forEach(function(b, i){
       b.classList.toggle('is-on', i === cur); b.setAttribute('aria-pressed', i === cur ? 'true' : 'false');
       if(i !== cur) b.style.setProperty('--i', k++);
     });
-    Q('[data-n]').textContent = ty(p.n); Q('[data-f]').textContent = ty(p.f); Q('[data-m]').textContent = ty(p.t);
     fit();
   }
 
@@ -352,11 +357,9 @@ var CFG = {
   function fit(){
     var W = root.clientWidth, H = root.clientHeight, nar = W < 560 || W / H < 1.05;
     root.classList.toggle('is-narrow', nar); root.classList.toggle('is-tight', nar && H < 520);
-    var m = Q('[data-m]'), fs = 14; m.style.setProperty('--fs', fs + 'px');
-    while(row.clientHeight < (nar ? 150 : 230) && fs > 12.5){ fs -= .5; m.style.setProperty('--fs', fs + 'px'); }
     var rh = row.clientHeight, rw = row.clientWidth, n = P.length - 1;
     var sw = nar ? Math.round(Math.max(40, Math.min(50, rh * .2))) : Math.round(Math.max(42, Math.min(56, rh * .17))), gap = nar ? 9 : 12;
-    var aw = Math.round(Math.min(rh * .86, nar ? rw * .62 : rw * .42));
+    var aw = Math.round(Math.min(rh * .86, nar ? rw * .74 : rw * .42));
     if(!nar){
       var fitSw = Math.floor((rw - Math.round(rh * .86) - n * gap) / n);
       if(fitSw >= 38){ sw = Math.min(56, fitSw); aw = Math.min(rw - n * (sw + gap), Math.round(rh * .9)); }
@@ -364,8 +367,16 @@ var CFG = {
     }
     var r = root.style;
     r.setProperty('--sw', sw + 'px'); r.setProperty('--gap', gap + 'px'); r.setProperty('--aw', aw + 'px');
-    /* portrét: výška čtverce = výška dlaždice, hlava kousek pod horní hranou */
-    r.setProperty('--ih', Math.round(rh * 1.02) + 'px'); r.setProperty('--it', Math.round(-rh * .02) + 'px');
+    /* portrét: v pruhu i v kartě stejně velký, horní tři čtvrtiny dlaždice */
+    r.setProperty('--ph', Math.round(rh * .755) + 'px');
+    /* popisek: písmo se zmenší, dokud se nejdelší popisek nevejde do spodní poloviny karty */
+    var ns = nar ? 22 : 25, cs = nar ? 12 : 12.5, ms = nar ? 12.5 : 13, lim = rh * .5, guard = 0;
+    function ap(){ r.setProperty('--ns', ns + 'px'); r.setProperty('--cs', cs + 'px'); r.setProperty('--ms', ms + 'px'); }
+    function capH(){ var mh = 0; caps.forEach(function(c){ mh = Math.max(mh, c.offsetHeight); }); return mh; }
+    ap();
+    while(capH() > lim && guard++ < 24){ if(ms > 12) ms -= .5; else if(ns > 18) ns -= 1; else if(cs > 12) cs -= .5; else break; ap(); }
+    /* přechod končí těsně nad popiskem; u pruhů zakryje i spodní okraj fotky */
+    items.forEach(function(b, i){ b.style.setProperty('--gh', Math.round(Math.max(rh * .36, caps[i].offsetHeight + 64)) + 'px'); });
     var total = aw + n * (sw + gap), tx, fade = 0;
     if(total > rw){ tx = Math.round(rw / 2 - (cur * (sw + gap) + aw / 2)); tx = Math.max(rw - total, Math.min(0, tx)); fade = Math.min(36, sw); }
     else tx = Math.round((rw - total) / 2);

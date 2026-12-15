@@ -39,6 +39,7 @@
      Historie:         2026-12-14  první ostrá verze podle finálního náhledu (Het Slotervaart × hlavička speciálu)
                        2026-12-15  klidnější přepnutí (rok odroluje, zbytek se objeví naráz), pevná výška textu,
                                    nápověda vlnou přes záložky a postrčením šipky (Matt)
+                       2026-12-15  oprava: nezlomitelná mezera za jednopísmennými předložkami a za čísly (byla běžná)
      ============================================================ -->
 <style>
   @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
@@ -318,7 +319,7 @@ var CFG = {
   var root = document.querySelector('[data-cc-ppf-35-osa]');
   if(!root || root.dataset.ccInit) return; root.dataset.ccInit = '1';
   var ccM = ccMeasure('ppf-35-osa', root);
-  var I = CFG.items, N = I.length, NB = ' ', ROLL = 600, OUT = 130, FADE = 220;
+  var I = CFG.items, N = I.length, NB = '\u00a0', ROLL = 600, OUT = 130, FADE = 220;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var Q = function(s){ return root.querySelector(s); };
   var tabsBox = Q('[data-tabs]'), stage = Q('[data-stage]'), txt = Q('[data-txt]'), yEl = Q('[data-year]'), catEl = Q('[data-cat]');
