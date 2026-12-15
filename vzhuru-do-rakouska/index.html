@@ -93,6 +93,7 @@
 
   try {
     const m = await (await fetch(cerstve('cc-special.json'))).json();
+    if (!q.has('bezjs')) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: cerstve(m.js).href }));   // skript se stahuje souběžně s obsahem
 
     // styl: počká se na načtení, ať obsah neprobliká bez stylu
     await new Promise((ok, chyba) => {
@@ -125,7 +126,7 @@
 
     // odkaz s kotvou (#ccs-gastein): obsah přibyl až teď, prohlížeč cíl při načtení nenašel; na webu je obsah v HTML a skočí tam sám
     const kotva = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (kotva) kotva.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (kotva) location.replace(location.href);   // přechod na stejnou kotvu: prohlížeč skočí a nastaví i :target, stejně jako na webu
 
     if (+q.get('pozde')) await new Promise((ok) => setTimeout(ok, +q.get('pozde')));
     if (!q.has('bezjs')) await import(cerstve(m.js).href);
