@@ -19,6 +19,8 @@
                     Hlavička jako na webu: 160 px, odjíždí se stránkou, --cc-header-h je 0px. Tak se pozná, co do speciálu prosakuje z webu.
                     Stránka má scroll-padding-top 75 px jako staging.
     ?rychle         jen s ?dev: mapa v nízkém rozlišení pro headless testy (SwiftShader), scripts/patra-test.py
+    ?nad=192        blok této výšky nad speciálem (obsah webu nad ním; živá stránka má 192 px), zkouška výšky úvodu (14. 12.)
+    ?pozde=1500     main.js se spustí o tolik ms později než obsah a styl (pomalý skript), zkouška skoku úvodu při načtení (14. 12.)
     #ccs-…          odkaz dovnitř speciálu: po vložení obsahu stránka skočí na cíl (web cc.cz má obsah v HTML, tam to udělá prohlížeč sám)
 -->
 <style>
@@ -80,6 +82,7 @@
   if (q.get('hlavicka') === '0') document.documentElement.classList.add('bez-hlavicky');
   const WEB = q.has('web');
   if (WEB) { document.documentElement.classList.add('jako-web', 'js', 'no-touchevents'); document.body.classList.add('cc-body', 'cc-special-page', 'single', 'wp-theme-czechcrunch2018'); }
+  if (+q.get('nad')) document.querySelector('.root').before(Object.assign(document.createElement('div'), { style: `height:${+q.get('nad')}px;background:#e9e9e9` }));
   const slozka = q.has('dev') ? 'dist-dev/' : 'dist/';
   const zaklad = new URL(slozka, location.href);
   const cerstve = (u) => { const x = new URL(u, zaklad); x.searchParams.set('t', Date.now()); return x; };   // bez staré kopie z mezipaměti
@@ -124,6 +127,7 @@
     const kotva = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if (kotva) kotva.scrollIntoView({ block: 'start', behavior: 'instant' });
 
+    if (+q.get('pozde')) await new Promise((ok) => setTimeout(ok, +q.get('pozde')));
     if (!q.has('bezjs')) await import(cerstve(m.js).href);
   } catch (e) {
     kontejner.innerHTML = '<p class="dev-chyba"></p>';
