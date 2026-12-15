@@ -11,18 +11,19 @@
      Vložení:          komponenta Iframe ve speciálu, celý tag <iframe src="…" title="…">
      Formát:           dvě karty vedle sebe (500 Kč a 1 700 Kč měsíčně): tečky po 100 Kč měsíčně (modré od státu,
                        částečná tečka první mezi modrými), částka po 10 letech, pruh vlastní vklady / stát / zhodnocení
-                       ve společném měřítku, box „Do 36 let má jít vybrat až“ otevírá modál s rozpadem třetiny
-                       (po najetí myší krátce, ťuk nebo Enter napevno). (i) vpravo dole se zdroji a poznámkou ČSOB.
-     Mobil:            karty pod sebou, bez pruhu; větší tečky po 12 v řadě a pod částkou řádek „z toho od státu“.
+                       ve společném měřítku, pod ním obdélníček „příspěvek státu …“ se šipkou na segment státu,
+                       box „Do 36 let má jít vybrat až“ (bez interakce). (i) vpravo dole se zdroji a poznámkou ČSOB.
+     Mobil:            karty pod sebou, bez pruhu; větší tečky po 12 v řadě a pod částkou obdélníček „příspěvek státu“.
                        Pod 360 px bez ikonky v boxu.
      Pohyb:            tečky naskočí, pruh vyroste, box se objeví (IntersectionObserver, pojistka 6 s).
                        S omezeným pohybem bez animací.
-     Měření (cc-measure v2): cc_embed_view při 30 %, cc_embed_interact = první pohyb myši nad boxem výběru,
-                       ťuk na box nebo na „i“; cc_embed_complete žádné (jedna obrazovka).
+     Měření (cc-measure v2): cc_embed_view při 30 %, cc_embed_interact = ťuk nebo klik na „i“; cc_embed_complete žádné.
      Data:             modelové příklady ČSOB (10 let, 8 % p. a.): 500 + 200 Kč měsíčně → 60 000 / 24 000 / 36 120 Kč,
                        celkem 120 120 Kč, třetina 28 600 Kč; 1 700 + 680 Kč → 204 000 / 81 600 / 122 809 Kč,
                        celkem 408 409 Kč, třetina 97 240 Kč. Pravidla podle novely (sněmovní tisk 285), TZ MF 9. 12. 2026.
      Historie:         2026-12-14  první ostrá verze podle 5. kola náhledů; mobil pročištěný (bez pruhu, větší tečky)
+                       2026-12-15  Matt: titulky karet „Spořím 500 Kč / 1 700 Kč měsíčně“, příspěvek státu v obdélníčku,
+                                   „před zdaněním výnosů“ na vlastním řádku, poznámka vpravo u (i), zrušený modál boxu
 
      ============================================================ -->
 <style>
@@ -172,11 +173,7 @@ function ccMeasure(id, root){
 .cc-cpd .cc-cpd__dt{display:block;margin:0 34px 4px 0;font:600 13px/1.3 Poppins,sans-serif;color:var(--blue)}
 .cc-cpd .cc-cpd__dlg p{margin:0;font:400 15px/1.5 Poppins,sans-serif}
 .cc-cpd .cc-cpd__dlg p+p{margin-top:8px}
-.cc-cpd .cc-cpd__dlg .cc-cpd__nt{margin-top:10px;font-size:13px;line-height:1.45;color:var(--muted)}
 .cc-cpd .cc-cpd__dlg .cc-cpd__sm{font-size:12.5px;line-height:1.5;color:var(--muted)}
-.cc-cpd__rw{display:grid;grid-template-columns:1fr auto;gap:12px;font:400 14px/1.35 Poppins,sans-serif;padding:7px 0;border-top:1px solid var(--line)}
-.cc-cpd__rw:first-of-type{margin-top:10px}
-.cc-cpd__rw.is-sum{font-weight:600;color:var(--navy)}
 .cc-cpd__x{all:unset;position:absolute;top:10px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--ice);color:var(--navy);font:600 16px/28px Poppins,sans-serif;text-align:center;cursor:pointer}
 .cc-cpd__x:hover,.cc-cpd__x:focus-visible{background:var(--navy);color:#fff;outline:none}
 @media (max-width:619px){
@@ -192,39 +189,35 @@ function ccMeasure(id, root){
 .cc-cpd__two{position:relative;z-index:1;flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .cc-cpd__cd{position:relative;border-radius:18px;padding:20px 22px 18px;background:#fff;display:flex;flex-direction:column;min-height:0}
 .cc-cpd__cd.is-dk{background:var(--navy);color:#fff}
-.cc-cpd__nm{flex:none;font:600 19px/1.25 Poppins,sans-serif;letter-spacing:-.005em;min-height:2.5em}
+.cc-cpd__nm{flex:none;font:600 19px/1.25 Poppins,sans-serif;letter-spacing:-.005em}
 .cc-cpd__kk{flex:none;display:flex;flex-wrap:wrap;margin-top:12px}
 .cc-cpd__k{flex:none;border-radius:50%;transition:transform .35s cubic-bezier(.3,1.4,.5,1);transition-delay:var(--d,0s)}
 .cc-cpd__mid{flex:none;margin:auto 0}
 .cc-cpd__lbl{font-size:12.5px;color:var(--muted)}
 .is-dk .cc-cpd__lbl{color:#b9cde0}
 .cc-cpd__tot{font:600 52px/1.05 Poppins,sans-serif;letter-spacing:-.02em;margin:2px 0 14px;white-space:nowrap}
-.cc-cpd__st{display:none}
 .cc-cpd__bar{display:flex;height:34px}
 .cc-cpd__bar span{flex:none;height:34px;margin-right:2px;border-radius:5px;font:500 11px/34px Poppins,sans-serif;color:#fff;padding-left:8px;white-space:nowrap;overflow:hidden;box-sizing:border-box;
   transform-origin:0 50%;transition:transform .55s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
 .cc-cpd__bar span.is-l{color:var(--navy)}
-.cc-cpd__bl{height:18px;margin-top:4px;white-space:nowrap}
-.cc-cpd__bl .cc-cpd__lbl{display:inline-block}
-.cc-cpd__wd{all:unset;box-sizing:border-box;flex:none;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:var(--ice);cursor:pointer;
-  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s,box-shadow .15s}
-.cc-cpd__wd:hover,.cc-cpd__wd:focus-visible,.cc-cpd__wd[aria-expanded="true"]{background:var(--ice2);outline:none}
-.cc-cpd__wd:focus-visible{box-shadow:0 0 0 2px var(--blue)}
+.cc-cpd__bl{margin-top:9px;white-space:nowrap;line-height:0}
+.cc-cpd__chip{position:relative;display:inline-block;background:var(--blue);color:#fff;font:600 11.5px/1 Poppins,sans-serif;padding:6px 9px;border-radius:6px;white-space:nowrap}
+.cc-cpd__chip::before{content:"";position:absolute;top:-5px;left:calc(var(--n,16px) - 5px);border:5px solid transparent;border-top:0;border-bottom-color:var(--blue)}
+.cc-cpd__wd{box-sizing:border-box;flex:none;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:var(--ice)}
 .is-dk .cc-cpd__wd{background:rgba(255,255,255,.1)}
-.is-dk .cc-cpd__wd:hover,.is-dk .cc-cpd__wd:focus-visible,.is-dk .cc-cpd__wd[aria-expanded="true"]{background:rgba(255,255,255,.18)}
 .cc-cpd__ic{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
 .is-dk .cc-cpd__ic{background:var(--light)}
 .cc-cpd__ic svg{width:24px;height:24px}
 .cc-cpd__am{font:600 19px/1.25 Poppins,sans-serif;letter-spacing:-.005em;color:var(--navy)}
 .is-dk .cc-cpd__am{color:#fff}
 .cc-cpd__pz{white-space:nowrap}
-.cc-cpd__fn{position:absolute;left:24px;right:64px;bottom:14px;font-size:10.5px;line-height:1.3;color:var(--muted);z-index:1}
+.cc-cpd__fn{position:absolute;left:24px;right:58px;bottom:17px;font-size:10.5px;line-height:1.3;color:var(--muted);z-index:1;text-align:right}
 .cc-cpd__i{right:20px;bottom:10px}
 /* vstup: tečky naskočí, pruh vyroste, box se objeví */
-.cc-cpd__tot,.cc-cpd__wd,.cc-cpd__bl,.cc-cpd__st{transition:opacity .4s;transition-delay:var(--d,0s)}
+.cc-cpd__tot,.cc-cpd__wd,.cc-cpd__bl{transition:opacity .4s;transition-delay:var(--d,0s)}
 .cc-cpd.is-pre .cc-cpd__k{transform:scale(0)}
 .cc-cpd.is-pre .cc-cpd__bar span{transform:scaleX(0)}
-.cc-cpd.is-pre .cc-cpd__tot,.cc-cpd.is-pre .cc-cpd__wd,.cc-cpd.is-pre .cc-cpd__bl,.cc-cpd.is-pre .cc-cpd__st{opacity:0}
+.cc-cpd.is-pre .cc-cpd__tot,.cc-cpd.is-pre .cc-cpd__wd,.cc-cpd.is-pre .cc-cpd__bl{opacity:0}
 @media (min-width:620px) and (max-width:759px){
   .cc-cpd__bar span{font-size:10px;padding-left:6px} .cc-cpd__nm{font-size:17px} .cc-cpd__tot{font-size:40px} .cc-cpd__am{font-size:17px}
   .cc-cpd__cd{padding:18px 18px 16px} .cc-cpd__wd{padding:12px;gap:10px} .cc-cpd__ic{width:38px;height:38px}
@@ -239,16 +232,17 @@ function ccMeasure(id, root){
   .cc-cpd__kk{margin-top:8px}
   .cc-embed.cc-cpd h2.cc-cpd__h{font-size:18px;max-width:72%}
   .cc-cpd__mid{margin:auto 0;padding:5px 0}
-  .cc-cpd__mid>.cc-cpd__lbl,.cc-cpd__bar,.cc-cpd__bl{display:none}
+  .cc-cpd__mid>.cc-cpd__lbl,.cc-cpd__bar{display:none}
+  .cc-cpd__bl{margin-top:5px}
+  .cc-cpd__chip{font-size:11.5px;padding:5px 8px}
+  .cc-cpd__chip::before{display:none}
   .cc-cpd__tot{font-size:32px;margin:0}
-  .cc-cpd__st{display:block;font:500 13px/1.3 Poppins,sans-serif;color:var(--blue);margin-top:2px}
-  .is-dk .cc-cpd__st{color:var(--light)}
   .cc-cpd__wd{padding:7px 12px;gap:10px;border-radius:12px}
   .cc-cpd__ic{width:32px;height:32px}
   .cc-cpd__ic svg{width:18px;height:18px}
   .cc-cpd__wd .cc-cpd__lbl{font-size:12px}
   .cc-cpd__am{font-size:15.5px;line-height:1.2}
-  .cc-cpd__fn{left:18px;right:50px;bottom:7px;font-size:10px}
+  .cc-cpd__fn{left:18px;right:48px;bottom:14px;font-size:10px}
   .cc-cpd.is-tight .cc-cpd__ic{display:none}
   .cc-cpd.is-tight .cc-cpd__tot{font-size:28px}
   .cc-cpd.is-tight .cc-cpd__wd{padding:6px 10px}
@@ -260,7 +254,7 @@ function ccMeasure(id, root){
   .cc-cpd__nm{font-size:14px}
   .cc-cpd__kk{margin-top:6px}
   .cc-cpd__tot,.cc-cpd.is-tight .cc-cpd__tot{font-size:25px}
-  .cc-cpd__st{font-size:12px}
+  .cc-cpd__chip{font-size:11px;padding:4px 7px}
   .cc-cpd__wd{padding:6px 10px}
   .cc-cpd__ic{display:none}
   .cc-cpd__wd br{display:none}
@@ -277,37 +271,35 @@ function ccMeasure(id, root){
   <h2 class="cc-cpd__h" aria-hidden="true">Dvě cesty od 19 do 29 let</h2>
   <div class="cc-cpd__two" data-two>
     <div class="cc-cpd__cd">
-      <div class="cc-cpd__nm" aria-hidden="true">10 let spořím 500 Kč měsíčně</div>
+      <div class="cc-cpd__nm" aria-hidden="true">Spořím 500 Kč měsíčně</div>
       <div class="cc-cpd__kk" data-kk aria-hidden="true"></div>
       <div class="cc-cpd__mid" aria-hidden="true">
         <div class="cc-cpd__lbl">po 10 letech</div>
         <div class="cc-cpd__tot" style="--d:.5s">120 120 Kč</div>
-        <div class="cc-cpd__st" style="--d:.6s">z toho od státu 24 000 Kč</div>
         <div class="cc-cpd__bar" data-bar></div>
-        <div class="cc-cpd__bl" style="--d:1s"><span class="cc-cpd__lbl" data-bl>stát 24 000 Kč</span></div>
+        <div class="cc-cpd__bl" style="--d:1s"><span class="cc-cpd__chip" data-bl>příspěvek státu 24 000 Kč</span></div>
       </div>
-      <button class="cc-cpd__wd" type="button" data-wd="0" style="--d:1.1s" aria-label="Výběr do 36 let, 10 let spořím 500 Kč měsíčně, až 28 600 Kč před zdaněním výnosů, podrobnosti">
+      <div class="cc-cpd__wd" style="--d:1.1s" aria-hidden="true">
         <span class="cc-cpd__ic"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2"/><path d="M9 12h12"/><path d="M17.5 8.5 21 12l-3.5 3.5"/></svg></span>
-        <span aria-hidden="true"><span class="cc-cpd__lbl">Do 36 let má jít vybrat až</span> <br><b class="cc-cpd__am">28 600 Kč</b> <span class="cc-cpd__lbl cc-cpd__pz">před zdaněním výnosů</span></span>
-      </button>
+        <span aria-hidden="true"><span class="cc-cpd__lbl">Do 36 let má jít vybrat až</span> <br><b class="cc-cpd__am">28 600 Kč</b> <br><span class="cc-cpd__lbl cc-cpd__pz">před zdaněním výnosů</span></span>
+      </div>
     </div>
     <div class="cc-cpd__cd is-dk">
-      <div class="cc-cpd__nm" aria-hidden="true">10 let spořím 1 700 Kč měsíčně, stát má přidávat maximum</div>
+      <div class="cc-cpd__nm" aria-hidden="true">Spořím 1 700 Kč měsíčně</div>
       <div class="cc-cpd__kk" data-kk aria-hidden="true"></div>
       <div class="cc-cpd__mid" aria-hidden="true">
         <div class="cc-cpd__lbl">po 10 letech</div>
         <div class="cc-cpd__tot" style="--d:.5s">408 409 Kč</div>
-        <div class="cc-cpd__st" style="--d:.6s">z toho od státu 81 600 Kč</div>
         <div class="cc-cpd__bar" data-bar></div>
-        <div class="cc-cpd__bl" style="--d:1s"><span class="cc-cpd__lbl" data-bl>stát 81 600 Kč</span></div>
+        <div class="cc-cpd__bl" style="--d:1s"><span class="cc-cpd__chip" data-bl>příspěvek státu 81 600 Kč</span></div>
       </div>
-      <button class="cc-cpd__wd" type="button" data-wd="1" style="--d:1.1s" aria-label="Výběr do 36 let, 10 let spořím 1 700 Kč měsíčně, až 97 240 Kč před zdaněním výnosů, podrobnosti">
+      <div class="cc-cpd__wd" style="--d:1.1s" aria-hidden="true">
         <span class="cc-cpd__ic"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2"/><path d="M9 12h12"/><path d="M17.5 8.5 21 12l-3.5 3.5"/></svg></span>
-        <span aria-hidden="true"><span class="cc-cpd__lbl">Do 36 let má jít vybrat až</span> <br><b class="cc-cpd__am">97 240 Kč</b> <span class="cc-cpd__lbl cc-cpd__pz">před zdaněním výnosů</span></span>
-      </button>
+        <span aria-hidden="true"><span class="cc-cpd__lbl">Do 36 let má jít vybrat až</span> <br><b class="cc-cpd__am">97 240 Kč</b> <br><span class="cc-cpd__lbl cc-cpd__pz">před zdaněním výnosů</span></span>
+      </div>
     </div>
   </div>
-  <div class="cc-cpd__fn" aria-hidden="true">Modelové příklady ČSOB, zhodnocení 8 % ročně. Podrobnosti v (i).</div>
+  <div class="cc-cpd__fn" aria-hidden="true">Modelové příklady ČSOB, zhodnocení 8 % ročně.</div>
   <button class="cc-cpd__i" type="button" data-info aria-label="Zdroje a předpoklady">i</button>
   <div class="cc-cpd__veil" data-veil hidden></div>
   <div class="cc-cpd__dlg" data-dlg role="dialog" aria-modal="true" aria-labelledby="cc-cpd-dt" hidden>
@@ -319,15 +311,10 @@ function ccMeasure(id, root){
 <script>
 var CFG = {
   karty: [
-    { vlastni: 5, stat: 2, seg: [60000, 24000, 36120], rows: [['Vlastní vklady', '60 000 Kč'], ['Jejich zhodnocení', '25 800 Kč'], ['Třetina k výběru', '28 600 Kč']] },
-    { vlastni: 17, stat: 6.8, seg: [204000, 81600, 122809], rows: [['Vlastní vklady', '204 000 Kč'], ['Jejich zhodnocení', '87 720 Kč'], ['Třetina k výběru', '97 240 Kč']] }
+    { vlastni: 5, stat: 2, seg: [60000, 24000, 36120] },
+    { vlastni: 17, stat: 6.8, seg: [204000, 81600, 122809] }
   ],
   pruh: ['vlastní vklady', 'stát', 'zhodnocení'],
-  okno: {
-    t: 'Výběr do 36 let',
-    p: 'Jednou má jít vybrat třetinu vlastních vkladů a jejich zhodnocení.',
-    nt: 'Částka je před zdaněním výnosů, z nich se má platit daň 15 %. Příspěvky státu mají zůstat ve spoření.'
-  },
   info: {
     t: 'Zdroje a předpoklady',
     p: [
@@ -414,12 +401,8 @@ var CFG = {
 
   var COL = ['var(--navy)', 'var(--blue)', 'var(--light)'], MAX = 408409;
   var DLG = { info: { t: CFG.info.t, b: CFG.info.p.map(function(p){ return '<p class="cc-cpd__sm">' + typo(p) + '</p>'; }).join('') } };
-  CFG.karty.forEach(function(c, j){
-    DLG['w' + j] = { t: CFG.okno.t, b: '<p>' + typo(CFG.okno.p) + '</p>' + c.rows.map(function(r, i){ return '<div class="cc-cpd__rw' + (i === 2 ? ' is-sum' : '') + '"><span>' + r[0] + '</span><span>' + typo(r[1]) + '</span></div>'; }).join('') + '<p class="cc-cpd__nt">' + typo(CFG.okno.nt) + '</p>' };
-  });
   var info = Q('[data-info]'), cards = root.querySelectorAll('.cc-cpd__cd'), kks = root.querySelectorAll('[data-kk]'), bars = root.querySelectorAll('[data-bar]'), bls = root.querySelectorAll('[data-bl]');
   trigger(info, 'info'); ccM.tap(info);
-  [].forEach.call(root.querySelectorAll('[data-wd]'), function(b){ trigger(b, 'w' + b.dataset.wd); ccM.watch(b); ccM.tap(b); });
 
   function draw(){
     var mob = root.clientWidth < 620, PR = 12, two = Q('[data-two]');
@@ -444,8 +427,13 @@ var CFG = {
           return '<span class="' + (i === 2 ? 'is-l' : '') + '" style="width:' + (s / MAX * bw).toFixed(1) + 'px;background:' + COL[i] + ';--d:' + (.7 + .15 * i).toFixed(2) + 's' +
             (j === 1 && i === 0 ? ';box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)' : '') + '">' + (big && i !== 1 ? CFG.pruh[i] : '') + '</span>';
         }).join('');
-        bls[j].style.marginLeft = (c.seg[0] / MAX * bw + 2).toFixed(1) + 'px';
+        /* příspěvek státu: obdélníček pod pruhem, šipka míří na segment státu */
+        var chip = bls[j], cwid = chip.offsetWidth, mid = (c.seg[0] + c.seg[1] / 2) / MAX * bw + 2;
+        var left = Math.max(0, Math.min(mid - 16, bw - cwid));
+        chip.style.marginLeft = left.toFixed(1) + 'px'; chip.style.setProperty('--n', Math.max(8, Math.min(cwid - 8, mid - left)).toFixed(1) + 'px');
       });
+    } else {
+      [].forEach.call(bls, function(chip){ chip.style.marginLeft = ''; });
     }
     /* mobil: když se karty nevejdou, ubere ikonku a zmenší částku */
     if(mob && two.scrollHeight > two.clientHeight + 1) root.classList.add('is-tight');

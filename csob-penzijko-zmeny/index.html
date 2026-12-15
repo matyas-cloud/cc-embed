@@ -6,7 +6,7 @@
 <title>Co se má na penzijku změnit</title>
 <meta name="robots" content="noindex">
 <!-- ============================================================
-     CO SE MÁ NA PENZIJKU ZMĚNIT — nativní speciál CzechCrunch pro ČSOB „Penzijko, které počítá s mladými“
+     JAKÉ ZMĚNY MÁ NOVÉ PENZIJKO PŘINÉST? (tabulka) — nativní speciál CzechCrunch pro ČSOB „Penzijko, které počítá s mladými“
      Umístění v repu:  cc-embed/csob-penzijko-zmeny/index.html (písmo Poppins ze sdílené složky ../fonts/)
      Vložení:          komponenta Iframe ve speciálu, celý tag <iframe src="…" title="…">
      Formát:           tabulka Dnes | Podle návrhu, sloupec Podle návrhu jako vsazený modrý panel. Desktop 5 řádků,
@@ -19,6 +19,8 @@
                        mezi 18 a 20 lety), dnešní stropy poplatků 1 % a 15 % (MF, prezentace 3. 6. 2026); 24 000 Kč modelový
                        příklad ČSOB; 12 000 Kč dopočet podle dnešních pravidel (100 Kč × 120 měsíců), potvrdí ČSOB.
      Historie:         2026-12-14  první ostrá verze podle 5. kola náhledů (opravené řádky výběru a poplatků, Dnes / Podle návrhu)
+                       2026-12-15  Matt: nadpis „Jaké změny má nové penzijko přinést?“, závorka u příspěvku, „výběr po 10 letech…“,
+                                   poplatky jako poplatek z výnosů (až 15 % / 0 %), poznámky pod čarou vpravo bez tečky
      ============================================================ -->
 <style>
   @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
@@ -167,11 +169,7 @@ function ccMeasure(id, root){
 .cc-cpz .cc-cpz__dt{display:block;margin:0 34px 4px 0;font:600 13px/1.3 Poppins,sans-serif;color:var(--blue)}
 .cc-cpz .cc-cpz__dlg p{margin:0;font:400 15px/1.5 Poppins,sans-serif}
 .cc-cpz .cc-cpz__dlg p+p{margin-top:8px}
-.cc-cpz .cc-cpz__dlg .cc-cpz__nt{margin-top:10px;font-size:13px;line-height:1.45;color:var(--muted)}
 .cc-cpz .cc-cpz__dlg .cc-cpz__sm{font-size:12.5px;line-height:1.5;color:var(--muted)}
-.cc-cpz__rw{display:grid;grid-template-columns:1fr auto;gap:12px;font:400 14px/1.35 Poppins,sans-serif;padding:7px 0;border-top:1px solid var(--line)}
-.cc-cpz__rw:first-of-type{margin-top:10px}
-.cc-cpz__rw.is-sum{font-weight:600;color:var(--navy)}
 .cc-cpz__x{all:unset;position:absolute;top:10px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--ice);color:var(--navy);font:600 16px/28px Poppins,sans-serif;text-align:center;cursor:pointer}
 .cc-cpz__x:hover,.cc-cpz__x:focus-visible{background:var(--navy);color:#fff;outline:none}
 @media (max-width:619px){
@@ -198,7 +196,8 @@ function ccMeasure(id, root){
 .cc-cpz__v.is-s{font-size:16px}
 .cc-cpz__n .cc-cpz__v,.cc-cpz__mn .cc-cpz__v{color:var(--blue)}
 .cc-cpz__d{display:block;font:400 12px/1.35 Poppins,sans-serif;color:var(--muted);margin-top:2px}
-.cc-cpz__fn{flex:none;font:400 10.5px/1.4 Poppins,sans-serif;color:var(--muted);padding:8px 0 10px}
+.cc-cpz__fn{flex:none;font:400 10.5px/1.4 Poppins,sans-serif;color:var(--muted);padding:8px 0 10px;text-align:right}
+.cc-cpz__fn span+span{margin-left:16px}
 .cc-cpz sup{font-size:.6em;margin-left:1px;vertical-align:super;line-height:0}
 .cc-cpz__ml,.cc-cpz__fn.is-m{display:none}
 /* vstup: řádky jednou vyjedou */
@@ -244,24 +243,24 @@ function ccMeasure(id, root){
 <body>
 <div class="cc-embed cc-cpz" data-cc-csob-penzijko-zmeny>
   <svg class="cc-cpz__lava" viewBox="0 0 330 240" aria-hidden="true" focusable="false"><path fill="#8CD1E8" d="M250 118C292 98 342 140 322 192C304 238 248 232 234 204C222 180 230 162 214 150C200 140 218 128 250 118Z"/><path fill="#0099CC" d="M118 38C150 8 212 40 206 82C201 114 160 110 150 142C140 174 94 178 82 150C70 122 104 108 98 84C92 60 98 56 118 38Z"/><path fill="#003366" d="M212 18C262 -2 334 30 322 92C312 142 268 132 250 170C232 206 178 210 166 172C154 134 200 120 190 86C180 52 170 34 212 18Z"/><path fill="#8CD1E8" d="M78 190C96 176 122 190 118 210C114 228 86 230 76 216C70 206 70 196 78 190Z"/></svg>
-  <div class="cc-sr">Co se má na penzijku změnit. Srovnání dnešních pravidel s návrhem novely. Příspěvek státu je dnes 20 %, nejvýš 340 Kč měsíčně. Podle návrhu má být až 40 % z vlastního vkladu, nejvýš 680 Kč měsíčně, do 29 let. Od státu za 10 let při vkladu 500 Kč měsíčně je to dnes 12 000 Kč, podle návrhu a modelového příkladu ČSOB 24 000 Kč. Třetinu vlastních vkladů jde dnes vybrat jen mezi 18 a 20 lety, podle návrhu do 36 let po 10 letech spoření, včetně zhodnocení. Výchozí strategie je dnes podle dotazníku, podle návrhu životní cyklus, v jehož dynamické fázi mohou převažovat akcie. Poplatek za správu je dnes nejvýš 1 % a za zhodnocení až 15 %, podle návrhu má být poplatek za správu nejvýš 0,5 % a poplatek za zhodnocení zrušen. Strop se netýká alternativních fondů.</div>
-  <h2 class="cc-cpz__h" aria-hidden="true">Co se má na penzijku změnit</h2>
+  <div class="cc-sr">Jaké změny má nové penzijko přinést? Srovnání dnešních pravidel s návrhem novely. Příspěvek státu je dnes 20 %, nejvýš 340 Kč měsíčně. Podle návrhu má být až 40 % z vlastního vkladu, nejvýš 680 Kč měsíčně, do 29 let. Od státu za 10 let při vkladu 500 Kč měsíčně je to dnes 12 000 Kč, podle návrhu a modelového příkladu ČSOB 24 000 Kč. Třetinu vlastních vkladů jde dnes vybrat jen mezi 18 a 20 lety, podle návrhu do 36 let, a to po 10 letech spoření včetně zhodnocení. Výchozí strategie je dnes podle dotazníku, podle návrhu životní cyklus, v jehož dynamické fázi mohou převažovat akcie. Poplatek z výnosů je dnes až 15 % a za správu až 1 %, podle návrhu má být poplatek z výnosů zrušen a poplatek za správu nejvýš 0,5 %. Strop se netýká alternativních fondů.</div>
+  <h2 class="cc-cpz__h" aria-hidden="true">Jaké změny má nové penzijko přinést?</h2>
   <div class="cc-cpz__panel" aria-hidden="true">
     <div class="cc-cpz__g"><div class="cc-cpz__sp"></div><div class="cc-cpz__hd">Dnes</div><div class="cc-cpz__hd is-n">Podle návrhu</div>
-      <div class="cc-cpz__lab" style="--d:0.00s">Příspěvek státu</div><div class="cc-cpz__o" style="--d:0.00s"><span class="cc-cpz__v">20 %</span><span class="cc-cpz__d">nejvýš 340 Kč měsíčně</span></div><div class="cc-cpz__n is-first" style="--d:0.00s"><span class="cc-cpz__v">až 40 %</span><span class="cc-cpz__d">z vlastního vkladu, nejvýš 680 Kč měsíčně, do 29 let</span></div>
+      <div class="cc-cpz__lab" style="--d:0.00s">Příspěvek státu</div><div class="cc-cpz__o" style="--d:0.00s"><span class="cc-cpz__v">20 %</span><span class="cc-cpz__d">nejvýš 340 Kč měsíčně</span></div><div class="cc-cpz__n is-first" style="--d:0.00s"><span class="cc-cpz__v">až 40 %</span><span class="cc-cpz__d">z vlastního vkladu (nejvýš 680 Kč měsíčně, do 29 let)</span></div>
       <div class="cc-cpz__lab" style="--d:0.08s">Od státu za 10 let při 500 Kč měsíčně</div><div class="cc-cpz__o" style="--d:0.08s"><span class="cc-cpz__v">12 000 Kč</span></div><div class="cc-cpz__n" style="--d:0.08s"><span class="cc-cpz__v">24 000 Kč<sup>1</sup></span></div>
-      <div class="cc-cpz__lab" style="--d:0.16s">Výběr třetiny vlastních vkladů</div><div class="cc-cpz__o" style="--d:0.16s"><span class="cc-cpz__v is-s">jen mezi 18 a 20 lety</span></div><div class="cc-cpz__n" style="--d:0.16s"><span class="cc-cpz__v">do 36 let</span><span class="cc-cpz__d">po 10 letech spoření, včetně zhodnocení</span></div>
+      <div class="cc-cpz__lab" style="--d:0.16s">Výběr třetiny vlastních vkladů</div><div class="cc-cpz__o" style="--d:0.16s"><span class="cc-cpz__v is-s">jen mezi 18 a 20 lety</span></div><div class="cc-cpz__n" style="--d:0.16s"><span class="cc-cpz__v">do 36 let</span><span class="cc-cpz__d">výběr po 10 letech spoření včetně zhodnocení</span></div>
       <div class="cc-cpz__lab" style="--d:0.24s">Výchozí strategie</div><div class="cc-cpz__o" style="--d:0.24s"><span class="cc-cpz__v is-s">podle dotazníku</span></div><div class="cc-cpz__n" style="--d:0.24s"><span class="cc-cpz__v">životní cyklus</span><span class="cc-cpz__d">v dynamické fázi mohou převažovat akcie</span></div>
-      <div class="cc-cpz__lab" style="--d:0.32s">Poplatky</div><div class="cc-cpz__o" style="--d:0.32s"><span class="cc-cpz__v">max. 1 %</span><span class="cc-cpz__d is-keep">za správu, za zhodnocení až 15 %</span></div><div class="cc-cpz__n is-last" style="--d:0.32s"><span class="cc-cpz__v">max. 0,5 %<sup>2</sup></span><span class="cc-cpz__d">za správu, poplatek za zhodnocení zrušen</span></div>
+      <div class="cc-cpz__lab" style="--d:0.32s">Poplatky</div><div class="cc-cpz__o" style="--d:0.32s"><span class="cc-cpz__v">až 15 %</span><span class="cc-cpz__d is-keep">poplatek z výnosů, za správu až 1 %</span></div><div class="cc-cpz__n is-last" style="--d:0.32s"><span class="cc-cpz__v">0 %</span><span class="cc-cpz__d">poplatek z výnosů zrušen, za správu max. 0,5 %<sup>2</sup></span></div>
     </div>
     <div class="cc-cpz__ml"><div class="cc-cpz__mh"><div>Dnes</div><div class="is-n">Podle návrhu</div></div>
-      <div class="cc-cpz__mg is-first" style="--d:0.00s"><div class="cc-cpz__mk">Příspěvek státu</div><div class="cc-cpz__mv"><div class="cc-cpz__mo"><span class="cc-cpz__v">20 %</span><span class="cc-cpz__d">nejvýš 340 Kč měsíčně</span></div><div class="cc-cpz__mn"><span class="cc-cpz__v">až 40 %</span><span class="cc-cpz__d">z vlastního vkladu, nejvýš 680 Kč měsíčně, do 29 let</span></div></div></div>
-      <div class="cc-cpz__mg" style="--d:0.08s"><div class="cc-cpz__mk">Výběr třetiny vlastních vkladů</div><div class="cc-cpz__mv"><div class="cc-cpz__mo"><span class="cc-cpz__v is-s">jen mezi 18 a 20 lety</span></div><div class="cc-cpz__mn"><span class="cc-cpz__v">do 36 let</span><span class="cc-cpz__d">po 10 letech spoření, včetně zhodnocení</span></div></div></div>
+      <div class="cc-cpz__mg is-first" style="--d:0.00s"><div class="cc-cpz__mk">Příspěvek státu</div><div class="cc-cpz__mv"><div class="cc-cpz__mo"><span class="cc-cpz__v">20 %</span><span class="cc-cpz__d">nejvýš 340 Kč měsíčně</span></div><div class="cc-cpz__mn"><span class="cc-cpz__v">až 40 %</span><span class="cc-cpz__d">z vlastního vkladu (nejvýš 680 Kč měsíčně, do 29 let)</span></div></div></div>
+      <div class="cc-cpz__mg" style="--d:0.08s"><div class="cc-cpz__mk">Výběr třetiny vlastních vkladů</div><div class="cc-cpz__mv"><div class="cc-cpz__mo"><span class="cc-cpz__v is-s">jen mezi 18 a 20 lety</span></div><div class="cc-cpz__mn"><span class="cc-cpz__v">do 36 let</span><span class="cc-cpz__d">výběr po 10 letech spoření včetně zhodnocení</span></div></div></div>
       <div class="cc-cpz__mg" style="--d:0.16s"><div class="cc-cpz__mk">Výchozí strategie</div><div class="cc-cpz__mv"><div class="cc-cpz__mo"><span class="cc-cpz__v is-s">podle dotazníku</span></div><div class="cc-cpz__mn"><span class="cc-cpz__v">životní cyklus</span><span class="cc-cpz__d">v dynamické fázi mohou převažovat akcie</span></div></div></div>
-      <div class="cc-cpz__mg" style="--d:0.24s"><div class="cc-cpz__mk">Poplatky</div><div class="cc-cpz__mv"><div class="cc-cpz__mo"><span class="cc-cpz__v">max. 1 %</span><span class="cc-cpz__d is-keep">za správu, za zhodnocení až 15 %</span></div><div class="cc-cpz__mn"><span class="cc-cpz__v">max. 0,5 %<sup>1</sup></span><span class="cc-cpz__d">za správu, poplatek za zhodnocení zrušen</span></div></div></div>
+      <div class="cc-cpz__mg" style="--d:0.24s"><div class="cc-cpz__mk">Poplatky</div><div class="cc-cpz__mv"><div class="cc-cpz__mo"><span class="cc-cpz__v">až 15 %</span><span class="cc-cpz__d is-keep">poplatek z výnosů, za správu až 1 %</span></div><div class="cc-cpz__mn"><span class="cc-cpz__v">0 %</span><span class="cc-cpz__d">poplatek z výnosů zrušen, za správu max. 0,5 %<sup>1</sup></span></div></div></div>
     </div>
-    <div class="cc-cpz__fn is-d"><sup>1</sup> podle modelového příkladu ČSOB &nbsp;·&nbsp; <sup>2</sup> netýká se alternativních fondů</div>
-    <div class="cc-cpz__fn is-m"><sup>1</sup> netýká se alternativních fondů</div>
+    <div class="cc-cpz__fn is-d"><span><sup>1</sup> podle modelového příkladu ČSOB</span><span><sup>2</sup> netýká se alternativních fondů</span></div>
+    <div class="cc-cpz__fn is-m"><span><sup>1</sup> netýká se alternativních fondů</span></div>
   </div>
 </div>
 <script>
