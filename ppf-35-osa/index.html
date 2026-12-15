@@ -43,6 +43,8 @@
                        2026-12-15  oprava: nezlomitelná mezera za jednopísmennými předložkami a za čísly (byla běžná)
                        2026-12-15  jemnější nápověda (jen nadzvednutí roků tam a zpět), rok bez poskočení při změně
                                    šířky číslic, text se přepne hned bez čekání na dotočení roku (Matt)
+                       2026-12-15  připomínky PPF (Alexej) k textům: 1992 průmyslové podniky, 2002 prodej Novy CME,
+                                   2011 „převážně“ online, 2015 operátor O2, 2018 trolejbusy
      ============================================================ -->
 <style>
   @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
@@ -291,16 +293,16 @@ var CFG = {
   cats: { finance: 'finance', telekomunikace: 'telekomunikace', media: 'média', doprava: 'doprava a průmysl', skupina: 'skupina' },
   items: [
     { y: '1991', c: 'finance', h: 'Začátek', t: 'Petr Kellner se společníky zakládá firmu, která se chystá na kupónovou privatizaci.' },
-    { y: '1992', c: 'finance', h: 'Kupónová privatizace', t: 'Fondům PPF svěřilo body přes 186 tisíc lidí. Fondy pak měly podíly ve 202 firmách.' },
+    { y: '1992', c: 'finance', h: 'Kupónová privatizace', t: 'Fondům PPF svěřilo body přes 186 tisíc lidí. Fondy pak měly podíly ve 202 firmách, převážně průmyslových podnicích.' },
     { y: '1997', c: 'finance', h: 'Home Credit', t: 'Z malé leasingové firmy vzniká společnost pro spotřebitelské úvěry.' },
     { y: '2000', c: 'finance', h: 'Česká pojišťovna', t: 'PPF získává v pojišťovně většinu a o rok později devadesát procent.' },
     { y: '2001', c: 'finance', h: 'PPF banka', t: 'PPF kupuje většinu v bance, kterou do té doby ovládalo hlavní město Praha.' },
-    { y: '2002', c: 'media', h: 'TV Nova', t: 'PPF přebírá kontrolu nad TV Nova.' },
+    { y: '2002', c: 'media', h: 'TV Nova', t: 'PPF přebírá kontrolu nad TV Nova, kterou za dva roky prodává americké mediální společnosti CME.' },
     { y: '2007', c: 'finance', h: 'Home Credit v Číně', t: 'Home Credit začíná půjčovat v Číně.' },
-    { y: '2011', c: 'finance', h: 'Air Bank', t: 'Vzniká nová banka zaměřená na online bankovnictví.' },
+    { y: '2011', c: 'finance', h: 'Air Bank', t: 'Vzniká nová banka zaměřená převážně na online bankovnictví.' },
     { y: '2014', c: 'telekomunikace', h: 'O2', t: 'PPF kupuje operátory O2 Czech Republic a O2 Slovakia.' },
-    { y: '2015', c: 'telekomunikace', h: 'Cetin', t: 'Infrastruktura se odděluje od operátora, vzniká Cetin.' },
-    { y: '2018', c: 'doprava', h: 'Škoda Transportation', t: 'Návrat k průmyslu. PPF kupuje plzeňského výrobce tramvají a vlaků.' },
+    { y: '2015', c: 'telekomunikace', h: 'Cetin', t: 'Infrastruktura se odděluje od operátora O2, vzniká Cetin.' },
+    { y: '2018', c: 'doprava', h: 'Škoda Transportation', t: 'Návrat k průmyslu. PPF kupuje plzeňského výrobce tramvají, trolejbusů a vlaků.' },
     { y: '2019', c: 'doprava', h: 'Mýto', t: 'Konsorcium s CzechToll ze skupiny PPF vyhrává zakázku na nový mýtný systém v Česku.' },
     { y: '2020', c: 'media', h: 'CME', t: 'PPF dokončuje převzetí mediální skupiny CME a TV Nova se do skupiny vrací.' },
     { y: '2021', c: 'skupina', h: 'Odchod zakladatele', t: 'Petr Kellner umírá při nehodě vrtulníku. Vedení přebírá Ladislav Bartoníček.' },
