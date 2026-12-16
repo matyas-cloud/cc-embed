@@ -12,7 +12,7 @@
      Vložení:          komponenta Iframe ve speciálu, celý tag <iframe src="…" title="…">
      Formát:           časová osa podle Het Slotervaart. Velký rok (Bodoni Moda), nad ním obor jen slovem v barvě
                        oboru, titulek milníku, krátký text, kaligrafické šipky. Vpravo kresba na průhledném pozadí
-                       se zlatým rámečkem s useknutými rohy. Dole 16 záložek (rok a linka), aktivní linka se plní
+                       se zlatým rámečkem s useknutými rohy. Dole 17 záložek (rok a linka), aktivní linka se plní
                        zlatou, předchozí jsou světlejší; (i) se zdroji vpravo dole. První obrazovka je rok 1991.
      Pohyb:            přepnutí milníku: linka záložky se naplní a měnící se číslice roku odrolují jako počítadlo
                        (0,6 s); šířka každé číslice se přitom plynule přelije ze staré na novou, rok neposkočí.
@@ -35,7 +35,7 @@
      Měření (cc-measure v2): cc_embed_view při 30 %, cc_embed_interact = první ťuk na záložku, šipku nebo „i“, švih,
                        případně šipka na klávesnici; cc_embed_complete = čtenář sám došel na rok 2026 a cestou
                        prošel aspoň tři milníky.
-     Data:             16 milníků podle zadání claude/ppf-special/zadani-casova-osa.md (PPF, Historie skupiny;
+     Data:             17 milníků podle zadání claude/ppf-special/zadani-casova-osa.md (PPF, Historie skupiny;
                        tisková zpráva PPF ze 6. 10. 2026 k Arvum).
      Historie:         2026-12-14  první ostrá verze podle finálního náhledu (Het Slotervaart × hlavička speciálu)
                        2026-12-15  klidnější přepnutí (rok odroluje, zbytek se objeví naráz), pevná výška textu,
@@ -45,6 +45,9 @@
                                    šířky číslic, text se přepne hned bez čekání na dotočení roku (Matt)
                        2026-12-15  připomínky PPF (Alexej) k textům: 1992 průmyslové podniky, 2002 prodej Novy CME,
                                    2011 „převážně“ online, 2015 operátor O2, 2018 trolejbusy
+                       2026-12-16  úpravy PPF: 2002 prodej Novy za tři roky, 2014 aktiva od Telefónica, 2019 mýto
+                                   v provozu; nový milník 2022 Odchod z Ruska (znění podle CC a tiskové zprávy PPF
+                                   z 6. 9. 2022), 17 záložek
      ============================================================ -->
 <style>
   @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
@@ -297,20 +300,21 @@ var CFG = {
     { y: '1997', c: 'finance', h: 'Home Credit', t: 'Z malé leasingové firmy vzniká společnost pro spotřebitelské úvěry.' },
     { y: '2000', c: 'finance', h: 'Česká pojišťovna', t: 'PPF získává v pojišťovně většinu a o rok později devadesát procent.' },
     { y: '2001', c: 'finance', h: 'PPF banka', t: 'PPF kupuje většinu v bance, kterou do té doby ovládalo hlavní město Praha.' },
-    { y: '2002', c: 'media', h: 'TV Nova', t: 'PPF přebírá kontrolu nad TV Nova, kterou za dva roky prodává americké mediální společnosti CME.' },
+    { y: '2002', c: 'media', h: 'TV Nova', t: 'PPF přebírá kontrolu nad TV Nova, kterou za tři roky prodává americké mediální společnosti CME.' },
     { y: '2007', c: 'finance', h: 'Home Credit v Číně', t: 'Home Credit začíná půjčovat v Číně.' },
     { y: '2011', c: 'finance', h: 'Air Bank', t: 'Vzniká nová banka zaměřená převážně na online bankovnictví.' },
-    { y: '2014', c: 'telekomunikace', h: 'O2', t: 'PPF kupuje operátory O2 Czech Republic a O2 Slovakia.' },
+    { y: '2014', c: 'telekomunikace', h: 'O2', t: 'PPF kupuje telekomunikační aktiva v Česku a na Slovensku od španělského operátora Telefónica.' },
     { y: '2015', c: 'telekomunikace', h: 'Cetin', t: 'Infrastruktura se odděluje od operátora O2, vzniká Cetin.' },
     { y: '2018', c: 'doprava', h: 'Škoda Transportation', t: 'Návrat k průmyslu. PPF kupuje plzeňského výrobce tramvají, trolejbusů a vlaků.' },
-    { y: '2019', c: 'doprava', h: 'Mýto', t: 'Konsorcium s CzechToll ze skupiny PPF vyhrává zakázku na nový mýtný systém v Česku.' },
+    { y: '2019', c: 'doprava', h: 'Mýto', t: 'Konsorcium s CzechToll ze skupiny PPF začíná provozovat nový mýtný systém v Česku.' },
     { y: '2020', c: 'media', h: 'CME', t: 'PPF dokončuje převzetí mediální skupiny CME a TV Nova se do skupiny vrací.' },
     { y: '2021', c: 'skupina', h: 'Odchod zakladatele', t: 'Petr Kellner umírá při nehodě vrtulníku. Vedení přebírá Ladislav Bartoníček.' },
+    { y: '2022', c: 'finance', h: 'Odchod z Ruska', t: 'PPF a Home Credit dokončují prodej ruské Home Credit & Finance Bank. Znamená to odchod PPF a skupiny Home Credit z ruského bankovního trhu.' },
     { y: '2025', c: 'skupina', h: 'Nové vedení a Oneplay', t: 'Skupinu od července vedou dva co-CEO, Kateřina Jirásková a Didier Stoessel. O2 a TV Nova spouštějí Oneplay.' },
     { y: '2026', c: 'skupina', h: 'Zpátky v Praze', t: 'Od 1. dubna sídlí PPF v Praze. V říjnu získala licenci ČNB vlastní investiční společnost Arvum.' }
   ],
   src: [
-    'Zdroj: PPF, Historie skupiny; tisková zpráva PPF ze 6. 10. 2026.',
+    'Zdroj: PPF, Historie skupiny; tiskové zprávy PPF ze 6. 9. 2022 a 6. 10. 2026.',
     'Ilustrace jsou ilustrační, vytvořené s pomocí AI.'
   ]
 };
@@ -359,7 +363,7 @@ var CFG = {
   bindTap(prev, function(){ go(cur - 1, true); });
   bindTap(next, function(){ go(cur + 1, true); });
   Q('[data-srcbody]').innerHTML = CFG.src.map(function(s){ return '<p>' + esc(s) + '</p>'; }).join('');
-  Q('[data-sr]').innerHTML = '<p>' + esc(CFG.title) + ', šestnáct milníků skupiny.</p><ol>' + I.map(function(it){
+  Q('[data-sr]').innerHTML = '<p>' + esc(CFG.title) + ', sedmnáct milníků skupiny.</p><ol>' + I.map(function(it){
     return '<li>' + esc(it.y + ' (' + CFG.cats[it.c] + '), ' + it.h + ': ' + it.t) + '</li>'; }).join('') + '</ol>';
 
   /* rok, záložky a šipky (hned po kliknutí) */
