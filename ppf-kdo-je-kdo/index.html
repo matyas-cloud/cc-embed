@@ -22,7 +22,7 @@
                        (0,5 s) a odhalí víc fotky, obličej se nezvětšuje. Popisek má pevnou šířku karty, při
                        zavírání se nezalamuje, karta ho ořízne; objeví se až po rozšíření (zpoždění 0,32 s).
      Ovládání:         ťuk/klik na portrét, švih do strany o jednoho člověka, šipky ← → na klávesnici, „i“ se zdroji.
-     Barvy:            podle hlavičky speciálu od grafika (modrý přechod a diagonální světla, zlatá z vlnek
+     Barvy:            pozadí jednolitá modrá PPF #002c5a jako na ppf.eu (od 16. 12.), zlatá z vlnek
                        #ffd79c → #e6c161 → #b98a33). Jména písmem Bodoni Moda.
      Měření (cc-measure v2): cc_embed_view při 30 %, cc_embed_interact = první ťuk na portrét nebo „i“, švih,
                        případně šipka na klávesnici; cc_embed_complete není (prvek nemá závěrečnou obrazovku).
@@ -42,6 +42,7 @@
                                    předložkami a za čísly (byla běžná)
                        2026-12-16  úpravy PPF: Kellnerová „přibližně dvě třetiny“, Semotan „přes deset let“ v J&T
                        2026-12-16  logo PPF podle oficiální značky od klienta (rámeček s písmeny nahoře, ne centrované)
+                       2026-12-16  pozadí jednolitá modrá #002c5a bez přechodu a pruhů; logo Air Bank větší (1,45 → 1,75)
      ============================================================ -->
 <style>
   @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
@@ -178,9 +179,7 @@ function ccMeasure(id, root){
   --gold:#e6c161; --g-line:linear-gradient(135deg,#ffd79c 0%,#e6c161 30%,#b98a33 62%,#e6c161 100%); --cream:#fbf9f5;
   box-sizing:border-box; margin:0; border:0; border-radius:0; height:100vh; padding:20px 24px 12px; display:flex; flex-direction:column; gap:14px;
   overflow:hidden; position:relative; color:var(--cream); font:400 14px/1.5 Poppins,system-ui,sans-serif;
-  background:linear-gradient(122deg,rgba(255,255,255,0) 58%,rgba(255,255,255,.035) 58%,rgba(255,255,255,.035) 71%,rgba(255,255,255,0) 71%),
-    linear-gradient(122deg,rgba(255,255,255,0) 78%,rgba(255,255,255,.03) 78%,rgba(255,255,255,.03) 86%,rgba(255,255,255,0) 86%),
-    linear-gradient(32deg,#022b5c 0%,#022a57 40%,#0c1f3c 78%,#0e1b33 100%);
+  background:#002c5a;
 }
 .cc-kk>*{position:relative}
 .cc-kk .cc-kk__h{margin:0;font:400 34px/1.05 'Bodoni Moda',Georgia,serif;letter-spacing:-.01em;color:var(--cream)}
@@ -262,7 +261,7 @@ function ccMeasure(id, root){
 var CFG = {
   title: 'Kdo je kdo',
   /* výška loga v bílém štítku podle tvaru loga (násobek 16 px) */
-  logos: { 'ppf': .95, 'air-bank': 1.45, 'ppf-banka': 1.4, 'yettel-bank': .9, 'clearbank': .8, 'arvum': .9 },
+  logos: { 'ppf': .95, 'air-bank': 1.75, 'ppf-banka': 1.4, 'yettel-bank': .9, 'clearbank': .8, 'arvum': .9 },
   people: [
     { id: 'kellnerova', n: 'Renáta Kellnerová', f: 'většinová majitelka PPF', l: 'ppf',
       t: 'Po smrti manžela Petra Kellnera v roce 2021 se stala většinovou akcionářkou PPF. Drží přibližně dvě třetiny skupiny, zbytek mají její tři dcery.' },
