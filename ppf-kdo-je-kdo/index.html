@@ -32,6 +32,7 @@
                        (ČTK, CzechCrunch, E15, MZ ČR, web nadace), k ověření autorem speciálu.
      Portréty:         soubory od Matta (PPF a banky), výřez a tónování skriptem pipeline.py, bez úprav obličeje.
      Loga:             SVG z oficiálních webů firem (ppf.eu, airbank.cz, ppfbanka.cz, yettelbank.rs, clear.bank, arvum.cz).
+                       PPF: oficiální značka od PPF (bílý rámeček, písmena v pevné poloze), písmena #002c5a, bez štítku.
      Historie:         2026-12-14  první ostrá verze podle finálního náhledu (OSAIC × hlavička speciálu),
                                    nevybrané portréty černobíle podle Matta
                        2026-12-15  jméno, funkce a medailon v kartě pod fotkou místo černého boxu (varianta C),
@@ -40,6 +41,7 @@
                                    Fremuth, Bogdanović, Fairless), oprava nezlomitelné mezery za jednopísmennými
                                    předložkami a za čísly (byla běžná)
                        2026-12-16  úpravy PPF: Kellnerová „přibližně dvě třetiny“, Semotan „přes deset let“ v J&T
+                       2026-12-16  logo PPF podle oficiální značky od klienta (rámeček s písmeny nahoře, ne centrované)
      ============================================================ -->
 <style>
   @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
@@ -235,6 +237,11 @@ function ccMeasure(id, root){
 .cc-kk.is-narrow .cc-kk__cm{margin-top:8px;padding-top:8px}
 .cc-kk.is-narrow .cc-kk__logo{height:30px;padding:0 10px;left:10px;top:10px}
 .cc-kk.is-narrow .cc-kk__logo img{height:calc(var(--lh,1) * 13px)}
+/* PPF: oficiální značka je sama bílý rámeček s písmeny v pevné poloze nahoře, bez štítku a bez centrování */
+.cc-kk__logo--box{padding:0;background:none;border-radius:0;height:auto}
+.cc-kk__logo--box img{height:46px}
+.cc-kk.is-narrow .cc-kk__logo--box{padding:0;height:auto}
+.cc-kk.is-narrow .cc-kk__logo--box img{height:40px}
 .cc-kk.is-tight .cc-kk__h{font-size:24px}
 @media (prefers-reduced-motion:reduce){.cc-kk.is-hint .cc-kk__p,.cc-kk.is-hint .cc-kk__track{animation:none}}
 </style>
@@ -316,7 +323,7 @@ var CFG = {
     b.type = 'button'; b.className = 'cc-kk__p';
     b.setAttribute('aria-label', p.n + ', ' + p.f);
     b.innerHTML = '<img src="img/' + p.id + '.webp" alt="" decoding="async">' +
-      '<span class="cc-kk__logo"><img src="img/loga/' + p.l + '.svg" alt="" style="--lh:' + CFG.logos[p.l] + '"></span>' +
+      '<span class="cc-kk__logo' + (p.l === 'ppf' ? ' cc-kk__logo--box' : '') + '"><img src="img/loga/' + p.l + '.svg" alt="" style="--lh:' + CFG.logos[p.l] + '"></span>' +
       '<span class="cc-kk__cap" aria-hidden="true"><span class="cc-kk__cn">' + esc(ty(p.n)) + '</span><span class="cc-kk__cf">' + esc(ty(p.f)) +
       '</span><span class="cc-kk__cm">' + esc(ty(p.t)) + '</span></span>';
     bindTap(b, function(){ if(Date.now() - lastSwipe < 450) return; go(i); });
