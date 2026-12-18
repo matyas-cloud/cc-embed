@@ -34,6 +34,8 @@
                        2026-12-18  karta se vejde u všech krajů (dřív přetékala u delších názvů a shrnutí), měřáky bez ikon
                        a bez druhé osy „14. místo – 1. místo“, tečka místo jezdce, rychlejší vstup, čísla v mapě
                        uprostřed krajů, zvětšená Praha. Texty a data beze změny.
+                       2026-12-18  rohy desky bez zaoblení: komponenta Iframe na cc.cz dává rámu hranatý stín
+                       (.b-special-post-iframe__inner), zaoblená deska v něm nechávala bílé cípy. Jinak beze změny.
      ============================================================ -->
 <style>
   @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
@@ -195,7 +197,7 @@ function ccMeasure(id, root){
   --title:26px; --name:21px; --rank:30px; --note:14px; --mn:13px; --mr:18px; --row:7px; --sc:1; --mapw:100%;
   box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:var(--vgap,16px);
   height:100vh;margin:0;overflow:hidden;padding:var(--pt,30px) var(--px,32px) var(--pb,24px);
-  background:var(--bg);border-radius:15px;color:var(--ink);font-family:var(--cc-display);
+  background:var(--bg);border-radius:0;color:var(--ink);font-family:var(--cc-display);
 }
 .cc-kr .cc-kr__info{position:absolute;right:20px;top:20px;width:28px;height:28px;padding:0;border:1.5px solid var(--mut);border-radius:50%;
   background:transparent;color:var(--mut);font:700 13px/1 var(--cc-display);cursor:pointer;touch-action:manipulation;z-index:2;}

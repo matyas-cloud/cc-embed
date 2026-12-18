@@ -11,16 +11,23 @@
      Umístění v repu:  cc-embed/sporitelna-financovani/index.html + logo-cs-bila.svg vedle (písmo z ../fonts/)
      Vložení:          komponenta Iframe ve speciálu, celý tag <iframe src="…" title="…">
      Místo v textu:    kapitola 4 „Cizí peníze“, místo výčtu 500 000 / 5 000 000 / 50 000 000 Kč
-     Formát:           tři modelínové sloupce podle výše úvěru. Nad sloupcem částka, obecný název a logo
-                       Spořitelny s názvem produktu. Najetí myší (na dotyku ťuknutí, z klávesnice fokus)
-                       sloupec nadzvedne, zmodrá a ukáže v něm jednu větu, co banka chce.
-     Rám:              na šířku věta přímo ve sloupci; na výšku (a kdykoli se věta do nejmenšího sloupce
-                       nevejde) se věta ukáže v rezervovaném řádku pod grafem. Výšku sloupců počítá fit()
-                       z volného místa, písmo se zmenšuje smyčkou --sc do podlah čitelnosti.
-     Pohyb:            nadpis po slovech, sloupce vyrostou zleva s pružným přestřelem, popisky naskočí po nich
-                       (IntersectionObserver, pojistka 6 s). Najetí: nadzvednutí a modrá. Omezený pohyb bez animací.
-     Měření (cc-measure v2): cc_embed_view při 30 %, cc_embed_interact = první najetí myší na sloupec, ťuknutí
-                       na sloupec nebo „i“; cc_embed_complete žádné (přehled, ne kroky).
+     Formát:           statická infografika, tři stupně podle výše úvěru jako tři světlé lesklé sloupce na jedné lince,
+                       stejná kresba a poměry výšek jako v první ostré verzi (mockup v7). U každého stupně název,
+                       částka v modré, logo Spořitelny s názvem produktu a vysvětlivka, co banka chce: na šířku celá
+                       (CFG.cols[].punch), na výšku zkrácená na jednu větu (CFG.cols[].short). Všechno je vidět pořád,
+                       nic se neotvírá najetím ani ťuknutím.
+     Rám:              na šířku tři sloupce (nejvýš 160 px, ve vyšších rámech do 200 px) na společné lince, pod ní
+                       texty v jedné ose, řádek s produktem je všude stejně vysoký. Přebytek výšky se dělí mezi
+                       okraje a sloupce, pod nadpisem nezůstává díra. Na výšku tři řádky: text vlevo, sloupec vpravo
+                       stojí na lince pod řádkem. Nadpis je vždy na dva řádky a tak velký, jak dovolí šířka (první
+                       řádek míjí tlačítko „i“). Rámy na výšku širší než 430 px se zvětšují úměrně (do 1,4×).
+                       fit() počítá výšku sloupců z volného místa a písmo zmenšuje do podlah čitelnosti.
+                       Deska nemá zaoblené rohy: komponenta Iframe na cc.cz dává rámu hranatý stín
+                       (.b-special-post-iframe__inner), zaoblená deska v něm nechávala bílé cípy.
+     Pohyb:            texty stojí hned, sloupce najedou jedním pohybem za 0,3 s (IntersectionObserver,
+                       pojistka 6 s). Jinak se nic nehýbe. Omezený pohyb bez animací.
+     Měření (cc-measure v2): cc_embed_view při 30 %, cc_embed_interact = ťuknutí na „i“; cc_embed_complete žádné
+                       (přehled, ne kroky).
      Texty:            objekt CFG ve skriptu.
      Data:             modelové situace z textu speciálu (500 000 Kč „Automat“, 5 mil. Kč investiční úvěr,
                        50 mil. Kč individuálně strukturovaný korporátní úvěr). Názvy produktů podle csas.cz;
@@ -28,6 +35,14 @@
      Historie:         2026-12-08  první ostrá verze podle mockupu v7 (Claude Design, stránka „Verze 7“)
                        2026-12-09  texty podle Mattových úprav (doc „Spořitelna – texty prvků“): nadpis „…půjčit…“,
                        tři hlášky, zdroj
+                       2026-12-18  postaveno znovu jako statická infografika: texty v jedné ose, vysvětlivky vidět
+                       u všech tří stupňů, nic se neotvírá. Pryč je nápověda „Ťukněte / Najeďte na sloupec.“.
+                       Částky, názvy, hlášky a zdroj beze změny.
+                       2026-12-18  po Mattových připomínkách: nadpis větší a s víc místem, na výšku krátké vysvětlivky
+                       (short). Krátké vysvětlivky jsou zkrácení schválených hlášek, ne nový obsah; znění potvrdit.
+                       Na šířku a pro čtečky zůstávají celé. Kresba zůstává z první verze (světlé lesklé
+                       sloupce), hromádky mincí ani ploché sloupce se nepoužily. Rohy desky bez zaoblení kvůli
+                       hranatému stínu rámu na cc.cz.
      ============================================================ -->
 <style>
   @font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
@@ -162,8 +177,7 @@ function ccMeasure(id, root){
 <div class="cc-sr" data-sr></div>
 <button type="button" class="cc-fi__info" data-info aria-expanded="false" aria-controls="cc-fi-src" aria-label="Zdroje">i</button>
 <h2 class="cc-fi__title" data-title aria-hidden="true"></h2>
-<div class="cc-fi__chart" data-chart></div>
-<p class="cc-fi__slot" data-slot aria-hidden="true"></p>
+<div class="cc-fi__tiers" data-chart aria-hidden="true"></div>
 <div class="cc-fi__src" id="cc-fi-src" role="dialog" aria-modal="true" aria-labelledby="cc-fi-src-t" hidden>
   <button type="button" class="cc-fi__close" data-close aria-label="Zavřít">×</button>
   <p class="cc-fi__srct" id="cc-fi-src-t" data-srct></p>
@@ -173,61 +187,59 @@ function ccMeasure(id, root){
 <style>
 .cc-embed.cc-fi{
   --ink:#111111; --mut:#5A6170; --blue:#1F63D8; --bg:#F4F5F7; --line:#D5D9E0;
-  --title:32px; --amt:30px; --gen:15px; --prod:12px; --punch:15px; --hint:12px; --bh:200px; --gap:24px;
+  --title:32px; --amt:30px; --gen:15px; --prod:12px; --note:13px; --bh:200px; --gap:24px;
   box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:var(--vgap,18px);
   height:100vh;margin:0;overflow:hidden;padding:var(--pt,36px) var(--px,32px) var(--pb,22px);
-  background:var(--bg);border-radius:15px;color:var(--ink);font-family:var(--cc-display);
+  background:var(--bg);border-radius:0;color:var(--ink);font-family:var(--cc-display);
 }
 .cc-fi .cc-fi__info{position:absolute;right:20px;top:20px;width:28px;height:28px;padding:0;border:1.5px solid var(--mut);border-radius:50%;
   background:transparent;color:var(--mut);font:700 13px/1 var(--cc-display);cursor:pointer;touch-action:manipulation;z-index:2;}
 .cc-fi .cc-fi__title{flex:0 0 auto;margin:0;padding-right:40px;text-wrap:balance;font:700 var(--title)/1.12 var(--cc-display);color:var(--ink);letter-spacing:-.01em;}
-.cc-fi .cc-fi__title .is-acc{color:var(--blue);}
-.cc-fi .cc-fi__w{display:inline-block;}
+.cc-fi .cc-fi__title .is-acc{display:block;color:var(--blue);}
 
-.cc-fi .cc-fi__chart{position:relative;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));
-  gap:var(--gap);align-items:end;padding-top:12px;}
-.cc-fi .cc-fi__chart::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:1px;background:var(--line);}
-.cc-fi .cc-fi__col{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;height:100%;
-  padding:0;margin:0;border:0;background:transparent;font:inherit;color:var(--ink);cursor:pointer;text-align:center;
-  touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
-.cc-fi .cc-fi__col:focus-visible{outline:none;}
-.cc-fi .cc-fi__col:focus-visible .cc-fi__bar{outline:3px solid var(--blue);outline-offset:3px;}
-.cc-fi .cc-fi__labs{display:flex;flex-direction:column;align-items:center;max-width:100%;}
-.cc-fi .cc-fi__amt{font:700 var(--amt)/1 var(--cc-display);white-space:nowrap;letter-spacing:-.01em;}
-.cc-fi .cc-fi__gen{margin:5px 0 9px;font:600 var(--gen)/1.25 var(--cc-display);}
-.cc-fi .cc-fi__cs{display:inline-flex;align-items:center;gap:7px;max-width:100%;margin-bottom:14px;}
-.cc-fi .cc-fi__logo{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:32px;height:20px;border-radius:6px;background:var(--blue);}
-.cc-fi .cc-fi__logo img{display:block;width:25px;height:auto;}
-.cc-fi .cc-fi__prod{min-width:0;font:600 var(--prod)/1.2 var(--cc-display);color:var(--mut);text-align:left;}
-.cc-fi .cc-fi__grow{display:block;align-self:stretch;transform-origin:50% 100%;}
-.cc-fi .cc-fi__bar{display:flex;flex-direction:column;height:calc(var(--bh) * var(--r));box-sizing:border-box;overflow:hidden;
-  padding:16px 14px;border-radius:24px 24px 6px 6px;background:linear-gradient(90deg, #D9DEE6 0%, #FFFFFF 30%, #F2F4F8 64%, #CDD4DD 100%);
-  box-shadow:0 10px 20px rgba(27,42,74,.12), inset 0 2px 0 rgba(255,255,255,.9);
-  transition:transform .4s cubic-bezier(.34,1.56,.64,1), box-shadow .4s cubic-bezier(.16,1,.3,1);}
-.cc-fi .cc-fi__col.is-open .cc-fi__bar{background:linear-gradient(90deg, #2A63CF 0%, #8FB4F5 28%, #3D78E0 62%, #1A50B6 100%);transform:translateY(-8px);
-  box-shadow:0 22px 30px rgba(27,42,74,.22), inset 0 2px 0 rgba(255,255,255,.35);}
-.cc-fi .cc-fi__punch{display:none;margin:0;font:600 var(--punch)/1.4 var(--cc-display);color:#fff;text-align:left;}
-.cc-fi .cc-fi__col.is-open .cc-fi__punch{display:block;animation:ccFiIn .45s cubic-bezier(.16,1,.3,1) both;}
-.cc-fi.is-slot .cc-fi__col.is-open .cc-fi__punch{display:none;}
-.cc-fi.is-measure .cc-fi__punch{display:block !important;visibility:hidden;animation:none !important;}
-.cc-fi .cc-fi__slot{flex:0 0 auto;margin:0;font:400 var(--hint)/1.4 var(--cc-display);color:var(--mut);}
-.cc-fi.is-slot .cc-fi__slot{min-height:calc(var(--punch) * 1.4 * var(--slotl,3));font-size:var(--punch);font-weight:600;color:var(--ink);}
-.cc-fi.is-slot .cc-fi__slot.is-hint{font-weight:400;color:var(--mut);font-size:var(--hint);}
-.cc-fi .cc-fi__slot.is-new{animation:ccFiIn .4s cubic-bezier(.16,1,.3,1) both;}
+/* statická infografika: tři stupně úvěru jako tři ploché sloupce na jedné lince.
+   Na šířku tři sloupce textu pod společnou linkou, na výšku tři řádky. Texty stojí v jedné ose, nic se neotvírá. */
+.cc-fi .cc-fi__tiers{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));align-content:end;}
+.cc-fi .cc-fi__tier{display:flex;flex-direction:column;min-width:0;}
+.cc-fi .cc-fi__art{display:flex;align-items:flex-end;height:var(--arth,180px);padding-right:var(--gap);border-bottom:2px solid var(--line);}
+/* sloupec ve stylu živé verze (mockup v7): světlý lesklý válec se zaobleným vrškem a měkkým stínem */
+.cc-fi .cc-fi__pil{display:block;flex:0 1 auto;width:100%;max-width:calc(var(--pilh,150px) * 1.5);height:calc(var(--pilh,150px) * var(--r,1));border-radius:24px 24px 6px 6px;
+  background:linear-gradient(90deg, #D9DEE6 0%, #FFFFFF 30%, #F2F4F8 64%, #CDD4DD 100%);box-shadow:0 10px 20px rgba(27,42,74,.12), inset 0 2px 0 rgba(255,255,255,.9);}
+.cc-fi .cc-fi__txt{display:flex;flex-direction:column;align-items:flex-start;padding:16px var(--gap) 0 0;}
+.cc-fi .cc-fi__gen{font:600 var(--gen)/1.25 var(--cc-display);color:var(--ink);}
+.cc-fi .cc-fi__amt{margin-top:1px;font:700 var(--amt)/1.08 var(--cc-display);letter-spacing:-.02em;white-space:nowrap;color:var(--blue);}
+.cc-fi .cc-fi__cs{display:flex;align-items:center;gap:8px;min-height:var(--csh,0px);margin:10px calc(var(--gap) * -1) 0 0;}
+.cc-fi .cc-fi__logo{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:36px;height:22px;border-radius:6px;background:var(--blue);}
+.cc-fi .cc-fi__logo img{display:block;width:28px;height:auto;}
+.cc-fi .cc-fi__prod{min-width:0;font:600 var(--prod)/1.25 var(--cc-display);color:var(--ink);text-wrap:balance;}
+.cc-fi .cc-fi__note{display:block;margin:10px 0 0;padding-right:var(--gap);font:400 var(--note)/1.45 var(--cc-display);color:#2B3140;text-wrap:pretty;}
+.cc-fi .cc-fi__nshort{display:none;}
 
-.cc-fi.is-narrow .cc-fi__cs{flex-direction:column;gap:5px;margin-bottom:10px;}
-.cc-fi.is-narrow .cc-fi__prod{text-align:center;}
-.cc-fi.is-narrow .cc-fi__gen{margin:4px 0 7px;}
-.cc-fi.is-narrow .cc-fi__bar{border-radius:16px 16px 4px 4px;padding:10px;}
+.cc-fi.is-narrow .cc-fi__tiers{display:flex;flex-direction:column;justify-content:center;}
+.cc-fi.is-narrow .cc-fi__tier{display:grid;grid-template-columns:minmax(0, 1fr) auto;grid-template-rows:auto auto;column-gap:14px;
+  padding:var(--rowp,12px) 0;border-bottom:2px solid var(--line);}
+.cc-fi.is-narrow .cc-fi__art{grid-column:2;grid-row:1 / span 2;align-self:end;height:auto;padding:0;border:0;margin-bottom:calc(var(--rowp,12px) * -1);}
+.cc-fi.is-narrow .cc-fi__pil{width:var(--pilw,56px);max-width:none;border-radius:calc(var(--pilw,56px) * .27) calc(var(--pilw,56px) * .27) 4px 4px;box-shadow:0 6px 12px rgba(27,42,74,.12), inset 0 2px 0 rgba(255,255,255,.9);}
+.cc-fi.is-narrow .cc-fi__txt{grid-column:1;grid-row:1;padding:0;}
+.cc-fi.is-narrow .cc-fi__cs{min-height:0;margin:7px 0 0;}
+.cc-fi.is-narrow .cc-fi__note{grid-column:1;grid-row:2;margin-top:7px;padding:0;}
+.cc-fi.is-narrow .cc-fi__nfull{display:none;}
+.cc-fi.is-narrow .cc-fi__nshort{display:inline;}
 .cc-fi.is-narrow .cc-fi__info{right:14px;top:14px;}
+.cc-fi.is-narrow .cc-fi__title{padding-right:0;}
+.cc-fi.is-narrow .cc-fi__logo{width:calc(36px * var(--up,1));height:calc(22px * var(--up,1));}
+.cc-fi.is-narrow .cc-fi__logo img{width:calc(28px * var(--up,1));}
+.cc-fi.is-narrow .cc-fi__title .is-lead,.cc-fi.is-narrow .cc-fi__title .is-acc{display:block;width:max-content;white-space:nowrap;}
+.cc-fi.is-meas .cc-fi__pil{height:0;}
+/* nejmenší rámy: těsnější řádky */
+.cc-fi.is-tight .cc-fi__tier{column-gap:10px;}
+.cc-fi.is-tight .cc-fi__note{margin-top:5px;line-height:1.38;}
 
-@keyframes ccFiIn{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
-@keyframes ccFiGrow{0%{transform:scaleY(0)}60%{transform:scaleY(1.1)}80%{transform:scaleY(.97)}100%{transform:scaleY(1)}}
-.cc-fi.is-pre .cc-fi__grow{transform:scaleY(0);}
-.cc-fi.is-pre .cc-fi__labs,.cc-fi.is-pre .cc-fi__w{opacity:0;}
-.cc-fi.is-in .cc-fi__grow{animation:ccFiGrow .9s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d);}
-.cc-fi.is-in .cc-fi__labs{animation:ccFiIn .55s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d2);}
-.cc-fi.is-in .cc-fi__w{animation:ccFiIn .55s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d);}
+/* vstup: sloupce najedou jedním pohybem (0,3 s), texty stojí hned */
+@keyframes ccFiRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cc-fi.is-pre .cc-fi__pil{opacity:0;}
+.cc-fi.is-in .cc-fi__pil{animation:ccFiRise .3s cubic-bezier(.16,1,.3,1) both;}
+@media (prefers-reduced-motion:reduce){.cc-fi .cc-fi__pil{animation:none!important}}
 
 .cc-fi .cc-fi__src{position:absolute;right:12px;top:56px;left:12px;z-index:5;max-height:calc(100% - 68px);
   display:flex;flex-direction:column;padding:18px 20px 16px;background:#fff;border-radius:12px;box-shadow:0 14px 36px rgba(20,30,50,.18);}
@@ -246,14 +258,15 @@ var CFG = {
   titleAccent: 'co za to bude banka chtít?',
   cols: [
     { amount: '500 tis. Kč', general: 'Malá půjčka', product: 'Úvěr bez prokazování účelu', r: .52,
-      punch: 'Peníze můžete mít do pár dnů. Banka se dívá hlavně na to, jaký máte na účtu obrat.' },
+      punch: 'Peníze můžete mít do pár dnů. Banka se dívá hlavně na to, jaký máte na účtu obrat.',
+      short: 'Banka se dívá hlavně na obrat na účtu.' },
     { amount: '5 mil. Kč', general: 'Půjčka na rozvoj', product: 'Investiční úvěr', r: .76,
-      punch: 'Zástavou bývá přímo stroj nebo nemovitost, které si za úvěr pořizujete. Část investice zaplatíte z vlastního.' },
+      punch: 'Zástavou bývá přímo stroj nebo nemovitost, které si za úvěr pořizujete. Část investice zaplatíte z vlastního.',
+      short: 'Zástavou bývá kupovaný stroj nebo nemovitost.' },
     { amount: '50 mil. Kč', general: 'Financování', product: 'Účelový investiční úvěr', r: 1,
-      punch: 'Banka vyžaduje podrobný byznys plán, aby si ověřila, že firma bude mít na splátky i za několik let.' }
+      punch: 'Banka vyžaduje podrobný byznys plán, aby si ověřila, že firma bude mít na splátky i za několik let.',
+      short: 'Banka vyžaduje podrobný byznys plán.' }
   ],
-  hintHover: 'Najeďte na sloupec.',
-  hintTouch: 'Ťukněte na sloupec.',
   srcTitle: 'Zdroje',
   src: [
     'Modelové situace podle speciálu České spořitelny „5 rozhodnutí, během kterých se láme byznys“. Kolik peněz firma potřebuje, jaký úvěr se k tomu hodí a co banka u žádosti posuzuje.',
@@ -267,67 +280,34 @@ var CFG = {
   if(!root || root.dataset.ccInit) return; root.dataset.ccInit = '1';
   var ccM = ccMeasure('sporitelna-financovani', root);
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var canHover = window.matchMedia && matchMedia('(hover: hover)').matches;
-  var NB = ' ', C = CFG.cols, open = -1;
-  var chart = root.querySelector('[data-chart]'), slot = root.querySelector('[data-slot]');
+  var NB = ' ', C = CFG.cols;
+  var chart = root.querySelector('[data-chart]');
   function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
   function nb(s){ return String(s).replace(/ /g, NB); }
   /* jednopísmenné předložky a spojky nezůstanou na konci řádku */
   function ty(s){ return String(s).replace(/(^|[\s(])([kvszouaiKVSZOUAI])\s/g, '$1$2' + NB); }
 
-  /* nadpis po slovech */
-  var words = [], wi = 0;
-  CFG.title.split(' ').forEach(function(w){ words.push('<span class="cc-fi__w" style="--d:' + (.05 + wi++ * .05).toFixed(2) + 's">' + esc(w) + '</span>'); });
-  var acc = CFG.titleAccent.split(' ').map(function(w){ return '<span class="cc-fi__w" style="--d:' + (.05 + wi++ * .05).toFixed(2) + 's">' + esc(w) + '</span>'; });
-  root.querySelector('[data-title]').innerHTML = words.join(' ') + ' <span class="is-acc">' + acc.join(' ') + '</span>';
+  /* nadpis stojí hned */
+  var titleEl = root.querySelector('[data-title]');
+  titleEl.innerHTML = '<span class="is-lead">' + esc(CFG.title) + '</span> <span class="is-acc">' + esc(CFG.titleAccent) + '</span>';
+  var lead = titleEl.querySelector('.is-lead'), acc = titleEl.querySelector('.is-acc');
 
-  /* sloupce */
-  var cols = C.map(function(c, i){
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'cc-fi__col'; b.dataset.col = i;
-    b.setAttribute('aria-label', nb(c.amount) + ', ' + c.general + ': co bude banka chtít');
-    b.setAttribute('aria-describedby', 'cc-fi-p' + i);
-    b.style.setProperty('--r', c.r);
-    b.style.setProperty('--d', (.45 + i * .15).toFixed(2) + 's');
-    b.style.setProperty('--d2', (.85 + i * .15).toFixed(2) + 's');
-    b.innerHTML = '<span class="cc-fi__labs" aria-hidden="true"><span class="cc-fi__amt">' + esc(nb(c.amount)) + '</span>' +
-      '<span class="cc-fi__gen">' + esc(c.general) + '</span>' +
+  /* tři stupně: sloupec, název, částka, produkt Spořitelny a vysvětlivka */
+  var items = C.map(function(c, i){
+    var it = document.createElement('div');
+    it.className = 'cc-fi__tier';
+    it.innerHTML = '<span class="cc-fi__art"><span class="cc-fi__pil" style="--r:' + c.r + '"></span></span>' +
+      '<span class="cc-fi__txt"><span class="cc-fi__gen">' + esc(c.general) + '</span><span class="cc-fi__amt">' + esc(nb(c.amount)) + '</span>' +
       '<span class="cc-fi__cs"><span class="cc-fi__logo"><img src="logo-cs-bila.svg" alt="Česká spořitelna"></span><span class="cc-fi__prod">' + esc(c.product) + '</span></span></span>' +
-      '<span class="cc-fi__grow"><span class="cc-fi__bar"><span class="cc-fi__punch" id="cc-fi-p' + i + '">' + esc(ty(c.punch)) + '</span></span></span>';
-    chart.appendChild(b);
-    return b;
+      '<span class="cc-fi__note"><span class="cc-fi__nfull">' + esc(ty(c.punch)) + '</span><span class="cc-fi__nshort">' + esc(ty(c.short || c.punch)) + '</span></span>';
+    chart.appendChild(it);
+    return {el: it, r: c.r, txt: it.querySelector('.cc-fi__txt'), cs: it.querySelector('.cc-fi__cs'), note: it.querySelector('.cc-fi__note')};
   });
   root.querySelector('[data-srct]').textContent = CFG.srcTitle;
   root.querySelector('[data-srcbody]').innerHTML = CFG.src.map(function(s){ return '<p>' + esc(s) + '</p>'; }).join('');
   root.querySelector('[data-sr]').innerHTML = '<p>' + esc(CFG.title + ' ' + CFG.titleAccent) + '</p><ul>' + C.map(function(c){
     return '<li>' + esc(c.amount + ': ' + c.general + ', u České spořitelny ' + c.product + '. ' + c.punch) + '</li>';
   }).join('') + '</ul>';
-
-  function hint(){ return canHover ? CFG.hintHover : CFG.hintTouch; }
-  function paintSlot(){
-    var slotMode = root.classList.contains('is-slot');
-    if(slotMode && open >= 0){ slot.textContent = ty(C[open].punch); slot.classList.remove('is-hint'); }
-    else { slot.textContent = hint(); slot.classList.add('is-hint'); }
-    slot.classList.remove('is-new'); void slot.offsetWidth; slot.classList.add('is-new');
-  }
-  function setOpen(i){
-    if(i === open) return;
-    open = i;
-    cols.forEach(function(b, j){ b.classList.toggle('is-open', j === i); b.setAttribute('aria-expanded', j === i ? 'true' : 'false'); });
-    paintSlot();
-  }
-
-  /* ovládání: myš najetím, dotyk ťuknutím (posun stránky prstem nic nepřepne), klávesnice fokusem */
-  var ptype = 'mouse';
-  cols.forEach(function(b, i){
-    b.addEventListener('pointerdown', function(e){ ptype = e.pointerType; });
-    b.addEventListener('pointerenter', function(e){ if(e.pointerType === 'mouse') setOpen(i); });
-    b.addEventListener('pointerleave', function(e){ if(e.pointerType === 'mouse' && open === i) setOpen(-1); });
-    b.addEventListener('click', function(){ if(ptype === 'mouse') setOpen(i); else setOpen(open === i ? -1 : i); ptype = 'mouse'; });
-    b.addEventListener('focus', function(){ if(b.matches(':focus-visible')) setOpen(i); });
-    b.addEventListener('blur', function(){ if(open === i && !b.matches(':hover')) setOpen(-1); });
-  });
-  ccM.watch(chart, function(e){ return e.target.closest && e.target.closest('[data-col]'); });
   ccM.tap(root, '[data-info]');
 
   /* zdroje pod „i“ */
@@ -341,70 +321,69 @@ var CFG = {
 
   /* rám */
   function px(n){ return n.toFixed(1) + 'px'; }
-  var narrow = false;
-  function apply(W, H, sc){
+  function maxOf(fn){ var m = 0; items.forEach(function(it){ m = Math.max(m, fn(it)); }); return m; }
+  /* na šířku: sloupce stojí na společné lince, pod ní tři sloupce textu */
+  function wide(W, H, sc){
     var r = root.style;
-    if(!narrow){
-      r.setProperty('--pt', px(Math.min(40, H * .064))); r.setProperty('--px', px(Math.min(36, W * .041))); r.setProperty('--pb', px(Math.min(24, H * .04)));
-      r.setProperty('--title', px(Math.max(19, Math.min(32, W * .041) * sc)));
-      r.setProperty('--amt', px(Math.max(16, Math.min(30, W * .038) * sc)));
-      r.setProperty('--gen', px(Math.max(13, Math.min(15, W * .019) * sc)));
-      r.setProperty('--punch', px(Math.max(13, Math.min(15, W * .019) * sc)));
-      r.setProperty('--gap', px(Math.min(28, W * .03)));
-      r.setProperty('--vgap', px(Math.min(20, H * .032)));
-    } else {
-      r.setProperty('--pt', '18px'); r.setProperty('--px', px(Math.min(20, W * .05))); r.setProperty('--pb', '14px');
-      r.setProperty('--title', px(Math.max(18, Math.min(26, W * .064) * sc)));
-      r.setProperty('--amt', px(Math.max(14, Math.min(20, W * .052) * sc)));
-      r.setProperty('--gen', px(Math.max(12, Math.min(14, W * .036) * sc)));
-      r.setProperty('--punch', px(Math.max(13, Math.min(16, W * .042) * sc)));
-      r.setProperty('--gap', px(Math.min(14, W * .03)));
-      r.setProperty('--vgap', '12px');
-    }
-    r.setProperty('--prod', '12px');
-    r.setProperty('--hint', '12px');
+    var pt = Math.min(42, H * .072), pb = Math.min(28, H * .05);
+    r.setProperty('--pt', px(pt)); r.setProperty('--pb', px(pb)); r.setProperty('--px', px(Math.min(36, W * .041)));
+    r.setProperty('--gap', px(Math.min(28, W * .034))); r.setProperty('--vgap', px(Math.min(14, H * .024)));
+    r.setProperty('--title', px(Math.max(19, Math.min(34, W * .0435) * sc)));
+    r.setProperty('--gen', px(Math.max(13, Math.min(15, W * .019) * sc)));
+    r.setProperty('--amt', px(Math.max(22, Math.min(36, W * .045) * sc)));
+    r.setProperty('--prod', px(Math.max(12, Math.min(12.5, W * .016) * sc)));
+    r.setProperty('--note', px(Math.max(12, Math.min(14, W * .0178) * sc)));
+    /* řádek s produktem stejně vysoký ve všech sloupcích, ať vysvětlivky začínají na jedné lince */
+    r.setProperty('--csh', '0px'); r.setProperty('--csh', px(maxOf(function(it){ return it.cs.offsetHeight; })));
+    var text = maxOf(function(it){ return it.txt.offsetHeight + it.note.offsetHeight + 10; });
+    var free = chart.clientHeight - text - 2, arth = Math.min(160, free), extra = free - arth - 72;
+    /* vyšší rám: přebytek místa se rozdělí mezi okraje a sloupce, pod nadpisem nezůstane díra */
+    if(extra > 0){ r.setProperty('--pt', px(pt + extra * .3)); r.setProperty('--pb', px(pb + extra * .3)); arth = Math.min(200, arth + extra * .25); }
+    r.setProperty('--arth', px(Math.max(0, arth)));
+    r.setProperty('--pilh', px(Math.max(0, arth - 6)));
+    return arth >= 96;
   }
-  function maxLabs(){ var m = 0; cols.forEach(function(b){ m = Math.max(m, b.querySelector('.cc-fi__labs').offsetHeight); }); return m; }
-  function layout(){
-    var bh = chart.clientHeight - 12 - maxLabs() - 10;
-    root.style.setProperty('--bh', px(Math.max(0, bh)));
-    return bh;
+  /* na výšku: tři řádky, text vlevo v jedné ose, sloupec vpravo stojí na lince pod řádkem */
+  function tall(W, H, sc, tight){
+    /* rámy na výšku širší než běžný telefon se zvětšují úměrně (do 1,4×), ať obsah neplave uprostřed */
+    var up = tight ? 1 : Math.max(1, Math.min(1.4, W / 430));
+    var r = root.style, pxv = Math.min(18 * up, W * .048), rp = tight ? 5 : 10 * up;
+    r.setProperty('--up', up.toFixed(3));
+    root.classList.toggle('is-tight', !!tight);
+    r.setProperty('--pt', tight ? '14px' : px(Math.min(26 * up, H * .043))); r.setProperty('--pb', tight ? '8px' : px(14 * up)); r.setProperty('--px', px(pxv)); r.setProperty('--vgap', px(tight ? 8 : Math.max(12, Math.min(26 * up, H * .043) * sc)));
+    /* nadpis vždy na dva řádky, co největší: první řádek musí minout tlačítko „i“, druhý jde přes celou šířku */
+    r.setProperty('--title', '20px');
+    var tf = Math.min(26 * up, 20 * (W - pxv - 58) / lead.offsetWidth, 20 * (W - 2 * pxv) / acc.offsetWidth);
+    r.setProperty('--title', px(Math.min(tf, Math.max(17, tf * sc))));
+    r.setProperty('--gen', px(Math.max(13, Math.min(14 * up, W * .036) * sc)));
+    r.setProperty('--amt', px(Math.max(20, Math.min(32 * up, W * .08) * sc)));
+    r.setProperty('--prod', px(12 * up));
+    r.setProperty('--note', px(Math.max(12, Math.min(13.5 * up, W * .0335) * sc)));
+    /* šířka sloupce určuje i zalomení textu vedle něj: měří se s ní, jen bez výšky kresby.
+       Výška nejvyššího sloupce se bere z řádku, do kterého se musí vejít. */
+    var pw = tight ? 40 : Math.min(58 * up, W * .15), ph = tight ? 76 : 116 * up, used = 0;
+    r.setProperty('--rowp', px(rp)); r.setProperty('--pilw', px(pw)); root.classList.add('is-meas');
+    var hs = items.map(function(it){ var hh = it.txt.offsetHeight + it.note.offsetHeight + (tight ? 5 : 7); used += hh + 2; return hh; });
+    root.classList.remove('is-meas');
+    var spare = chart.clientHeight - used - 6 * rp;
+    if(spare < 0) return false;
+    rp += Math.min(12 * up, spare / 6);
+    /* nejvyšší sloupec končí pod názvem stupně, ne až u horní linky řádku */
+    items.forEach(function(it, i){ ph = Math.min(ph, (hs[i] + rp - (tight ? 6 : 20 * up)) / it.r); });
+    if(ph < 44) return false;
+    r.setProperty('--rowp', px(rp)); r.setProperty('--pilh', px(ph));
+    return true;
   }
-  function slotLines(){
-    /* řádek pod grafem: rezervuj tolik řádků, kolik potřebuje nejdelší věta */
-    var w = slot.clientWidth || root.clientWidth, cv = document.createElement('canvas').getContext('2d');
-    cv.font = '600 ' + getComputedStyle(root).getPropertyValue('--punch').trim() + ' Poppins';
-    var lines = 1;
-    C.forEach(function(c){ var words = c.punch.split(' '), l = 1, cur = 0, sp = cv.measureText(' ').width;
-      words.forEach(function(wd){ var ww = cv.measureText(wd).width; if(cur && cur + sp + ww > w - 2){ l++; cur = ww; } else cur += (cur ? sp : 0) + ww; });
-      lines = Math.max(lines, l); });
-    root.style.setProperty('--slotl', lines);
-  }
-  function punchFits(){
-    root.classList.add('is-measure');
-    var ok = cols.every(function(b){ var bar = b.querySelector('.cc-fi__bar'); return bar.scrollHeight <= bar.clientHeight + 1; });
-    root.classList.remove('is-measure');
-    return ok;
-  }
-  function overflow(){ return slot.offsetTop + slot.offsetHeight > root.clientHeight - parseFloat(getComputedStyle(root).paddingBottom) + 1; }
   function fit(){
     var W = root.clientWidth, H = root.clientHeight;
     if(!W || !H) return;
-    narrow = W / H < 1 || W < 560;
-    root.classList.toggle('is-narrow', narrow);
-    root.classList.toggle('is-slot', narrow);
-    var sc = 1, k;
-    for(k = 0; k < 24; k++){
-      apply(W, H, sc);
-      if(root.classList.contains('is-slot')) slotLines();
-      var bh = layout();
-      var okH = bh >= (narrow ? 70 : 110) && !overflow();
-      var okP = root.classList.contains('is-slot') || punchFits();
-      if(okH && okP) break;
-      if(!okP && !narrow && sc < .8){ root.classList.add('is-slot'); continue; }
-      sc *= .94;
-    }
-    paintSlot();
+    var n = W / H < 1 || W < 560, sc, k, ok = false;
+    root.classList.toggle('is-narrow', n); root.classList.remove('is-tight');
+    for(k = 0, sc = 1; k < 6 && !ok; k++, sc *= .95) ok = n ? tall(W, H, sc) : wide(W, H, sc);
+    /* rám na šířku, kam se tři sloupce textu nevejdou ani zmenšené: řádky */
+    if(!ok && !n){ root.classList.add('is-narrow'); for(k = 0, sc = 1; k < 6 && !ok; k++, sc *= .95) ok = tall(W, H, sc); }
+    /* nejmenší rámy: těsnější řádky */
+    if(!ok) for(k = 0, sc = 1; k < 8 && !ok; k++, sc *= .95) ok = tall(W, H, sc, true);
   }
   var t;
   window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(fit, 60); });
@@ -421,7 +400,6 @@ var CFG = {
     function play(){ if(played) return; played = true; io.disconnect(); clearTimeout(guard); root.classList.remove('is-pre'); root.classList.add('is-in'); }
     io.observe(root); guard = setTimeout(play, 6000);
   }
-  var q = /[?&]open=(\d)/.exec(location.search); if(q) setOpen(+q[1]);
 })();
 </script>
 </body>
